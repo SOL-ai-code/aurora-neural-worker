@@ -253,3 +253,12 @@ def aurora_world_real_time_fidelity():
     return Response(file.read_text(encoding="utf-8"),
                     media_type="application/javascript",
                     headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+
+@app.get("/world3d/eyes.js")
+def aurora_three_dimensional_eye_sensor():
+    """Capture the actual rendered world as seen by Aurora's own 3D avatar."""
+    file = Path(__file__).resolve().parent / "static" / "aurora_eye_sensor_028.js"
+    return Response(file.read_text(encoding="utf-8"),
+                    media_type="application/javascript",
+                    headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
