@@ -417,7 +417,36 @@ def make_avatar_glb():
     put("Sweater_RibbedHem",
         rings([(0,.805,0,.202,.145),(0,.834,0,.205,.145)],36),
         mats["navy"],"Hips")
+    # Real fabric pocket on the navy sweater rather than a painted decal:
+    # a curved patch follows the front surface and uses the same clothing skin.
+    pv=[];pf=[];pu=[]
+    for jj in range(12):
+        v=jj/11
+        yy=.920+v*.140
+        for ii in range(22):
+            u=-1+2*ii/21
+            xx=u*.137
+            rz=.156
+            front=-rz*math.sqrt(max(0,1-(xx/.230)**2))
+            zz=front-.0028-(.0015 if v>.76 else 0)
+            pv.append((xx,yy,zz))
+            pu.append((ii/21,jj/11))
+    for jj in range(11):
+        for ii in range(21):
+            a=jj*22+ii;b=a+1;c=a+22;d=c+1
+            pf.extend(((a,c,b),(b,c,d)))
+    m.mesh("Sweater_KangarooPocket",
+      pv,pf,mat=mats["navy"],one_bone="Chest",uv=pu)
+    pocket_seam=strand_spline([
+      (-.137,1.057,-.128),(-.090,1.061,-.143),
+      (0,1.059,-.161),(.090,1.061,-.143),(.137,1.057,-.128)
+    ],.0015,segments=5,sides=6)
+    put("Sweater_PocketOpening",pocket_seam,mats["navy"],"Chest")
+    put("Sweater_RibbedCollar",
+       rings([(0,1.339,0,.091,.083),(0,1.353,0,.095,.084)],30),
+       mats["navy"],"Chest")
     # Subtle embroidery: golden sun on front-left chest, sewn into the knit.
+
     bx,by,bz=.086,1.259,-.160
     put("Golden_Sun_Center",ball((bx,by,bz),(.015,.015,.002),12,18),mats["gold"],"Chest")
     for i in range(8):
