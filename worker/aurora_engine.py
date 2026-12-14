@@ -6,6 +6,9 @@ import hashlib
 import io
 import os
 import sys
+import time
+import urllib.error
+import urllib.request
 from pathlib import Path
 import numpy as np
 import torch
@@ -38,6 +41,57 @@ class AuroraEngine:
         except Exception as exc:
             self.language_error = type(exc).__name__ + ": " + str(exc)[:140]
             self.version = "Experiment 017 fallback (Experiment 020 checkpoint unavailable)"
+        self._last_checkpoint_poll = time.monotonic()
+        self._remote_etag = None
+        self.remote_checkpoint_error = None
+        self._remote_checkpoint_url = (
+            "https://raw.githubusercontent.com/SOL-ai-code/"
+            "aurora-neural-worker/main/model/checkpoints/language_020.pt"
+        )
+
+    def refresh_language_if_available(self, force=False):
+        """Check the public GitHub approved checkpoint, without creating a second Aurora.
+
+        Runs at most once per five minutes per live worker, even when a
+        healthcheck calls it. Network failures never replace the current
+        language model or change the Supabase memory representation.
+        """
+        now = time.monotonic()
+        if not force and now - self._last_checkpoint_poll < 300:
+            return False
+        self._last_checkpoint_poll = now
+        headers = {"User-Agent": "Aurora-Visual-Memory-Research/1.0",
+                   "Cache-Control": "no-cache"}
+        if self._remote_etag:
+            headers["If-None-Match"] = self._remote_etag
+        try:
+            req = urllib.request.Request(self._remote_checkpoint_url, headers=headers)
+            with urllib.request.urlopen(req, timeout=5) as response:
+                raw = response.read(4_500_001)
+                if len(raw)>4_500_000:
+                    raise ValueError("Remote model size exceeds safe limit")
+                remote_etag = response.headers.get("ETag")
+            fingerprint = hashlib.sha256(raw).hexdigest()
+            if self.language and fingerprint==self.language.checkpoint_sha256:
+                self._remote_etag = remote_etag
+                self.remote_checkpoint_error = None
+                return False
+            upgraded = Language020.from_bytes(raw)
+            # Only accept complete, compatible, neural checkpoint tensors.
+            self.language = upgraded
+            self.language_error = None
+            self.version = upgraded.version
+            self._remote_etag = remote_etag
+            self.remote_checkpoint_error = None
+            return True
+        except urllib.error.HTTPError as exc:
+            if exc.code==304:
+                self.remote_checkpoint_error = None
+                return False
+            self.remote_checkpoint_error = "GitHub HTTP " + str(exc.code)
+        except Exception as exc:
+            self.remote_checkpoint_error = type(exc).__name__ + ": " + str(exc)[:100]
+        return False
 
 
     def new_episode(self, seed: int):
@@ -61,6 +115,7 @@ class AuroraEngine:
         return z, labels, summaries
 
     def answer(self, code: np.ndarray, question: str):
+        self.refresh_language_if_available()
         if self.language is not None:
             return self.language.answer(code, question)
         norm = ' '.join(question.strip().lower().replace('?', ' ?').split())

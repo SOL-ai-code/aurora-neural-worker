@@ -5,6 +5,7 @@ It does NOT learn from conversations at request time and is not open-domain.
 There is no database access here; Supabase owns Aurora's persisted memories.
 """
 import hashlib
+import io
 import re
 from pathlib import Path
 
@@ -18,14 +19,26 @@ from model import experiment_020 as e20
 
 class Language020:
     def __init__(self, checkpoint_path: Path):
-        checkpoint_path = Path(checkpoint_path)
-        payload = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+        self._load_blob(Path(checkpoint_path).read_bytes())
+
+    @classmethod
+    def from_bytes(cls, raw: bytes):
+        """Atomically validate a downloaded candidate before swapping Aurora's model."""
+        if not isinstance(raw,bytes) or len(raw) > 4_500_000 or len(raw) < 1000:
+            raise ValueError("Invalid neural language checkpoint size")
+        obj = cls.__new__(cls)
+        obj._load_blob(raw)
+        return obj
+
+    def _load_blob(self, raw: bytes):
+        # weights_only disallows arbitrary Python object deserialization.
+        payload = torch.load(io.BytesIO(raw), map_location="cpu", weights_only=True)
         if payload.get("task_count") != 20 or payload.get("vocabulary") != e18.VOC:
-            raise ValueError("Aurora Experiment 020 checkpoint vocabulary mismatch")
+            raise ValueError("Aurora language checkpoint vocabulary mismatch")
         self.model = e20.VisualLanguage020()
         self.model.load_state_dict(payload["model"], strict=True)
         self.model.eval()
-        self.checkpoint_sha256 = hashlib.sha256(checkpoint_path.read_bytes()).hexdigest()
+        self.checkpoint_sha256 = hashlib.sha256(raw).hexdigest()
         self.model_id = "experiment-021" if str(payload.get("experiment_label","")).startswith("experiment-021") else "experiment-020"
         self.version = ("Experiment 021 supervised visual-language research" if self.model_id == "experiment-021"
                         else "Experiment 020 visual-grounded neural language")
@@ -64,10 +77,10 @@ class Language020:
         answer=e18.detokenize(generated[0].cpu().numpy()).strip()
         if not answer:
             return {"answer": "I cannot form an answer from this memory yet.",
-                    "supported":False, "confidence":class_conf,"model":"experiment020"}
+                    "supported":False, "confidence":class_conf,"model":self.model_id}
         return {"answer":answer,"supported":True,"confidence":round(class_conf,4),
                 "question_type":task_id,"intent_confidence":round(task_conf,4),
-                "model":"experiment020", "visual_world":"synthetic_scene_16_frame"}
+                "model":self.model_id, "visual_world":"synthetic_scene_16_frame"}
 
     def questions(self):
         return list(self.question_examples)
