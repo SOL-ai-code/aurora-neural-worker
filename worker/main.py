@@ -262,3 +262,14 @@ def aurora_three_dimensional_eye_sensor():
     return Response(file.read_text(encoding="utf-8"),
                     media_type="application/javascript",
                     headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+
+@app.get("/world3d/aurora-v029.glb")
+def aurora_true_skinned_character():
+    """Actual binary glTF asset: smooth skinned meshes, bones and facial morphs.
+    Pure deterministic character asset generation; no database mutations.
+    """
+    from .aurora_glb_029 import get_aurora_glb
+    return Response(get_aurora_glb(), media_type="model/gltf-binary",
+                    headers={"Cache-Control":"public, max-age=3600",
+                             "X-Content-Type-Options":"nosniff"})
