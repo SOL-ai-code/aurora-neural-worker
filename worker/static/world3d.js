@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import * as CANNON from 'cannon-es';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
+import {createAuroraRig} from '/world3d/avatar.js';
 
 const API='https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-room-physics-v1';
 const byId=id=>document.getElementById(id);
@@ -139,72 +140,26 @@ makeSphere(.026,gold,3.26,1.04,.67);
 makeSphere(.026,gold,3.40,1.04,.67);
 obstacle(3.33,1.03,.40,1.05,2.05,.48);
 
-// Procedural 3D avatar: inspired by portrait, not a generated rigged scan.
-const avatar=new THREE.Group();
+// Single Aurora with modular neutral adult base, separate garments/hair,
+// individually articulated fingers and responsive face controls.
+const avatarRig=createAuroraRig(THREE);
+const avatar=avatarRig.root;
 avatar.position.set(5*GRID_METRES,0,10*GRID_METRES);
-avatar.scale.setScalar(.76); // ~1.68m tall, rather than 2.2 grid metres.
 scene.add(avatar);
-// Physical kinematic body for interactions with small rigid blocks.
 const playerBody=new CANNON.Body({
  mass:0,type:CANNON.Body.KINEMATIC,
- shape:new CANNON.Cylinder(.19,.19,1.52,12)
+ shape:new CANNON.Cylinder(.20,.20,1.54,12)
 });
-playerBody.position.set(avatar.position.x,.76,avatar.position.z);
+playerBody.position.set(avatar.position.x,.78,avatar.position.z);
 world.addBody(playerBody);
-const leftLeg=new THREE.Group(),rightLeg=new THREE.Group();
-leftLeg.position.set(-.17,.66,0);rightLeg.position.set(.17,.66,0);
-avatar.add(leftLeg,rightLeg);
-for(const [g,sgn] of [[leftLeg,-1],[rightLeg,1]]){
- makeBox(.22,.58,.25,navy,0,-.31,0,g);
- makeBox(.25,.13,.4,mat(0x5f5558),0,-.60,-.095,g);
-}
-const torso=makeSphere(.47,navy,0,1.09,0,avatar);torso.scale.set(.86,1.12,.58);
-const neck=makeSphere(.13,skin,0,1.50,0,avatar);
-const face=makeSphere(.272,skin,0,1.72,-.02,avatar);
-face.scale.set(.95,1.14,.92);
-const eyesMaterial=mat(0x65442d,.28);
-for(const sign of [-1,1]){
- const eye=makeSphere(.036,eyesMaterial,.095*sign,1.75,-.258,avatar);
- eye.scale.set(.9,1.1,.60);
- makeSphere(.012,mat(0xffffff,.2),.095*sign-.008,1.763,-.285,avatar);
- for(let i=0;i<3;i++)makeSphere(.008,mat(0xbf7e62),sign*(.09+i*.028),1.65-(i%2)*.02,-.260,avatar);
-}
-makeSphere(.034,mat(0xc78078),0,1.612,-.261,avatar).scale.set(1.0,.18,.38);
-const hairGroup=new THREE.Group();avatar.add(hairGroup);
-const hairCap=makeSphere(.292,darkHair,0,1.895,.012,hairGroup);
-hairCap.scale.set(1.02,.62,1.05);
-const bun=makeSphere(.19,darkHair,.08,2.03,.19,hairGroup);
-for(let i=0;i<4;i++){
- const t=makeSphere(.045,darkHair,(i%2?1:-1)*(.22+i*.007),1.85-i*.085,-.14,hairGroup);
- t.scale.set(.66,1.35,.83);
-}
-const arms=[];
-for(const sign of [-1,1]){
- const joint=new THREE.Group();joint.position.set(sign*.38,1.37,0);
- avatar.add(joint);
- makeBox(.17,.62,.17,navy,sign*.025,-.33,0,joint);
- makeSphere(.085,skin,sign*.025,-.68,0,joint);
- arms.push(joint);
-}
 let outfitIndex=0,hairIndex=0;
-const outfits=[['navy sweater',0x38465a],['forest-green sweater',0x477b66],['burgundy jacket',0x874a60],['cream cardigan',0xd7c5a5]];
-function changeOutfit(){
- outfitIndex=(outfitIndex+1)%outfits.length;
- const m=mat(outfits[outfitIndex][1]);
- torso.material=m;arms.forEach(j=>j.children[0].material=m);
- updateAppearance();
-}
-function changeHair(){
- hairIndex=(hairIndex+1)%3;
- bun.visible=hairIndex===0;
- hairCap.scale.y=hairIndex===2?1.2:.62;
- hairGroup.children.slice(2).forEach((h,i)=>{h.scale.y=hairIndex===1?2:1.35;});
- updateAppearance();
-}
 function updateAppearance(){
- const names=['messy bun','loose waves','short waves'];
- byId('appearance').textContent='Brown eyes, freckles · '+names[hairIndex]+' · '+outfits[outfitIndex][0];
+ const s=avatarRig.styleState();
+ byId('appearance').textContent='Brown eyes, freckles · '+s.hair+
+   ' · '+s.outfit+' · 10 articulated fingers';
 }
+function changeOutfit(){avatarRig.changeOutfit();updateAppearance();}
+function changeHair(){avatarRig.changeHair();updateAppearance();}
 updateAppearance();
 
 let held=null,selected=null,objects=[],viewMode='third',paused=false,target=null;
@@ -311,8 +266,9 @@ function pick(){
  if(!item){msg('Move closer to a block to pick it up.');return;}
  held=item;
  world.removeBody(item.body);item.movable=false;
- item.mesh.removeFromParent();avatar.add(item.mesh);
- item.mesh.position.set(.36,.71,-.27);item.mesh.rotation.set(0,0,0);
+ item.mesh.removeFromParent();avatarRig.wrists.right.add(item.mesh);
+ item.mesh.position.set(0,-.125,-.075);item.mesh.rotation.set(0,0,0);
+ avatarRig.setAllFingers('right',.64);
  msg('Block held in sandbox · '+(item.source.properties?.color||'wooden')+' '+(item.source.properties?.shape||'block'));
 }
 function drop(){
@@ -328,6 +284,7 @@ function drop(){
  item.body.velocity.set(-Math.sin(avatar.rotation.y)*.2,0,-Math.cos(avatar.rotation.y)*.2);
  item.body.wakeUp();
  item.movable=true;if(!dynamic.includes(item))dynamic.push(item);held=null;
+ avatarRig.setAllFingers('right',0);
  msg('Block released · gravity and collisions are active.');
 }
 async function loadSavedWorld(){
@@ -397,17 +354,16 @@ function walking(delta){
   else {dx=cx;dz=cz;}
  }
  const speed=Math.hypot(dx,dz);
- if(speed<1e-5){arms.forEach(a=>a.rotation.x*=.86);leftLeg.rotation.x*=.86;rightLeg.rotation.x*=.86;return;}
+ if(speed<1e-5){avatarRig.setWalkCycle(t,false);return;}
  dx/=speed;dz/=speed;
  const step=delta*1.15; // comfortable 1.15 m/s walking speed
  const nx=avatar.position.x+dx*step,nz=avatar.position.z+dz*step;
  if(canStand(nx,avatar.position.z))avatar.position.x=nx;
  if(canStand(avatar.position.x,nz))avatar.position.z=nz;
- playerBody.position.set(avatar.position.x,.76,avatar.position.z);
+ playerBody.position.set(avatar.position.x,.78,avatar.position.z);
  avatar.rotation.y=Math.atan2(-dx,-dz);
  t+=delta*7;
- leftLeg.rotation.x=Math.sin(t)*.30;rightLeg.rotation.x=-Math.sin(t)*.30;
- arms[0].rotation.x=-Math.sin(t)*.24;arms[1].rotation.x=Math.sin(t)*.24;
+ avatarRig.setWalkCycle(t,true);
 }
 function setEyes(){
  viewMode='eye';controls.enabled=false;
@@ -428,6 +384,61 @@ byId('closet').onclick=()=>{setThird();visit(3.33,1.15,'wardrobe');};
 byId('pick').onclick=pick;byId('drop').onclick=drop;
 byId('outfit').onclick=()=>{changeOutfit();msg('Outfit changed in the 3D sandbox · not saved yet.');};
 byId('hair').onclick=()=>{changeHair();msg('Hair changed in the 3D sandbox · not saved yet.');};
+byId('baseMesh').onclick=()=>{
+ const s=avatarRig.toggleClothing();updateAppearance();
+ msg(s.outfit==='neutral base mannequin'
+   ?'Showing neutral anatomical-free base mannequin. Garments hidden, not removed from rig.'
+   :'Garment layer restored.');
+};
+for(const [id,expression] of Object.entries({smileFace:'smile',surpriseFace:'surprised',
+ thoughtfulFace:'thoughtful',neutralFace:'neutral'})){
+ byId(id).onclick=()=>{avatarRig.setExpression(expression);msg('Facial expression: '+expression);};
+}
+byId('blinkFace').onclick=()=>{avatarRig.blink();msg('Aurora blinked.');};
+byId('talkFace').onclick=()=>{
+ const speaking=avatarRig.speakTest();
+ byId('talkFace').textContent=speaking?'Stop jaw demo':'Speech jaw demo';
+ msg(speaking?'Lip/jaw movement demonstration running (no speech audio).':'Jaw movement stopped.');
+};
+byId('waveHand').onclick=()=>{
+ const waving=avatarRig.toggleWave();
+ byId('waveHand').textContent=waving?'Stop waving':'Wave hand';
+ msg(waving?'Right shoulder, elbow, wrist and hand are moving.':'Wave stopped.');
+};
+byId('openHand').onclick=()=>{
+ const side=byId('handChoice').value;
+ avatarRig.setAllFingers(side,0);msg(side+' fingers opened individually.');
+};
+byId('closeHand').onclick=()=>{
+ const side=byId('handChoice').value;
+ avatarRig.setAllFingers(side,1);msg(side+' fingers curled at their joints.');
+};
+byId('curlFinger').onclick=()=>{
+ const side=byId('handChoice').value,finger=byId('fingerChoice').value;
+ const next=avatarRig.getFingerCurl(side,finger)>.5?0:1;
+ avatarRig.setFingerCurl(side,finger,next);
+ msg(side+' '+finger+' · '+(next?'three joints curled':'three joints opened'));
+};
+for(const [id,key] of Object.entries({jawSlider:'jaw',browSlider:'brow',
+ gazeXSlider:'gazeX',gazeYSlider:'gazeY',smileSlider:'smile'})){
+ byId(id).addEventListener('input',e=>{
+   avatarRig.facialControl({[key]:Number(e.target.value)});
+ });
+}
+byId('faceClose').onclick=()=>{
+ setThird();
+ controls.target.set(avatar.position.x,1.55,avatar.position.z);
+ camera.position.set(avatar.position.x+.40,1.7,avatar.position.z-1.05);
+ controls.update();msg('Close-up of live face controls.');
+};
+byId('handClose').onclick=()=>{
+ setThird();
+ const hand=new THREE.Vector3();
+ avatarRig.wrists.right.getWorldPosition(hand);
+ controls.target.copy(hand);
+ camera.position.copy(hand).add(new THREE.Vector3(.27,.18,-.5));
+ controls.update();msg('Close-up of individually articulated fingers.');
+};
 byId('pause').onclick=()=>{paused=!paused;byId('pause').textContent=paused?'Resume physics':'Pause physics';msg(paused?'Local physics paused':'Local physics resumed');};
 byId('reset').onclick=()=>{loadSavedWorld().catch(e=>msg('Reload failed: '+e.message));};
 setThird();
@@ -436,6 +447,7 @@ function loop(now){
  requestAnimationFrame(loop);
  const dt=Math.min((now-before)/1000,.045);before=now;
  walking(dt);
+ avatarRig.tick(dt,now);
  if(!paused&&first)world.step(1/90,dt,5);
  for(const item of dynamic) {
   if(!item.movable)continue;
@@ -443,8 +455,8 @@ function loop(now){
   item.mesh.quaternion.copy(item.body.quaternion);
  }
  if(viewMode==='eye'){
-  camera.position.set(avatar.position.x-Math.sin(avatar.rotation.y)*.22,1.33,avatar.position.z-Math.cos(avatar.rotation.y)*.22);
-  camera.lookAt(avatar.position.x-Math.sin(avatar.rotation.y)*2,1.30,avatar.position.z-Math.cos(avatar.rotation.y)*2);
+  camera.position.set(avatar.position.x-Math.sin(avatar.rotation.y)*.20,1.57,avatar.position.z-Math.cos(avatar.rotation.y)*.20);
+  camera.lookAt(avatar.position.x-Math.sin(avatar.rotation.y)*2,1.55,avatar.position.z-Math.cos(avatar.rotation.y)*2);
  }else{
   const goal=new THREE.Vector3(avatar.position.x,.86,avatar.position.z);
   const shift=goal.clone().sub(controls.target);
