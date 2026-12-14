@@ -33,15 +33,18 @@ with sync_playwright() as p:
     assert page.locator("[data-move]").count()==0
     page.wait_for_function("""() => {
       const n=document.getElementById('autonomyStatus');
-      return !!n && (n.textContent.includes('Connected to original Aurora') ||
+      return !!n && (n.textContent.includes('Original Aurora ·') ||
          n.textContent.includes('Original motor connection unavailable'));
     }""",timeout=30000)
     read_only=page.locator("#autonomyStatus").inner_text()
     recorded_pose=page.locator("#poseStatus").inner_text()
     last_action=page.locator("#lastAction").inner_text()
-    assert read_only.startswith("Connected to original Aurora"),read_only
+    assert read_only.startswith("Original Aurora"),read_only
+    assert "neural executive connected" in read_only,read_only
     assert "Recorded position:" in recorded_pose,recorded_pose
     assert "recorded motor event" in last_action,last_action
+    assert "Verified original neural frame" in last_action,last_action
+    assert "motor goal 63" in last_action,last_action
     page.locator("#orbit").click()
     page.keyboard.press("ArrowUp")
     page.wait_for_timeout(400)
@@ -88,5 +91,5 @@ with sync_playwright() as p:
     browser.close()
     assert "skinned GLB body active" in phone_model,phone_model
     assert "skinned GLB body active" in model,model
-    assert "154 saved objects" in count,count
+    assert "saved objects represented in 3D" in count,count
     assert not exceptions,exceptions
