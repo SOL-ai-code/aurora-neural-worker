@@ -244,3 +244,12 @@ def aurora_three_dimensional_avatar_rig():
     return Response(file.read_text(encoding="utf-8"),
                     media_type="application/javascript",
                     headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+
+@app.get("/world3d/fidelity.js")
+def aurora_world_real_time_fidelity():
+    """Physical THREE meshes and procedural PBR textures, not flat illustrations."""
+    file = Path(__file__).resolve().parent / "static" / "world_fidelity_028.js"
+    return Response(file.read_text(encoding="utf-8"),
+                    media_type="application/javascript",
+                    headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
