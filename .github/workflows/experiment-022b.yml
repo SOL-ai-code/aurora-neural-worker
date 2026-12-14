@@ -1,0 +1,61 @@
+name: Aurora Experiment 022-B - Improve Conversational Paraphrase Generalization
+on:
+  push:
+    branches: [research/experiment-022-conversation]
+    paths:
+      - model/repair_dialogue_022.py
+      - .github/workflows/experiment-022b.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PyTorch CPU and NumPy
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6 pillow==11.2.1
+      - name: Restore saved Experiment 022 neural checkpoint from completed training
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-experiment-022-dialogue
+          run-id: 49207969481
+          github-token: ${{ github.token }}
+          path: model/baseline_022
+      - name: Verify source checkpoint and genuinely withheld test wording
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import hashlib,torch
+          import dialogue_022 as d
+          import repair_dialogue_022 as repair
+          from pathlib import Path
+          file=Path('model/baseline_022/dialogue_022.pt')
+          assert file.is_file()
+          data=torch.load(file,weights_only=True,map_location='cpu')
+          assert data['experiment']=='022'
+          assert data['vocabulary']==d.VOC
+          assert len(d.TASKS)==10
+          assert all(repair.BLIND_TWO[k] not in repair.NEW_QUERIES[k] for k in d.TASKS)
+          print('AURORA_022B_SOURCE_CHECKSUM',hashlib.sha256(file.read_bytes()).hexdigest())
+          PY
+      - name: Fine-tune dialogue understanding and test fresh blind paraphrases
+        run: |
+          PYTHONPATH=model:. python -u model/repair_dialogue_022.py --epochs 6 --steps 115 --batch 64
+      - name: Upload trained model and full blind evaluation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-experiment-022b-paraphrase-repair
+          path: model/results_022b/
+          retention-days: 30
+          if-no-files-found: warn

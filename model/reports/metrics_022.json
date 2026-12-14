@@ -1,0 +1,757 @@
+{
+  "experiment": "022",
+  "description": "Autoregressive neural conversational language and multi-turn fact retrieval; synthetic dialogues only.",
+  "disclaimer": "Not a general-purpose LLM, no real webcam scene learning, does not train directly on public chats.",
+  "training": {
+    "seed": 20261222022,
+    "train": 4500,
+    "validation": 700,
+    "blind": 1000,
+    "selected_epoch": 8,
+    "new_examples_per_cycle": false
+  },
+  "weights_sha256": "ee66152ae3f2103ff01703d1d92825aba72e212fe6d6ccf048bd985888edd5ea",
+  "vocab_size": 172,
+  "parameter_count": 1031468,
+  "heldout_question_phrasing": {
+    "exact": 0.343,
+    "value_accuracy": 0.2412,
+    "n": 1000,
+    "fact_n": 800,
+    "by_task": {
+      "name": {
+        "exact": 0.49,
+        "n": 100
+      },
+      "color": {
+        "exact": 0.24,
+        "n": 100
+      },
+      "pet": {
+        "exact": 0.19,
+        "n": 100
+      },
+      "place": {
+        "exact": 0.42,
+        "n": 100
+      },
+      "hobby": {
+        "exact": 0.0,
+        "n": 100
+      },
+      "creation": {
+        "exact": 0.0,
+        "n": 100
+      },
+      "material": {
+        "exact": 0.57,
+        "n": 100
+      },
+      "game": {
+        "exact": 0.0,
+        "n": 100
+      },
+      "greeting": {
+        "exact": 1.0,
+        "n": 100
+      },
+      "identity": {
+        "exact": 0.52,
+        "n": 100
+      }
+    },
+    "examples": [
+      {
+        "task": "name",
+        "query": "can you tell me the name i gave you ?",
+        "truth": "your name is cara.",
+        "generated": "your name is cara.",
+        "exact": true,
+        "context_turns": 6,
+        "corrected": false
+      },
+      {
+        "task": "color",
+        "query": "remind me of my preferred color ?",
+        "truth": "you like silver.",
+        "generated": "you like orange.",
+        "exact": false,
+        "context_turns": 5,
+        "corrected": false
+      },
+      {
+        "task": "pet",
+        "query": "please tell me the name of my pet ?",
+        "truth": "your pet is called coco.",
+        "generated": "your pet is called coco.",
+        "exact": true,
+        "context_turns": 5,
+        "corrected": false
+      },
+      {
+        "task": "place",
+        "query": "which location did i tell you about ?",
+        "truth": "you went to the museum.",
+        "generated": "you used paper.",
+        "exact": false,
+        "context_turns": 7,
+        "corrected": true
+      },
+      {
+        "task": "hobby",
+        "query": "tell me the hobby i mentioned ?",
+        "truth": "you enjoy dancing.",
+        "generated": "you like playing gundam.",
+        "exact": false,
+        "context_turns": 6,
+        "corrected": false
+      },
+      {
+        "task": "creation",
+        "query": "remind me what i constructed ?",
+        "truth": "you built a tower.",
+        "generated": "you used paper.",
+        "exact": false,
+        "context_turns": 5,
+        "corrected": false
+      },
+      {
+        "task": "material",
+        "query": "name the material i mentioned ?",
+        "truth": "you used stone.",
+        "generated": "you enjoy gardening.",
+        "exact": false,
+        "context_turns": 6,
+        "corrected": false
+      },
+      {
+        "task": "game",
+        "query": "what game did i mention earlier ?",
+        "truth": "you like playing cards.",
+        "generated": "you went to the.",
+        "exact": false,
+        "context_turns": 4,
+        "corrected": false
+      },
+      {
+        "task": "name",
+        "query": "can you tell me the name i gave you ?",
+        "truth": "your name is ada.",
+        "generated": "your name is ada.",
+        "exact": true,
+        "context_turns": 3,
+        "corrected": false
+      },
+      {
+        "task": "color",
+        "query": "which color did i say i preferred ?",
+        "truth": "you like green.",
+        "generated": "you like playing cards.",
+        "exact": false,
+        "context_turns": 5,
+        "corrected": false
+      },
+      {
+        "task": "pet",
+        "query": "please tell me the name of my pet ?",
+        "truth": "your pet is called miso.",
+        "generated": "your name is iris.",
+        "exact": false,
+        "context_turns": 4,
+        "corrected": true
+      },
+      {
+        "task": "place",
+        "query": "can you recall the place i visited ?",
+        "truth": "you went to the forest.",
+        "generated": "you went to the forest.",
+        "exact": true,
+        "context_turns": 4,
+        "corrected": false
+      },
+      {
+        "task": "hobby",
+        "query": "tell me the hobby i mentioned ?",
+        "truth": "you enjoy drawing.",
+        "generated": "you like playing puzzles.",
+        "exact": false,
+        "context_turns": 5,
+        "corrected": true
+      },
+      {
+        "task": "creation",
+        "query": "remind me what i constructed ?",
+        "truth": "you built a house.",
+        "generated": "you used bricks.",
+        "exact": false,
+        "context_turns": 4,
+        "corrected": false
+      },
+      {
+        "task": "material",
+        "query": "name the material i mentioned ?",
+        "truth": "you used cardboard.",
+        "generated": "you like playing tetris.",
+        "exact": false,
+        "context_turns": 5,
+        "corrected": false
+      },
+      {
+        "task": "game",
+        "query": "tell me which game i said i enjoyed ?",
+        "truth": "you like playing chess.",
+        "generated": "you built a boat.",
+        "exact": false,
+        "context_turns": 5,
+        "corrected": false
+      },
+      {
+        "task": "greeting",
+        "query": "hello there aurora .",
+        "truth": "hello.",
+        "generated": "hello.",
+        "exact": true,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "identity",
+        "query": "what should i call you ?",
+        "truth": "my name is aurora.",
+        "generated": "your name is aurora.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "name",
+        "query": "which name did i tell you ?",
+        "truth": "your name is iris.",
+        "generated": "you used clay.",
+        "exact": false,
+        "context_turns": 3,
+        "corrected": false
+      },
+      {
+        "task": "color",
+        "query": "which color did i say i preferred ?",
+        "truth": "you like gold.",
+        "generated": "you like playing tetris.",
+        "exact": false,
+        "context_turns": 5,
+        "corrected": false
+      }
+    ]
+  },
+  "validation_training_wording": {
+    "exact": 0.9133,
+    "value_accuracy": 0.8917,
+    "n": 300,
+    "fact_n": 240,
+    "by_task": {
+      "name": {
+        "exact": 0.9667,
+        "n": 30
+      },
+      "color": {
+        "exact": 0.7333,
+        "n": 30
+      },
+      "pet": {
+        "exact": 0.9667,
+        "n": 30
+      },
+      "place": {
+        "exact": 1.0,
+        "n": 30
+      },
+      "hobby": {
+        "exact": 0.6,
+        "n": 30
+      },
+      "creation": {
+        "exact": 1.0,
+        "n": 30
+      },
+      "material": {
+        "exact": 0.9667,
+        "n": 30
+      },
+      "game": {
+        "exact": 0.9,
+        "n": 30
+      },
+      "greeting": {
+        "exact": 1.0,
+        "n": 30
+      },
+      "identity": {
+        "exact": 1.0,
+        "n": 30
+      }
+    },
+    "examples": [
+      {
+        "task": "name",
+        "query": "what is my name ?",
+        "truth": "your name is aria.",
+        "generated": "your name is aria.",
+        "exact": true,
+        "context_turns": 4,
+        "corrected": true
+      },
+      {
+        "task": "color",
+        "query": "which color is my favorite ?",
+        "truth": "you like green.",
+        "generated": "you like green.",
+        "exact": true,
+        "context_turns": 4,
+        "corrected": false
+      },
+      {
+        "task": "pet",
+        "query": "can you recall my pet name ?",
+        "truth": "your pet is called olive.",
+        "generated": "your pet is called olive.",
+        "exact": true,
+        "context_turns": 3,
+        "corrected": false
+      },
+      {
+        "task": "place",
+        "query": "where did i go ?",
+        "truth": "you went to the library.",
+        "generated": "you went to the library.",
+        "exact": true,
+        "context_turns": 5,
+        "corrected": false
+      },
+      {
+        "task": "hobby",
+        "query": "what activity do i like ?",
+        "truth": "you enjoy building.",
+        "generated": "you enjoy drawing.",
+        "exact": false,
+        "context_turns": 4,
+        "corrected": true
+      },
+      {
+        "task": "creation",
+        "query": "what did i create ?",
+        "truth": "you built a house.",
+        "generated": "you built a house.",
+        "exact": true,
+        "context_turns": 6,
+        "corrected": false
+      },
+      {
+        "task": "material",
+        "query": "what did i use to build it ?",
+        "truth": "you used bricks.",
+        "generated": "you used bricks.",
+        "exact": true,
+        "context_turns": 4,
+        "corrected": false
+      },
+      {
+        "task": "game",
+        "query": "which game is my favorite ?",
+        "truth": "you like playing cards.",
+        "generated": "you like playing cards.",
+        "exact": true,
+        "context_turns": 3,
+        "corrected": false
+      },
+      {
+        "task": "name",
+        "query": "do you remember my name ?",
+        "truth": "your name is ben.",
+        "generated": "your name is ben.",
+        "exact": true,
+        "context_turns": 4,
+        "corrected": false
+      },
+      {
+        "task": "color",
+        "query": "which color is my favorite ?",
+        "truth": "you like gold.",
+        "generated": "you like gold.",
+        "exact": true,
+        "context_turns": 7,
+        "corrected": true
+      },
+      {
+        "task": "pet",
+        "query": "what did i name my pet ?",
+        "truth": "your pet is called max.",
+        "generated": "your pet is called max.",
+        "exact": true,
+        "context_turns": 6,
+        "corrected": false
+      },
+      {
+        "task": "place",
+        "query": "where did i go ?",
+        "truth": "you went to the lake.",
+        "generated": "you went to the lake.",
+        "exact": true,
+        "context_turns": 6,
+        "corrected": true
+      },
+      {
+        "task": "hobby",
+        "query": "what activity do i like ?",
+        "truth": "you enjoy drawing.",
+        "generated": "you enjoy drawing.",
+        "exact": true,
+        "context_turns": 3,
+        "corrected": false
+      },
+      {
+        "task": "creation",
+        "query": "what did i create ?",
+        "truth": "you built a bridge.",
+        "generated": "you built a bridge.",
+        "exact": true,
+        "context_turns": 4,
+        "corrected": false
+      },
+      {
+        "task": "material",
+        "query": "which material did i use ?",
+        "truth": "you used bricks.",
+        "generated": "you used bricks.",
+        "exact": true,
+        "context_turns": 6,
+        "corrected": false
+      },
+      {
+        "task": "game",
+        "query": "which game is my favorite ?",
+        "truth": "you like playing tetris.",
+        "generated": "you like playing tetris.",
+        "exact": true,
+        "context_turns": 5,
+        "corrected": false
+      },
+      {
+        "task": "greeting",
+        "query": "hi aurora .",
+        "truth": "hello.",
+        "generated": "hello.",
+        "exact": true,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "identity",
+        "query": "who are you aurora ?",
+        "truth": "my name is aurora.",
+        "generated": "my name is aurora.",
+        "exact": true,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "name",
+        "query": "do you remember my name ?",
+        "truth": "your name is nora.",
+        "generated": "your name is nora.",
+        "exact": true,
+        "context_turns": 5,
+        "corrected": false
+      },
+      {
+        "task": "color",
+        "query": "do you remember my color ?",
+        "truth": "you like yellow.",
+        "generated": "you like orange.",
+        "exact": false,
+        "context_turns": 5,
+        "corrected": false
+      }
+    ]
+  },
+  "blank_history_ablation": {
+    "exact": 0.19,
+    "value_accuracy": 0.0475,
+    "n": 1000,
+    "fact_n": 800,
+    "by_task": {
+      "name": {
+        "exact": 0.06,
+        "n": 100
+      },
+      "color": {
+        "exact": 0.05,
+        "n": 100
+      },
+      "pet": {
+        "exact": 0.0,
+        "n": 100
+      },
+      "place": {
+        "exact": 0.03,
+        "n": 100
+      },
+      "hobby": {
+        "exact": 0.0,
+        "n": 100
+      },
+      "creation": {
+        "exact": 0.0,
+        "n": 100
+      },
+      "material": {
+        "exact": 0.24,
+        "n": 100
+      },
+      "game": {
+        "exact": 0.0,
+        "n": 100
+      },
+      "greeting": {
+        "exact": 1.0,
+        "n": 100
+      },
+      "identity": {
+        "exact": 0.52,
+        "n": 100
+      }
+    },
+    "examples": [
+      {
+        "task": "name",
+        "query": "can you tell me the name i gave you ?",
+        "truth": "your name is cara.",
+        "generated": "your name is iris.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "color",
+        "query": "remind me of my preferred color ?",
+        "truth": "you like silver.",
+        "generated": "you like orange.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "pet",
+        "query": "please tell me the name of my pet ?",
+        "truth": "your pet is called coco.",
+        "generated": "your name is aurora.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "place",
+        "query": "which location did i tell you about ?",
+        "truth": "you went to the museum.",
+        "generated": "you used paper.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": true
+      },
+      {
+        "task": "hobby",
+        "query": "tell me the hobby i mentioned ?",
+        "truth": "you enjoy dancing.",
+        "generated": "you like playing gundam.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "creation",
+        "query": "remind me what i constructed ?",
+        "truth": "you built a tower.",
+        "generated": "you used paper.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "material",
+        "query": "name the material i mentioned ?",
+        "truth": "you used stone.",
+        "generated": "you used paper.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "game",
+        "query": "what game did i mention earlier ?",
+        "truth": "you like playing cards.",
+        "generated": "you went to the park.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "name",
+        "query": "can you tell me the name i gave you ?",
+        "truth": "your name is ada.",
+        "generated": "your name is iris.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "color",
+        "query": "which color did i say i preferred ?",
+        "truth": "you like green.",
+        "generated": "you like playing riftbound.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "pet",
+        "query": "please tell me the name of my pet ?",
+        "truth": "your pet is called miso.",
+        "generated": "your name is aurora.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": true
+      },
+      {
+        "task": "place",
+        "query": "can you recall the place i visited ?",
+        "truth": "you went to the forest.",
+        "generated": "you went to the park.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "hobby",
+        "query": "tell me the hobby i mentioned ?",
+        "truth": "you enjoy drawing.",
+        "generated": "you like playing gundam.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": true
+      },
+      {
+        "task": "creation",
+        "query": "remind me what i constructed ?",
+        "truth": "you built a house.",
+        "generated": "you used paper.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "material",
+        "query": "name the material i mentioned ?",
+        "truth": "you used cardboard.",
+        "generated": "you used paper.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "game",
+        "query": "tell me which game i said i enjoyed ?",
+        "truth": "you like playing chess.",
+        "generated": "you built a castle.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "greeting",
+        "query": "hello there aurora .",
+        "truth": "hello.",
+        "generated": "hello.",
+        "exact": true,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "identity",
+        "query": "what should i call you ?",
+        "truth": "my name is aurora.",
+        "generated": "your name is aurora.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "name",
+        "query": "which name did i tell you ?",
+        "truth": "your name is iris.",
+        "generated": "you used paper.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      },
+      {
+        "task": "color",
+        "query": "which color did i say i preferred ?",
+        "truth": "you like gold.",
+        "generated": "you like playing riftbound.",
+        "exact": false,
+        "context_turns": 0,
+        "corrected": false
+      }
+    ]
+  },
+  "counterfactual_fact_replacement": {
+    "original_exact": 0.2567,
+    "swapped_exact": 0.2633,
+    "answer_changed": 0.4,
+    "both_correct": 0.2433,
+    "n": 300
+  },
+  "gate_passed": false,
+  "learning_curve": [
+    {
+      "epoch": 1,
+      "training_loss": 0.909,
+      "validation_teacher_forced_loss": 0.33129
+    },
+    {
+      "epoch": 2,
+      "training_loss": 0.2682,
+      "validation_teacher_forced_loss": 0.23364
+    },
+    {
+      "epoch": 3,
+      "training_loss": 0.1869,
+      "validation_teacher_forced_loss": 0.15115
+    },
+    {
+      "epoch": 4,
+      "training_loss": 0.1375,
+      "validation_teacher_forced_loss": 0.12865
+    },
+    {
+      "epoch": 5,
+      "training_loss": 0.1161,
+      "validation_teacher_forced_loss": 0.11595
+    },
+    {
+      "epoch": 6,
+      "training_loss": 0.0997,
+      "validation_teacher_forced_loss": 0.09463
+    },
+    {
+      "epoch": 7,
+      "training_loss": 0.0709,
+      "validation_teacher_forced_loss": 0.06478
+    },
+    {
+      "epoch": 8,
+      "training_loss": 0.0509,
+      "validation_teacher_forced_loss": 0.05585
+    }
+  ],
+  "runtime_seconds": 667.4
+}

@@ -1,0 +1,12 @@
+{
+  "experiment": "022",
+  "selected_model": "022b",
+  "public_chat_approved": true,
+  "candidate_improved_on_independent_blind": true,
+  "retained_sha256": "a9aea7674d4e8ecd6d59ce730aeddf99b1e6cf3f3ef6af567b54f8fd0d65d3d8",
+  "research_sha256": "378e367f390b1ef62ba208e67b88ef82ce141960ae6a3fdc285ee14f5ea6eb61",
+  "source_checkpoint_sha256": "0ff8e53cc17e1adb80058bfed1be60d5ce44adb185445f82b29ab17bfc3f40a5",
+  "blind_exact": 0.705,
+  "blind_value_accuracy": 0.6312,
+  "note": "Until accepted, this checkpoint is research-only; Experiment 021 remains live."
+}

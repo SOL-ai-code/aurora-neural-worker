@@ -1,0 +1,109 @@
+name: Aurora 022 - Continual Conversational Neural Research
+on:
+  schedule:
+    - cron: "12,27,42,57 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/aurora-continual-022.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aurora-022-training-and-acceptance
+  cancel-in-progress: false
+jobs:
+  conversation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install CPU neural dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6 pillow==11.2.1
+      - name: Verify saved Aurora 022 language model and task lineage
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import torch
+          from pathlib import Path
+          import dialogue_022 as d
+          from worker.dialogue_022 import DialogueInference022
+          file=Path('model/checkpoints/dialogue_022_research.pt')
+          assert file.exists(), 'No research dialogue checkpoint to continue.'
+          saved=torch.load(file,map_location='cpu',weights_only=True)
+          assert saved['experiment']=='022' and saved['vocabulary']==d.VOC
+          if saved.get('production_approved') is True:
+              model=DialogueInference022(file)
+              assert model.version=='experiment-022'
+              print('AURORA_022_ACTIVE_CYCLE',model.checkpoint_sha256)
+          else:
+              print('AURORA_022_RESEARCH_CYCLE', 'checkpoint not yet approved for public chat')
+          PY
+      - name: Train new conversational experiences and blind-evaluate candidate
+        run: |
+          PYTHONPATH=model:. python -u model/train_cycle_022.py --source model/checkpoints/dialogue_022_research.pt --out model/results_cycle_022 --run-id "$GITHUB_RUN_ID" --epochs 2 --steps 95 --batch 56
+      - name: Upload complete research record
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aurora-022-cycle-${{ github.run_id }}
+          path: model/results_cycle_022/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Preserve stronger research and promote only when live gates pass
+        if: success()
+        run: |
+          set -eu
+          . model/results_cycle_022/promote.env
+          if [ "$RESEARCH" != "true" ] && [ "$PROMOTE" != "true" ]; then
+            echo "Research recorded; current checkpoint performed better."
+            exit 0
+          fi
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          report=json.loads(Path('model/results_cycle_022/metrics_022_cycle.json').read_text())
+          original=Path('model/checkpoints/dialogue_022_research.pt')
+          digest=lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          assert digest(original)==report['source_sha256']
+          Path('model/results_cycle_022/source.sha').write_text(report['source_sha256'])
+          if report['research_accepted']:
+              candidate=Path('model/results_cycle_022/research_022.pt')
+              assert digest(candidate)==report['research_sha256']
+              original.write_bytes(candidate.read_bytes())
+              print('AURORA022_RESEARCH_CONTINUED',digest(original))
+          if report['approved']:
+              promoted=Path('model/results_cycle_022/candidate_022.pt')
+              assert digest(promoted)==report['proposed_sha256']
+              public=Path('model/checkpoints/dialogue_022.pt')
+              public.write_bytes(promoted.read_bytes())
+              print('AURORA022_LIVE_MODEL_APPROVED',digest(public))
+          PY
+          git config user.name "Aurora Neural Research"
+          git config user.email "actions@users.noreply.github.com"
+          git add model/checkpoints/dialogue_022_research.pt model/checkpoints/dialogue_022.pt
+          if git diff --cached --quiet; then
+            echo "No checkpoint changes."
+            exit 0
+          fi
+          git commit -m "Continue gated Aurora 022 conversation memory learning [skip ci]"
+          git fetch origin main
+          # A simultaneous research run never overwrites a newer accepted state.
+          REMOTE_SHA="$(git show origin/main:model/checkpoints/dialogue_022_research.pt | sha256sum | cut -d' ' -f1)"
+          SOURCE_SHA="$(cat model/results_cycle_022/source.sha)"
+          if [ "$REMOTE_SHA" != "$SOURCE_SHA" ]; then
+            echo "Newer research checkpoint exists, skipping stale training candidate."
+            exit 0
+          fi
+          git pull --rebase origin main
+          git push origin HEAD:main
