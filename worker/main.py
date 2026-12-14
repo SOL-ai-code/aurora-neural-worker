@@ -271,7 +271,7 @@ def aurora_true_skinned_character():
     """
     from .aurora_glb_029 import get_aurora_glb
     return Response(get_aurora_glb(), media_type="model/gltf-binary",
-                    headers={"Cache-Control":"public, max-age=3600",
+                    headers={"Cache-Control":"no-store",
                              "X-Content-Type-Options":"nosniff"})
 
 
