@@ -122,7 +122,13 @@ class Model:
              "inverseBindMatrices":acc,"joints":[self.joint_ids[b[0]] for b in bones],
              "skeleton":self.joint_ids["Hips"]})
 
-    def mesh(self,name,v,faces,mat,one_bone=None,weights=None,uv=None,morph=None):
+    def mesh(self,name,v,faces,*args,mat=None,one_bone=None,weights=None,uv=None,morph=None):
+        # Allows both (v,faces,uv,mat=...) and (v,faces,mat,uv=...).
+        if args:
+            if len(args)!=1: raise ValueError("Unexpected mesh arguments")
+            if mat is None: mat=args[0]
+            elif uv is None: uv=args[0]
+        if mat is None: raise ValueError("Missing material")
         v=np.asarray(v,dtype=np.float32)
         faces=np.asarray(faces,dtype=np.uint32).reshape((-1,3))
         n=np.zeros_like(v)
@@ -188,7 +194,7 @@ def rings(points,n=28,wobble=0.):
         for i in range(n):
             a=j*n+i;b=j*n+(i+1)%n
             c=(j+1)*n+i;d=(j+1)*n+(i+1)%n
-            f += [(a,b,c),(b,d,c)]
+            f += [(a,c,b),(b,c,d)]
     return np.asarray(v,np.float32),np.asarray(f,np.uint32),np.asarray(uv,np.float32)
 
 def ball(center,scale,lat=12,lon=20):
