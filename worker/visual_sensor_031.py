@@ -74,9 +74,9 @@ def _capture() -> dict:
             })""")
             if errors:
                 raise RuntimeError("Original 3D scene raised browser errors: " + str(errors[:2]))
-            if not frame or not isinstance(frame.get("jpeg"), str):
+            if not frame or not isinstance(frame.get("image"), str):
                 raise RuntimeError("Original Aurora eye returned no image")
-            image_data = frame["jpeg"]
+            image_data = frame["image"]
             header = "data:image/jpeg;base64,"
             if not image_data.startswith(header):
                 raise RuntimeError("Eye camera did not render JPEG pixels")
