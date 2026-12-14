@@ -1,0 +1,50 @@
+name: Verify Aurora 023 trained RGB image inference
+on:
+  push:
+    branches: [research/experiment-023-visual-middle-school]
+    paths:
+      - worker/vision_023.py
+      - .github/workflows/verify-vision-023.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU reader runtime
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6 pillow==11.2.1
+      - name: Verify real saved weights answer RGB pixels without leaking data
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import base64,io
+          import numpy as np
+          from PIL import Image
+          from worker.vision_023 import VisualReader023
+          from model import visual_023 as v
+          reader=VisualReader023('model/checkpoints/vision_023.pt')
+          chart=Image.fromarray(v.render_bars([2,7,4],seed=2023))
+          buf=io.BytesIO(); chart.save(buf,format='PNG')
+          content=base64.b64encode(buf.getvalue()).decode()
+          r=reader.answer_chart(content,'which colored bar is tallest ?')
+          print('AURORA023_RGB_INFERENCE',r)
+          assert r['supported'] and r['model']=='experiment-023-rgb'
+          assert r['answer']=='blue'
+          assert not r['image_stored']
+          unsupported=reader.answer_chart(content,'tell me a long story about my friend yesterday')
+          assert not unsupported['supported']
+          try:
+              reader.answer_chart('not base64','what value does the red bar show ?')
+          except ValueError:
+              print('AURORA023_BAD_IMAGE_REJECTED')
+          else:
+              raise AssertionError('Invalid image should be rejected')
+          print('AURORA023_REAL_RGB_CHECKPOINT_PASS',reader.sha256)
+          PY
