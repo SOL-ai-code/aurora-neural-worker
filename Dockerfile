@@ -4,7 +4,8 @@ COPY requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 && \
     pip install --no-cache-dir -r requirements.txt
 COPY worker /app/worker
-COPY model/base_015.py model/experiment_016.py /app/model/
+COPY model/*.py /app/model/
+COPY model/checkpoints/language_020.pt /app/model/checkpoints/language_020.pt
 COPY model_weights.zip /app/model_weights.zip
 RUN python -m zipfile -e /app/model_weights.zip /app/model && rm /app/model_weights.zip
 ENV PYTHONUNBUFFERED=1
