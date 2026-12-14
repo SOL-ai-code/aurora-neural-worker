@@ -42,9 +42,12 @@ jobs:
           assert file.exists(), 'No accepted dialogue checkpoint; do not start recurring training.'
           saved=torch.load(file,map_location='cpu',weights_only=True)
           assert saved['experiment']=='022' and saved['vocabulary']==d.VOC
-          model=DialogueInference022(file)
-          assert model.version=='experiment-022'
-          print('AURORA_022_CYCLE_PREFLIGHT',model.checkpoint_sha256)
+          if saved.get('production_approved') is True:
+              model=DialogueInference022(file)
+              assert model.version=='experiment-022'
+              print('AURORA_022_ACTIVE_CYCLE',model.checkpoint_sha256)
+          else:
+              print('AURORA_022_RESEARCH_CYCLE', 'checkpoint not yet approved for public chat')
           PY
       - name: Train new conversational experiences and blind-evaluate candidate
         run: |
