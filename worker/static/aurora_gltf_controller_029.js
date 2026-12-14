@@ -21,7 +21,8 @@ export async function loadAuroraGLB(T, avatarRig, report){
  avatarRig.root.add(imported);
  imported.traverse(o=>{
   if(o.isMesh){
-    o.castShadow=true;o.receiveShadow=true;
+    o.castShadow=!o.name.startsWith('Blush_');
+    o.receiveShadow=!o.name.startsWith('Blush_');
     if(o.material){
       o.material.side=T.FrontSide;
       if(o.material.map) o.material.map.anisotropy=8;
@@ -77,8 +78,8 @@ export async function loadAuroraGLB(T, avatarRig, report){
  function changeOutfit(){style=(style+1)%outfits.length;clothed=true;setOutfit();return styleState();}
  function toggleClothing(){clothed=!clothed;applyClothes();return styleState();}
  function applyHair(){
-  const bun=names.MessyBun_Changeable;
-  if(bun)bun.visible=(hairStyle===0||hairStyle===2);
+  const bunParts=Object.values(names).filter(o=>o.name.startsWith('MessyBun_'));
+  for(const b of bunParts)b.visible=hairStyle===0||hairStyle===2;
   // Morph-driven 3D hair in bind-space must not scale individual world-space
   // meshes or it will detach them from Aurora's skull. Only swap variants.
   const highlights=names.HairHighlights;
