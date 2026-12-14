@@ -29,7 +29,7 @@ DATA = ROOT / "data"
 TRAIN_ANGLES = [0.10,0.57,1.04,1.51,1.98,2.45,2.92,3.39,3.86,4.33]
 TEST_ANGLES = [4.85,5.16,5.47,5.78,6.09]
 
-def decode_frame(value):
+def decode_frame(value, foveated=True):
     if not isinstance(value, str) or not value.startswith("data:image/jpeg;base64,"):
         raise RuntimeError("Real renderer returned no JPEG pixels")
     payload=base64.b64decode(value.split(",", 1)[1], validate=True)
@@ -37,9 +37,12 @@ def decode_frame(value):
         if raw.size!=(320,240):
             raise RuntimeError(f"Unexpected render resolution: {raw.size}")
         im=raw.convert("RGB")
-        # Fixed geometric foveation around the real 3D camera's optical axis:
-        # no object-id-mask, text caption or database label enters the pixels.
-        im=im.crop((57,17,263,223)).resize((96,96),Image.Resampling.LANCZOS)
+        # Experiment only: the optical target is centered in the true render,
+        # so a tighter generic fovea reduces static room-background shortcuts.
+        # The crop uses NO oracle bounding boxes, masks, or object metadata.
+        if foveated:
+            im=im.crop((88,48,232,192)).resize(
+                (96,96),Image.Resampling.LANCZOS)
     pixels=np.asarray(im,dtype=np.float32)
     if float(pixels.std())<3.0:
         raise RuntimeError("Rendered frame is blank or nearly uniform")
@@ -106,7 +109,7 @@ def collect():
         eye=page.evaluate("() => window.__aurora_visual_lab_030.captureEye()")
         if not eye or not eye.get("image"):
             raise RuntimeError("Eye camera could not capture actual room")
-        actual_eye,eye_sha=decode_frame(eye["image"])
+        actual_eye,eye_sha=decode_frame(eye["image"], foveated=False)
         actual_eye.save(ROOT/"actual_original_aurora_eye.png")
         manifest={
           "experiment":"030","run_id":RUN,
@@ -119,6 +122,7 @@ def collect():
           "teacher_identity_used_only_for_paired_view_correspondence":True,
           "scene_object_names_given_to_neural_model":False,
           "neural_model_trained_from_scratch":True,
+          "crop_policy":"fixed 144x144 optical fovea; no object mask, bounding box or labels",
           "records":[],"selected_objects":[]
         }
         for label,block in enumerate(selected):
