@@ -1,0 +1,75 @@
+name: Aurora Experiment 024 - Train Small Mental-Imagery Language
+on:
+  push:
+    branches:
+      - research/experiment-024-mental-imagery-language
+    paths:
+      - model/mental_language_024.py
+      - model/train_mental_024.py
+      - .github/workflows/experiment-024.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  train-mental-language:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PyTorch CPU and Aurora vision dependencies only
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6 pillow==11.2.1
+      - name: Restore Aurora's original frozen neural visual encoder
+        run: |
+          python -m zipfile -e model_weights.zip model/
+          test -s model/qa_continued_017.pt
+          test -s model/pixel_predictor_017.pt
+      - name: Verify genuine image-based language pathway and low parameter budget
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import torch
+          import numpy as np
+          from worker.aurora_engine import AuroraEngine
+          import mental_language_024 as m
+          import experiment_018 as e18
+          engine=AuroraEngine()
+          assert engine.sha256
+          z,labels,summaries=engine.new_episode(12345)
+          assert z.shape==(16,96) and len(summaries)==16
+          model=m.MentalImageryLanguage024()
+          p=m.trainable_parameters(model)
+          assert 10000<p<160000
+          w,ch=m.encode_questions(["who is holding the ball at the end ?",
+                                  "who picked up the book first ?"])
+          features=torch.from_numpy(np.stack([z,z]).astype(np.float32))
+          target=e18.batch_targets([int(labels[0]),int(labels[1])])
+          with torch.no_grad():
+              classes,words,attention=model(features,w,ch,target)
+          assert classes.shape==(2,len(e18.LABELS))
+          assert words.shape==(2,e18.AMAX-1,len(e18.VOC))
+          assert attention.shape==(2,16)
+          assert abs(float(attention[0].sum())-1)<1e-5
+          assert model.training
+          print('AURORA024_IMAGERY_LANGUAGE_SMOKE_PASS',
+                {'new_trainable_parameters':p,'mental_memory_shape':list(z.shape),
+                 'uses_other_llm':False,'original_visual_sha256':engine.sha256},flush=True)
+          PY
+      - name: Train her compact neural language from 017 image memories
+        run: |
+          PYTHONPATH=model:. python -u model/train_mental_024.py --train-worlds 310 --val-worlds 65 --test-worlds 90 --epochs 8 --updates 140 --batch 56
+      - name: Preserve trained neural weights and scientific memory ablations
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-experiment-024-native-imagery-speech
+          path: model/results_024/
+          retention-days: 30
+          if-no-files-found: warn
