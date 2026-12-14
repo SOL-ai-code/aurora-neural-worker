@@ -1,4 +1,4 @@
-"""Aurora Experiment 017 compute-only worker.
+"""Aurora visual-memory compute-only worker, with Experiment 020 neural language.
 
 No inter-service authentication or database access. The public Supabase Edge
 Function owns storage and sends an already-selected compact visual memory for
@@ -41,16 +41,19 @@ class Question(BaseModel):
 @app.get("/api/health")
 def health():
     e = engine()
-    return {"status": "running", "model": "experiment-017",
+    return {"status": "running", "model": "experiment-020" if e.language else "experiment-017",
             "model_loaded": bool(e.sha256), "sha256": e.sha256,
             "mode": "synthetic visual-memory research", "general_chat": False,
-            "database_access": False, "shared_token_required": False}
+            "database_access": False, "shared_token_required": False,
+            "language_checkpoint_loaded": e.language is not None,
+            "language_checkpoint_sha256": e.language.checkpoint_sha256 if e.language else None,
+            "language_load_error": e.language_error}
 
 
 @app.get("/api/status")
 def status():
     e = engine()
-    return {"model": e.version, "sha256": e.sha256,
+    return {"model": e.version, "sha256": e.sha256, "language_checkpoint_loaded": bool(e.language),
             "supported_questions": e.questions(),
             "memory_mode": "Supabase Edge Function owns persistent visual memories",
             "limits": "Restricted synthetic environment; no open-ended chat"}
@@ -79,7 +82,7 @@ def _respond(request: Question):
         raise HTTPException(422, "Invalid visual memory payload") from exc
     with app.state.lock:
         result = e.answer(code, request.question)
-    return {"model": "experiment017", **result}
+    return {"model": "experiment020" if e.language else "experiment017", **result}
 
 
 @app.post("/api/ask")
