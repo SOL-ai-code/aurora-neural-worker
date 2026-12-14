@@ -41,7 +41,23 @@ with sync_playwright() as p:
     print("SCENE:",status)
     print("OBJECTS:",count)
     print("ERRORS:",exceptions)
+    phone=browser.new_page(viewport={"width":430,"height":920},
+        device_scale_factor=1,is_mobile=True,has_touch=True)
+    phone.on("pageerror",lambda error: exceptions.append("mobile:"+str(error)))
+    phone.goto(URL,wait_until="domcontentloaded",timeout=70000)
+    phone.locator("#toggleControls").wait_for(timeout=60000)
+    phone.wait_for_function("""() => {
+       const x=document.getElementById('modelStatus');
+       return !!x && (x.textContent.includes('skinned GLB body active')||
+         x.textContent.includes('unavailable'));
+    }""",timeout=70000)
+    phone_model=phone.locator("#modelStatus").inner_text()
+    phone.screenshot(path="browser-results/aurora-029-mobile-in-world.png",full_page=True)
+    phone.locator("#toggleControls").click()
+    phone.screenshot(path="browser-results/aurora-029-mobile-controls.png",full_page=True)
+    print("MOBILE MODEL:",phone_model)
     browser.close()
+    assert "skinned GLB body active" in phone_model,phone_model
     assert "skinned GLB body active" in model,model
     assert "154 saved objects" in count,count
     assert not exceptions,exceptions
