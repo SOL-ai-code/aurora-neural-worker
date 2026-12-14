@@ -24,6 +24,13 @@ with sync_playwright() as p:
     count=page.locator("#count").inner_text()
     Path("browser-results").mkdir(exist_ok=True)
     page.screenshot(path="browser-results/aurora-029-in-world.png",full_page=True)
+    page.locator("#faceClose").click()
+    page.wait_for_timeout(450)
+    page.screenshot(path="browser-results/aurora-029-face-closeup.png",full_page=True)
+    page.locator("#handClose").click()
+    page.wait_for_timeout(350)
+    page.screenshot(path="browser-results/aurora-029-hand-closeup.png",full_page=True)
+
     (Path("browser-results")/"result.json").write_text(json.dumps(
         {"model":model,"status":status,"objects":count,"pageerrors":exceptions},
         indent=2))
