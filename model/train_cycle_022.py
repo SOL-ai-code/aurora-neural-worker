@@ -22,6 +22,7 @@ ROOT=Path(__file__).resolve().parent
 sys.path.insert(0,str(ROOT))
 import dialogue_022 as d
 from train_dialogue_022 import teacher_eval,evaluate,counterfactual
+from repair_dialogue_022 import make_examples
 
 
 def parse_args():
@@ -51,9 +52,9 @@ def main():
         raise ValueError("Current conversational checkpoint incompatible")
     baseline=d.Dialogue022();baseline.load_state_dict(weights["model"]);baseline.eval()
     candidate=d.Dialogue022();candidate.load_state_dict(weights["model"])
-    train=d.examples(seed+7,1600,"train")
-    validation=d.examples(seed+17,300,"validation")
-    test=d.examples(seed+37,520,"blind")
+    train=make_examples(seed+7,1600,"train",repair=True)
+    validation=make_examples(seed+17,300,"validation",repair=True)
+    test=make_examples(seed+37,520,"blind",repair=False,blind2=True)
     optim=torch.optim.AdamW(candidate.parameters(),lr=0.00025,weight_decay=.005)
     best=1e5
     chosen=copy.deepcopy(candidate.state_dict())
