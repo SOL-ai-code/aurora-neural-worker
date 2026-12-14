@@ -1,0 +1,95 @@
+name: Aurora 025-B - Learn Concepts from Changing Image Contents
+on:
+  push:
+    branches: [research/experiment-025-50-visual-lessons]
+    paths:
+      - model/train_counterfactual_025.py
+      - .github/workflows/experiment-025b-grounded.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aurora-one-image-learning-brain-025b
+  cancel-in-progress: false
+jobs:
+  improve-visual-grounding:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install original neural CPU and Pillow libraries, not a pretrained LLM
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6 pillow==11.2.1
+      - name: Render identical original fifty lessons and heldout variations
+        run: |
+          PYTHONPATH=model:. python -u model/visual_lessons_025.py --out model/lessons_025 --variations 4 --holdout 2
+      - name: Verify 025 checkpoint and preserve original visual concept tests
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import torch,json,hashlib
+          from pathlib import Path
+          import lesson_net_025 as a
+          ck=Path('model/checkpoints/visual_lessons_025.pt')
+          data=torch.load(ck,map_location='cpu',weights_only=True)
+          m=json.loads(Path('model/reports/metrics_025.json').read_text())
+          assert hashlib.sha256(ck.read_bytes()).hexdigest()==m['model_sha256']
+          assert data['experiment']=='025'
+          assert not data['external_pretrained_LLM_used']
+          assert data['mental_image_shape']==[16,96]
+          model=a.AuroraImageLanguage025(data['vocabulary'],data['answers'])
+          model.load_state_dict(data['model'],strict=True)
+          assert a.parameter_count(model)==153144
+          print('AURORA025B_FULL_RESEARCH_REPLAY_PASS',flush=True)
+          PY
+      - name: Teach 2200 contrasting illustrated scenes with 600 image-heldout checks
+        run: |
+          PYTHONPATH=model:. python -u model/train_counterfactual_025.py --source model/checkpoints/visual_lessons_025.pt --data model/lessons_025 --out model/results_025b --train-scenes 2200 --test-scenes 600 --epochs 6 --updates 140 --batch 48
+      - name: Preserve rejected and accepted candidates with image-grounding reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-025b-balanced-visual-concept-learning
+          path: model/results_025b/
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Version research candidate, do not replace live Aurora
+        if: success()
+        run: |
+          python - <<'PY'
+          import json,hashlib,shutil,torch
+          from pathlib import Path
+          root=Path('model/results_025b')
+          metrics=json.loads((root/'metrics_025b.json').read_text())
+          candidate=root/'visual_lessons_025b.pt'
+          original=Path('model/checkpoints/visual_lessons_025.pt')
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          assert sha(candidate)==metrics['checkpoint_sha256']
+          assert sha(original)==metrics['parent_sha256']
+          ck=torch.load(candidate,map_location='cpu',weights_only=True)
+          assert ck['experiment']=='025b'
+          assert not ck['production_approved']
+          assert not ck['external_pretrained_LLM_used']
+          assert ck['mental_image_shape']==[16,96]
+          Path('model/checkpoints').mkdir(exist_ok=True)
+          Path('model/reports').mkdir(exist_ok=True)
+          shutil.copy2(candidate,'model/checkpoints/visual_lessons_025b.pt')
+          shutil.copy2(root/'metrics_025b.json','model/reports/metrics_025b.json')
+          print('AURORA025B_SAVED_RESEARCH_ONLY',metrics['research_gate_passed'],sha(candidate),flush=True)
+          PY
+          git config user.name "Aurora Visual Learning Research"
+          git config user.email "actions@users.noreply.github.com"
+          git add model/checkpoints/visual_lessons_025b.pt model/reports/metrics_025b.json
+          git commit -m "Save Aurora 025B grounded visual training and blank-image controls [skip ci]"
+          git fetch origin research/experiment-025-50-visual-lessons
+          git pull --rebase origin research/experiment-025-50-visual-lessons
+          git push origin HEAD:research/experiment-025-50-visual-lessons
