@@ -127,6 +127,41 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
       observing=false;button.disabled=false;
     }
   }
+  // EXPERIMENT 030 ONLY: Counterfactual lab optics, never Aurora's body.
+  // This renders the exact same real THREE.Scene and saved objects; the lab
+  // camera is varied to create held-out viewpoints for learning experiments.
+  // These frames are not autobiographical memories and never alter motor state.
+  function captureLaboratoryView(position,targetPosition,fieldOfView=45){
+    if(!Array.isArray(position)||!Array.isArray(targetPosition)||
+       position.length!==3||targetPosition.length!==3||
+       ![...position,...targetPosition,fieldOfView].every(Number.isFinite)){
+      throw new Error('Invalid experiment camera pose');
+    }
+    if(fieldOfView<20||fieldOfView>85)throw new Error('Invalid lab field of view');
+    const previousTarget=renderer.getRenderTarget();
+    const oldFov=camera.fov;
+    try{
+      camera.fov=fieldOfView;camera.updateProjectionMatrix();
+      camera.position.fromArray(position);
+      camera.up.set(0,1,0);
+      camera.lookAt(new T.Vector3(...targetPosition));
+      camera.updateMatrixWorld(true);
+      scene.updateMatrixWorld(true);
+      renderer.setRenderTarget(target);
+      renderer.clear(true,true,true);
+      renderer.render(scene,camera);
+      renderer.readRenderTargetPixels(target,0,0,W,H,rgba);
+      for(let y=0;y<H;y++){
+        const src=(H-y-1)*W*4,dst=y*W*4;
+        image.data.set(rgba.subarray(src,src+W*4),dst);
+      }
+      ctx.putImageData(image,0,0);
+      return canvas.toDataURL('image/jpeg',.83);
+    }finally{
+      renderer.setRenderTarget(previousTarget);
+      camera.fov=oldFov;camera.updateProjectionMatrix();
+    }
+  }
   function summary(){
     return {frames:history.length,latestPose:latest?.pose||null,
       encodedSamples:history.filter(f=>f.encoded).length,
@@ -134,5 +169,5 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
       source:'actual rendered 3D Aurora bedroom',
       learning_claim:'none: additional scene-specific training and persistence are required'};
   }
-  return {capture,toggleAuto,update,observe,summary};
+  return {capture,captureLaboratoryView,toggleAuto,update,observe,summary};
 }
