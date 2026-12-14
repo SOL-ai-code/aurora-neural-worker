@@ -43,8 +43,27 @@ class ChatTurn(BaseModel):
     body: str = Field(min_length=0, max_length=500)
 
 
+class VisualCode025(BaseModel):
+    latent_b64: str = Field(min_length=4096, max_length=4096)
+    shape: list[int] = Field(min_length=2, max_length=2)
+    codec: Literal["float16"]
+    basis: Literal["aurora-025c-visual-lessons"]
+
+
+class ImageLessonQuestion(BaseModel):
+    image_b64: str = Field(min_length=8, max_length=2_750_000)
+    question: str = Field(min_length=1, max_length=350)
+
+
+class ImageRecallQuestion(BaseModel):
+    visual_memory: VisualCode025
+    question: str = Field(min_length=1, max_length=350)
+
+
 class DialogueQuestion(Question):
     context: list[ChatTurn] = Field(default_factory=list, max_length=8)
+    visual_memory: VisualCode025 | None = None
+    visual_focus: bool = False
 
 
 @app.get("/api/health")
@@ -60,7 +79,13 @@ def health():
             "language_load_error": e.language_error,
             "dialogue_model_loaded": e.dialogue is not None,
             "dialogue_model": "experiment-022" if e.dialogue else None,
-            "dialogue_checkpoint_sha256": e.dialogue.checkpoint_sha256 if e.dialogue else None}
+            "dialogue_checkpoint_sha256": e.dialogue.checkpoint_sha256 if e.dialogue else None,
+            "vision_025c_loaded": e.vision025 is not None,
+            "vision_025c_sha256": e.vision025.checkpoint_sha256 if e.vision025 else None,
+            "vision_025c_error": e.vision025_error,
+            "visual_feature_bases": ["aurora-017-synthetic-events",
+                                     "aurora-025c-visual-lessons"],
+            "visual_memory_mixing_allowed": False}
 
 
 @app.get("/api/status")
@@ -69,6 +94,8 @@ def status():
     e.refresh_dialogue_if_available()
     return {"model": e.version, "sha256": e.sha256, "language_checkpoint_loaded": bool(e.language),
             "dialogue_checkpoint_loaded":bool(e.dialogue),
+            "vision_025c_loaded": bool(e.vision025),
+            "vision_025c_sha256": e.vision025.checkpoint_sha256 if e.vision025 else None,
             "supported_questions": e.questions(),
             "memory_mode": "Supabase Edge Function owns persistent visual memories",
             "limits": "Restricted synthetic environment; no open-ended chat"}
@@ -110,7 +137,35 @@ def chat(request: DialogueQuestion):
     e=engine()
     code=e.decode_memory(request.memory.model_dump())
     with app.state.lock:
+        if request.visual_focus:
+            if request.visual_memory is None:
+                return {"model":"aurora-025c", "supported":False,
+                        "answer":"I have not observed an image in this conversation yet."}
+            try:
+                return e.recall_visual(request.visual_memory.model_dump(),request.question)
+            except ValueError as exc:
+                raise HTTPException(422,str(exc)) from exc
         return e.chat_answer(code,request.question,[t.model_dump() for t in request.context])
+
+
+@app.post("/api/visual/observe")
+def visual_observe(request: ImageLessonQuestion):
+    e=engine()
+    try:
+        with app.state.lock:
+            return e.observe_visual(request.image_b64,request.question)
+    except ValueError as exc:
+        raise HTTPException(422,str(exc)) from exc
+
+
+@app.post("/api/visual/recall")
+def visual_recall(request: ImageRecallQuestion):
+    e=engine()
+    try:
+        with app.state.lock:
+            return e.recall_visual(request.visual_memory.model_dump(),request.question)
+    except ValueError as exc:
+        raise HTTPException(422,str(exc)) from exc
 
 
 @app.post("/api/frame")
