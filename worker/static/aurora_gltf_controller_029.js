@@ -29,8 +29,8 @@ export async function loadAuroraGLB(T, avatarRig, report){
   }
  });
  const outfits=['navy sweater','forest-green sweater','burgundy sweater','cream cardigan'];
- const topColors=[0x22314a,0x4c715b,0x81495a,0xd3c1a0];
- const pantsColors=[0x4a4a4f,0x515457,0x42494e,0x60666a];
+ const topColors=[0x30344d,0x4c715b,0x81495a,0xd3c1a0];
+ const pantsColors=[0x57545c,0x515457,0x42494e,0x60666a];
  const garment=Object.values(names).filter(o=>o.isMesh &&
       (o.name.startsWith('Sweater')||o.name.includes('_SweaterSleeve_')||
        o.name.includes('_Pants_')||o.name.includes('_Sneaker')||
