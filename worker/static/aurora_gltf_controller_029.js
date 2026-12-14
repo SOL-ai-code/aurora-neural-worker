@@ -1,0 +1,185 @@
+/* Aurora 029: GLB humanoid loader. Replaces visible primitive avatar while
+ * preserving the *same* world entity, pose controller and neural camera.
+ * If GLB fails validation, original procedural model remains intact.
+ */
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+
+export async function loadAuroraGLB(T, avatarRig, report){
+ const loader=new GLTFLoader();
+ const gltf=await loader.loadAsync('/world3d/aurora-v029.glb');
+ const imported=gltf.scene;
+ const names={};
+ imported.traverse(o=>{if(o.name)names[o.name]=o;});
+ for(const req of ['Head','LeftHand','RightHand','LeftUpperArm','RightUpperArm',
+  'LeftUpperLeg','RightUpperLeg','HairCurlyLocks','Aurora_Face_Skinned']){
+   if(!names[req])throw new Error('Missing required GLB part '+req);
+ }
+ const oldMeshVisibility=[];
+ avatarRig.root.traverse(o=>{if(o.isMesh){oldMeshVisibility.push([o,o.visible]);o.visible=false;}});
+ imported.name='AuroraGLB_ActualSkinnedCharacter';
+ avatarRig.root.add(imported);
+ imported.traverse(o=>{
+  if(o.isMesh){
+    o.castShadow=true;o.receiveShadow=true;
+    if(o.material){
+      o.material.side=T.FrontSide;
+      if(o.material.map) o.material.map.anisotropy=8;
+    }
+  }
+ });
+ const outfits=['navy sweater','forest-green sweater','burgundy sweater','cream cardigan'];
+ const topColors=[0x22314a,0x4c715b,0x81495a,0xd3c1a0];
+ const pantsColors=[0x4a4a4f,0x515457,0x42494e,0x60666a];
+ const garment=Object.values(names).filter(o=>o.isMesh &&
+      (o.name.startsWith('Sweater')||o.name.includes('_SweaterSleeve_')||
+       o.name.includes('_Pants_')||o.name.includes('_Sneaker')||
+       o.name.includes('_ShoeLace')||o.name.includes('SunRay')||
+       o.name.includes('Golden_Sun')));
+ const tops=garment.filter(o=>o.name.includes('Sweater'));
+ const pants=garment.filter(o=>o.name.includes('_Pants_'));
+ const hair=Object.values(names).filter(o=>o.isMesh &&
+      (o.name.includes('Hair')||o.name.includes('MessyBun')));
+ const morphs=[];
+ imported.traverse(o=>{
+   if(o.isMesh && o.morphTargetDictionary) morphs.push(o);
+ });
+ let clothed=true,style=0,hairStyle=0;
+ let walking=false,wave=false,talking=false;
+ let blinkClock=0,elapsed=0;
+ const fingerPos={left:{},right:{}};
+ let desired={smile:.17,jawOpen:0,blinkLeft:0,blinkRight:0,browUp:0};
+ let actual={...desired};
+ function putMorph(name,value){
+  for(const mesh of morphs){
+    const idx=mesh.morphTargetDictionary?.[name];
+    if(idx!==undefined)mesh.morphTargetInfluences[idx]=value;
+  }
+ }
+ function setAllMorph(values){Object.assign(desired,values);}
+ function applyClothes(){
+  for(const mesh of garment)mesh.visible=clothed;
+ }
+ function setOutfit(){
+  for(const mesh of tops){
+    const base=mesh.material?.clone();
+    if(!base)continue;
+    base.color.setHex(topColors[style]);mesh.material=base;
+  }
+  for(const mesh of pants){
+    const base=mesh.material?.clone();
+    if(!base)continue;
+    base.color.setHex(pantsColors[style]);mesh.material=base;
+  }
+  applyClothes();
+ }
+ function changeOutfit(){style=(style+1)%outfits.length;clothed=true;setOutfit();return styleState();}
+ function toggleClothing(){clothed=!clothed;applyClothes();return styleState();}
+ function applyHair(){
+  const bun=names.MessyBun_Changeable;
+  if(bun)bun.visible=(hairStyle===0||hairStyle===2);
+  if(bun)bun.scale.setScalar(hairStyle===2?.6:1);
+  // Allow future authored GLB hair sets: no change to identity/brain.
+  const locks=names.HairCurlyLocks;
+  if(locks)locks.scale.y=hairStyle===1?1.20:hairStyle===2?.83:1;
+ }
+ function changeHair(){hairStyle=(hairStyle+1)%3;applyHair();return styleState();}
+ function styleState(){
+  return {physical_identity:'Aurora skinned GLB • original run',
+   outfit:clothed?outfits[style]:'featureless base mannequin',
+   hair:['curly messy bun','long loose curls','shorter curly bun'][hairStyle],
+   clothing_separate:true,hair_separate:true};
+ }
+ function setFingerCurl(side,finger,value){
+  const f=side==='left'?'Left':'Right';
+  const n=finger.charAt(0).toUpperCase()+finger.slice(1);
+  const v=Math.max(0,Math.min(1,Number(value)||0));
+  for(let k=1;k<=3;k++){
+    const bone=names[f+n+k];
+    if(!bone)return false;
+    bone.rotation.x=v*(k===2?1.03:.76);
+  }
+  fingerPos[side][finger]=v;return true;
+ }
+ function setAllFingers(side,value){
+  for(const name of ['thumb','index','middle','ring','pinky'])setFingerCurl(side,name,value);
+ }
+ function getFingerCurl(side,finger){return fingerPos?.[side]?.[finger]||0;}
+ function setExpression(expression){
+  const moods={
+    neutral:{smile:.17,jawOpen:0,browUp:0},
+    smile:{smile:.95,jawOpen:.06,browUp:.12},
+    surprised:{smile:0,jawOpen:.7,browUp:.78},
+    thoughtful:{smile:.05,jawOpen:0,browUp:.22}
+  };
+  if(!moods[expression])return false;
+  setAllMorph(moods[expression]);return true;
+ }
+ function facialControl(pose){
+  if(pose.smile!==undefined)setAllMorph({smile:Math.max(0,Math.min(1,+pose.smile||0))});
+  if(pose.jaw!==undefined)setAllMorph({jawOpen:Math.max(0,Math.min(1,+pose.jaw||0))});
+  if(pose.brow!==undefined)setAllMorph({browUp:Math.max(0,Math.min(1,+pose.brow||0))});
+ }
+ function blink(){blinkClock=.19;}
+ function speakTest(){talking=!talking;return talking;}
+ function toggleWave(){wave=!wave;return wave;}
+ function setHeadPose(yaw=0,pitch=0,roll=0){
+  const b=names.Head;
+  b.rotation.set(Math.max(-.40,Math.min(.40,pitch)),Math.max(-.6,Math.min(.6,yaw)),
+    Math.max(-.3,Math.min(.3,roll)));
+ }
+ function setWalkCycle(phase,active){
+  walking=active;
+  for(const side of ['Left','Right']){
+    const sg=side==='Left'?1:-1;
+    const thigh=names[side+'UpperLeg'];
+    const shin=names[side+'LowerLeg'];
+    const arm=names[side+'UpperArm'];
+    if(thigh)thigh.rotation.x=active?sg*Math.sin(phase)*.29:thigh.rotation.x*.80;
+    if(shin)shin.rotation.x=active?Math.max(0,sg*Math.sin(phase+.3))*.22:shin.rotation.x*.80;
+    if(arm && !(side==='Right'&&wave))
+      arm.rotation.x=active?-sg*Math.sin(phase)*.23:arm.rotation.x*.84;
+  }
+ }
+ function tick(dt){
+  elapsed+=Math.min(dt,.06);
+  const alpha=Math.min(1,dt*12);
+  const current={...desired};
+  if(blinkClock>0){
+    current.blinkLeft=current.blinkRight=Math.sin(
+       ((.19-blinkClock)/.19)*Math.PI);
+    blinkClock=Math.max(0,blinkClock-dt);
+  }
+  if(talking)current.jawOpen=.16+.32*Math.abs(Math.sin(elapsed*9));
+  for(const key of Object.keys(actual)){
+    actual[key]+=(current[key]-actual[key])*alpha;
+    putMorph(key,actual[key]);
+  }
+  const right=names.RightUpperArm;
+  if(right){
+    if(wave){right.rotation.z=1.05;names.RightLowerArm.rotation.z=-.4;
+      names.RightHand.rotation.z=Math.sin(elapsed*7.4)*.21;}
+    else{right.rotation.z*=.85;names.RightLowerArm.rotation.z*=.84;
+      names.RightHand.rotation.z*=.83;}
+  }
+ }
+ // Install controls onto the SAME Aurora rig facade. Original root and
+ // neural eye sensor references continue pointing at one Aurora.
+ Object.assign(avatarRig,{
+   head:names.Head,
+   wrists:{left:names.LeftHand,right:names.RightHand},
+   setWalkCycle,setFingerCurl,setAllFingers,getFingerCurl,
+   setExpression,facialControl,blink,speakTest,toggleWave,
+   setHeadPose,tick,changeOutfit,toggleClothing,changeHair,styleState,
+   eyeOffset:new T.Vector3(0,.006,-.151),
+   metrics:{
+     basis:'skinned-GLB-v029', boneNames:Object.keys(names).length,
+     morphTargets:['smile','jawOpen','blinkLeft','blinkRight','browUp'],
+     clothingSeparate:true,hairSeparate:true}
+ });
+ // Make the new model visible only after bones/materials are validated.
+ setOutfit();applyHair();putMorph('smile',actual.smile);
+ report?.('Real skinned Aurora GLB loaded; original neural world and memory preserved.');
+ return {ok:true,rig:avatarRig,model:imported,
+         skinnedMeshes:Object.values(names).filter(o=>o.isSkinnedMesh).length,
+         morphMeshes:morphs.length};
+}
