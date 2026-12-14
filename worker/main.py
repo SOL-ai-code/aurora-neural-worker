@@ -235,3 +235,12 @@ def aurora_three_dimensional_world_script():
     return Response(file.read_text(encoding="utf-8"),
                     media_type="application/javascript",
                     headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+
+@app.get("/world3d/avatar.js")
+def aurora_three_dimensional_avatar_rig():
+    """Serve Aurora's single neutral articulated 3D body/facial/finger rig."""
+    file = Path(__file__).resolve().parent / "static" / "aurora_avatar_rig.js"
+    return Response(file.read_text(encoding="utf-8"),
+                    media_type="application/javascript",
+                    headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
