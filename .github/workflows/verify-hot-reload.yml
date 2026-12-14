@@ -1,0 +1,71 @@
+name: Verify Aurora live neural checkpoint hot reload
+on:
+  push:
+    branches: [research/live-checkpoint-refresh]
+    paths:
+      - worker/aurora_engine.py
+      - worker/language_020.py
+      - .github/workflows/verify-hot-reload.yml
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install CPU neural runtime
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install -r requirements.txt
+      - name: Extract original frozen visual encoder
+        run: python -m zipfile -e model_weights.zip model/
+      - name: Test exact model checksums, hot swap and preserved memories
+        run: |
+          python - <<'PY'
+          import hashlib,io
+          from pathlib import Path
+          from unittest.mock import patch
+          import torch
+          from worker.aurora_engine import AuroraEngine
+          from worker.language_020 import Language020
+          engine=AuroraEngine()
+          assert engine.language is not None, engine.language_error
+          original=engine.language.checkpoint_sha256
+          raw=Path('model/checkpoints/language_020.pt').read_bytes()
+          assert Language020.from_bytes(raw).checkpoint_sha256==original
+          data=torch.load(io.BytesIO(raw),map_location='cpu',weights_only=True)
+          parameter=next(k for k,v in data['model'].items() if torch.is_floating_point(v) and v.numel())
+          values=data['model'][parameter].clone()
+          values.reshape(-1)[0]+=0.0001
+          data['model'][parameter]=values
+          data['experiment_label']='experiment-021-cycle-verified'
+          out=io.BytesIO()
+          torch.save(data,out)
+          upgraded=out.getvalue()
+          class Response:
+              headers={'ETag':'"changed-model"'}
+              def __enter__(self):return self
+              def __exit__(self,*a):return False
+              def read(self,size):return upgraded[:size]
+          with patch('urllib.request.urlopen',return_value=Response()):
+              changed=engine.refresh_language_if_available(force=True)
+          assert changed
+          assert engine.language.checkpoint_sha256==hashlib.sha256(upgraded).hexdigest()
+          assert engine.language.model_id=='experiment-021'
+          assert engine.sha256=='f4f7feabd6be733ffe553c9bf83e9332edde1a1b5727bad6f668cf7e50acf684'
+          assert engine.refresh_language_if_available() is False
+          class BrokenResponse(Response):
+              def read(self,size):return b'corrupt-weight-file'
+          with patch('urllib.request.urlopen',return_value=BrokenResponse()):
+              changed=engine.refresh_language_if_available(force=True)
+          assert changed is False
+          assert engine.language.checkpoint_sha256==hashlib.sha256(upgraded).hexdigest()
+          memory,_,_=engine.new_episode(1234567)
+          response=engine.answer(memory,'who was holding the ball at the end of the story?')
+          assert isinstance(response['answer'],str) and response['answer']
+          print('AURORA_HOT_RELOAD_TEST_PASS',original,engine.language.checkpoint_sha256)
+          PY
