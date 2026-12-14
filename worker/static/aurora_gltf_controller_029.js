@@ -8,6 +8,7 @@ export async function loadAuroraGLB(T, avatarRig, report){
  const loader=new GLTFLoader();
  const gltf=await loader.loadAsync('/world3d/aurora-v029.glb');
  const imported=gltf.scene;
+ imported.scale.setScalar(.94); // Adult proportion near 1.63m, including curly bun.
  const names={};
  imported.traverse(o=>{if(o.name)names[o.name]=o;});
  for(const req of ['Head','LeftHand','RightHand','LeftUpperArm','RightUpperArm',
@@ -33,7 +34,8 @@ export async function loadAuroraGLB(T, avatarRig, report){
  const garment=Object.values(names).filter(o=>o.isMesh &&
       (o.name.startsWith('Sweater')||o.name.includes('_SweaterSleeve_')||
        o.name.includes('_Pants_')||o.name.includes('_Sneaker')||
-       o.name.includes('_ShoeLace')||o.name.includes('SunRay')||
+       o.name.includes('_ShoeLace')||o.name.includes('_SoleTrim')||
+       o.name.includes('_ToeCap')||o.name.includes('SunRay')||
        o.name.includes('Golden_Sun')));
  const tops=garment.filter(o=>o.name.includes('Sweater'));
  const pants=garment.filter(o=>o.name.includes('_Pants_'));
@@ -77,10 +79,10 @@ export async function loadAuroraGLB(T, avatarRig, report){
  function applyHair(){
   const bun=names.MessyBun_Changeable;
   if(bun)bun.visible=(hairStyle===0||hairStyle===2);
-  if(bun)bun.scale.setScalar(hairStyle===2?.6:1);
-  // Allow future authored GLB hair sets: no change to identity/brain.
-  const locks=names.HairCurlyLocks;
-  if(locks)locks.scale.y=hairStyle===1?1.20:hairStyle===2?.83:1;
+  // Morph-driven 3D hair in bind-space must not scale individual world-space
+  // meshes or it will detach them from Aurora's skull. Only swap variants.
+  const highlights=names.HairHighlights;
+  if(highlights)highlights.visible=true;
  }
  function changeHair(){hairStyle=(hairStyle+1)%3;applyHair();return styleState();}
  function styleState(){
@@ -114,10 +116,19 @@ export async function loadAuroraGLB(T, avatarRig, report){
   if(!moods[expression])return false;
   setAllMorph(moods[expression]);return true;
  }
+ let gazeX=0,gazeY=0;
  function facialControl(pose){
   if(pose.smile!==undefined)setAllMorph({smile:Math.max(0,Math.min(1,+pose.smile||0))});
   if(pose.jaw!==undefined)setAllMorph({jawOpen:Math.max(0,Math.min(1,+pose.jaw||0))});
   if(pose.brow!==undefined)setAllMorph({browUp:Math.max(0,Math.min(1,+pose.brow||0))});
+  if(pose.gazeX!==undefined)gazeX=Math.max(-1,Math.min(1,Number(pose.gazeX)||0));
+  if(pose.gazeY!==undefined)gazeY=Math.max(-1,Math.min(1,Number(pose.gazeY)||0));
+  for(const side of ['Left','Right']){
+    for(const part of ['Iris_Brown','Pupil','EyeCatchlight']){
+      const mesh=names[side+'_'+part];
+      if(mesh){mesh.position.x=gazeX*.007;mesh.position.y=gazeY*.004;}
+    }
+  }
  }
  function blink(){blinkClock=.19;}
  function speakTest(){talking=!talking;return talking;}
@@ -170,7 +181,7 @@ export async function loadAuroraGLB(T, avatarRig, report){
    setWalkCycle,setFingerCurl,setAllFingers,getFingerCurl,
    setExpression,facialControl,blink,speakTest,toggleWave,
    setHeadPose,tick,changeOutfit,toggleClothing,changeHair,styleState,
-   eyeOffset:new T.Vector3(0,.006,-.151),
+   eyeOffset:new T.Vector3(0,.007,-.144),
    metrics:{
      basis:'skinned-GLB-v029', boneNames:Object.keys(names).length,
      morphTargets:['smile','jawOpen','blinkLeft','blinkRight','browUp'],
