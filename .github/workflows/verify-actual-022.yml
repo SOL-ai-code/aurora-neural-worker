@@ -1,0 +1,67 @@
+name: Verify approved Aurora 022 public conversation neural integration
+on:
+  push:
+    branches: [research/experiment-022-conversation]
+    paths:
+      - Dockerfile
+      - .github/workflows/verify-actual-022.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned CPU neural runtime
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install -r requirements.txt
+      - name: Restore frozen 017 vision
+        run: python -m zipfile -e model_weights.zip model/
+      - name: Validate real approved neural conversation weights and previous visual memory
+        run: |
+          python - <<'PY'
+          import hashlib,json,torch
+          from pathlib import Path
+          from worker.main import engine,health,status,experience,chat,DialogueQuestion,MemoryCode,ChatTurn
+          from worker.dialogue_022 import DialogueInference022
+          record=json.loads(Path('model/reports/selection_022.json').read_text())
+          approved=Path('model/checkpoints/dialogue_022.pt')
+          assert record['public_chat_approved'] and record['selected_model']=='022b'
+          assert hashlib.sha256(approved.read_bytes()).hexdigest()==record['retained_sha256']
+          loaded=torch.load(approved,map_location='cpu',weights_only=True)
+          assert loaded.get('production_approved') is True
+          assert loaded['experiment']=='022'
+          model=DialogueInference022(approved)
+          e=engine()
+          assert e.dialogue is not None,e.dialogue_error
+          assert e.language is not None,e.language_error
+          assert e.dialogue.checkpoint_sha256==model.checkpoint_sha256
+          initial_vis=e.sha256
+          p=experience()
+          memory=MemoryCode(**p['encoded'])
+          greeting=chat(DialogueQuestion(question='hello aurora .',memory=memory,
+                       context=[]))
+          print('AURORA022_REAL_GREETING',greeting)
+          assert greeting['model']=='experiment-022'
+          assert greeting['supported'] and isinstance(greeting['answer'],str)
+          earlier=[ChatTurn(role='user',body='my name is maya .'),
+                   ChatTurn(role='user',body='i built a bridge .')]
+          reply=chat(DialogueQuestion(question='what is my name ?',memory=memory,
+                     context=earlier))
+          print('AURORA022_REAL_CONTEXT',reply)
+          assert reply['model']=='experiment-022'
+          visual=chat(DialogueQuestion(question='who has the ball at the end ?',memory=memory,
+                      context=earlier))
+          print('AURORA022_VISUAL_UNCHANGED',visual)
+          assert visual['model'] in ('experiment-021','experiment-020')
+          h=health()
+          assert h['dialogue_model_loaded'] and h['dialogue_model']=='experiment-022'
+          assert e.sha256==initial_vis
+          print('AURORA022_REAL_INTEGRATION_PASS',h['dialogue_checkpoint_sha256'])
+          PY
