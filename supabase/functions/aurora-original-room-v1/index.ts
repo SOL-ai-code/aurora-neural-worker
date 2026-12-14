@@ -20,6 +20,15 @@ Deno.serve(async (req:Request)=>{
    const rows=await sql.unsafe('select phase,tick,current_world from aurora_v2.runs where id=$1::uuid',[RUN]);
    return response(200,{ok:rows.length===1,identity:'one-aurora-original-run',world_database:'aurora_v2',room_run_id:RUN,run:rows[0]||null,read_only:true});
   }
+  if(action==='heartbeat'){
+   const [run,events]=await Promise.all([
+      sql.unsafe("select phase,tick,current_world, settings->>'native_heartbeat_enabled' native_heartbeat_enabled, settings->>'native_motor_enabled' native_motor_enabled from aurora_v2.runs where id=$1::uuid",[RUN]),
+      sql.unsafe("select h.id,h.created_at,h.world_object_id,o.kind as object_kind,o.properties->>'color' as object_color,o.properties->>'shape' as object_shape,h.neural_change,h.attention_score,h.neural_decision->>'candidate_motor' as motor_candidate,h.neural_decision->>'motor_executed' as motor_executed,h.neural_decision->>'motor_possible' as motor_possible,h.motor_action_id from aurora_v2.native_heartbeat_cycles h left join aurora_v2.world_objects o on o.id=h.world_object_id and o.run_id=h.run_id where h.run_id=$1::uuid order by h.id desc limit 16",[RUN])
+   ]);
+   return response(200,{identity:'one-original-Aurora',source:'aurora_v2.native_heartbeat_cycles',run_id:RUN,run:run[0]||null,events,read_only:true,
+      thought_representation:'native-128-numeric-latent',english_thoughts_synthesized:false,external_language_model:false,
+      note:'Numerical neural attention, memory and decisions; not fabricated spoken thoughts.'});
+  }
   if(action==='state'){
    const [run,room,objects,drawings]=await Promise.all([
     sql.unsafe('select name,phase,tick,current_world from aurora_v2.runs where id=$1::uuid',[RUN]),
