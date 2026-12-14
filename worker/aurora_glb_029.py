@@ -556,48 +556,86 @@ def make_avatar_glb():
         m.mesh("Aurora_"+lip+"LipMorph",vv,geom[1],mats["lips"],one_bone="Head",
              uv=geom[2],morph={"smile":sm,"jawOpen":ja})
 
-    # Hair scalp and messily piled bun: substantive 3D curves, not a helmet.
-    scalp=ball((0,1.628,.014),(.13,.086,.121),18,32)
-    put("HairBase_Replaceable",scalp,mats["hair"],"Head")
-    bun=ball((.014,1.708,.046),(.089,.083,.083),14,24)
-    put("MessyBun_Changeable",bun,mats["hair"],"Head")
-    hair_a=[];hair_b=[]
-    for j in range(180):
-        a=(j*2.3999632)%(2*math.pi)
-        u=((j*73)%167)/167
-        ra=.032+u*.066
-        path=[]
-        for k in range(8):
-            t=k/7
-            x=.014+math.cos(a)*ra*math.sin(t*1.4)
-            y=1.704+(u-.5)*.12+.052*math.sin(t*2.7+a)
-            z=.048+math.sin(a)*ra*math.sin(t*1.5)
-            path.append((x,y,z))
-        (hair_a if j%4 else hair_b).append(path_tube(path,.0026+(j%3)*.0009,5))
+    # Sculpted chestnut hair. The old GLB had a bald sphere with upright
+    # spikes. Every strand below follows a curved surface with tapered ends:
+    # a soft messy bun + actual wavy tendrils framing her cheeks.
+    put("HairBase_Replaceable",
+        ball((0,1.632,.023),(.130,.083,.118),24,40),
+        mats["hair"],"Head")
+    put("MessyBun_Changeable",
+        ball((.014,1.714,.072),(.078,.065,.075),20,32),
+        mats["hair"],"Head")
+    hair_main=[];hair_highlight=[]
+
+    # Chestnut swept fringe follows the scalp; there are no linear upright
+    # rods, because every control point stays near the curved head surface.
     for side,sgn in (("Left",-1),("Right",1)):
-        for j in range(12):
+        for k in range(24):
+            u=(k+.5)/24
+            start=sgn*(.008+.043*u)
+            end=sgn*(.084+.047*u)
+            ctrl=[
+              (start,1.699-.014*u,-.049-.016*u),
+              (sgn*(.044+.024*u),1.690-.021*u,-.092),
+              (sgn*(.087+.021*u),1.659-.022*u,-.105),
+              (end,1.616-.018*u,-.073+.013*u),
+            ]
+            part=strand_spline(ctrl,.0031+(k%4)*.00035,segments=8,sides=6)
+            (hair_highlight if k%5==0 else hair_main).append(part)
+
+    # Bun coils lie around the bun shape rather than pointing up from it.
+    cx,cy,cz=.014,1.715,.072
+    for k in range(112):
+        a=k*2*math.pi/112
+        off=((k*17)%23)/23
+        r=.052+.010*off
+        yband=(off-.5)*.077
+        ctrl=[
+          (cx+.032*math.cos(a-.6),cy-.045,cz+.031*math.sin(a-.6)),
+          (cx+r*math.cos(a),cy+yband*.55,cz+r*math.sin(a)),
+          (cx+(.070-.007*off)*math.cos(a+.45),
+           cy+.032+yband*.45,cz+(.066-.006*off)*math.sin(a+.45)),
+          (cx+.040*math.cos(a+.95),cy+.045+yband*.2,
+           cz+.039*math.sin(a+.95)),
+        ]
+        part=strand_spline(ctrl,.0025+.0005*(k%4),segments=6,sides=6)
+        (hair_highlight if k%6==0 else hair_main).append(part)
+
+    # Loose, natural corkscrew curls. Large wavy arcs, no tight plastic ropes.
+    for side,sgn in (("Left",-1),("Right",1)):
+        for k in range(10):
+            u=k/9
+            length=.245+.027*(k%4)
+            ytop=1.627+.015*u
+            x0=sgn*(.105+.035*u)
+            z0=-.067+.027*u
             path=[]
-            for k in range(36):
-                t=k/35
-                radius=.010+(j%4)*.0018
-                x=sgn*(.119+radius*math.sin(t*5.4*math.pi+j))
-                y=1.666-t*(.22+(j%5)*.022)
-                z=-.054+radius*math.cos(t*5.4*math.pi+j)
+            for tstep in range(17):
+                t=tstep/16
+                curl=(.007+.002*k/10)*math.sin(3.5*math.pi*t+u*2.1)
+                x=x0+sgn*(.009*t+curl)
+                y=ytop-length*t
+                z=z0+.010*math.sin(3.5*math.pi*t+u*2.1)
                 path.append((x,y,z))
-            (hair_a if j%3 else hair_b).append(path_tube(path,.0028,6))
-    # Wavy roots across scalp, with highlights.
-    for j in range(90):
-        a=j*math.pi*2/90
-        path=[]
-        for k in range(8):
-            t=k/7
-            path.append((math.cos(a)*(.037+.080*t),
-                         1.676-.065*t+.008*math.sin(j*.7+t*7),
-                         math.sin(a)*(.025+.083*t)))
-        (hair_a if j%5 else hair_b).append(path_tube(path,.0024,5))
-    for nm,items,ma in (("HairCurlyLocks",hair_a,mats["hair"]),
-                         ("HairHighlights",hair_b,mats["hairhilite"])):
-        m.mesh(nm,*combine(items),mat=ma,one_bone="Head")
+            part=strand_spline(path,.0030+.00045*(k%4),segments=2,sides=7)
+            (hair_highlight if k%4==0 else hair_main).append(part)
+
+    # A few softer back-of-neck wisps make the rear and 3/4 view recognizable.
+    for side,sgn in (("Left",-1),("Right",1)):
+        for k in range(9):
+            u=k/8
+            ctrl=[
+              (sgn*(.090+.02*u),1.618,.109),
+              (sgn*(.115+.018*u),1.532,.103),
+              (sgn*(.127+.015*u),1.439,.102+.012*math.sin(k)),
+              (sgn*(.114+.018*u),1.355+.02*u,.096),
+            ]
+            part=strand_spline(ctrl,.0027+.00035*(k%3),segments=9,sides=6)
+            (hair_highlight if k%5==0 else hair_main).append(part)
+
+    m.mesh("HairCurlyLocks",*combine(hair_main),mat=mats["hair"],one_bone="Head")
+    m.mesh("HairHighlights",*combine(hair_highlight),
+           mat=mats["hairhilite"],one_bone="Head")
     return m.finish()
 
 @lru_cache(maxsize=1)
