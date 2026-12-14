@@ -1,0 +1,102 @@
+name: Aurora 025 - Fifty Visual Lessons, Original Neural Learning
+on:
+  push:
+    branches: [research/experiment-025-50-visual-lessons]
+    paths:
+      - model/visual_lessons_025.py
+      - model/lesson_net_025.py
+      - model/train_lessons_025.py
+      - .github/workflows/experiment-025-lessons.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aurora-single-visual-lessons-025
+  cancel-in-progress: false
+jobs:
+  teach-and-train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 28
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install only compact neural learning and image rendering libraries
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6 pillow==11.2.1
+      - name: Draw all fifty illustrated Aurora lessons and test variations
+        run: |
+          PYTHONPATH=model:. python -u model/visual_lessons_025.py --out model/lessons_025 --variations 4 --holdout 2
+      - name: Assert source lessons, image diversity and withheld data
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          from pathlib import Path
+          from PIL import Image
+          import json
+          root=Path('model/lessons_025')
+          report=json.loads((root/'lessons.json').read_text())
+          assert report['count']==50
+          assert len(report['lessons'])==50
+          assert sum(len(x['questions']) for x in report['lessons'])>=110
+          assert sum(len(x['images']) for x in report['lessons'])==350
+          assert len(list(root.glob('images/*.png')))==350
+          assert all(any(y['split']=='holdout' for y in x['images']) for x in report['lessons'])
+          assert report['no_captions_inside_images'] and report['no_pretrained_llm']
+          a=Image.open(root/'images/aurora_01_canonical_00.png').convert('RGB')
+          b=Image.open(root/'images/aurora_11_canonical_00.png').convert('RGB')
+          assert a.size==b.size==(384,256)
+          print('AURORA025_50_REAL_IMAGES_QA_READY',len(report['lessons']),flush=True)
+          PY
+      - name: Train small neural memory from actual RGB images and teaching questions
+        run: |
+          PYTHONPATH=model:. python -u model/train_lessons_025.py --dataset model/lessons_025 --out model/results_025 --epochs 7 --steps 140 --batch 48
+      - name: Preserve every image lesson, trained candidate and full evaluation
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-025-50-image-learning
+          path: |
+            model/lessons_025/
+            model/results_025/
+          retention-days: 30
+          if-no-files-found: warn
+      - name: Archive trained small neural network without replacing live Aurora
+        if: success()
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json, shutil, torch
+          data=Path('model/results_025')
+          m=json.loads((data/'metrics_025.json').read_text())
+          weights=data/'visual_lessons_025.pt'
+          assert hashlib.sha256(weights.read_bytes()).hexdigest()==m['model_sha256']
+          assert m['dataset']['lessons']==50 and m['trainable_parameters']<250000
+          assert m['no_other_LLM_used'] is True
+          assert m['production_approved'] is False
+          ck=torch.load(weights,map_location='cpu',weights_only=True)
+          assert ck['external_pretrained_LLM_used'] is False
+          assert ck['mental_image_shape']==[16,96]
+          assert ck['visual_feature_basis_compatible_with_017'] is False
+          assert ck['production_approved'] is False
+          Path('model/checkpoints').mkdir(exist_ok=True)
+          Path('model/reports').mkdir(exist_ok=True)
+          shutil.copy2(weights,'model/checkpoints/visual_lessons_025.pt')
+          shutil.copy2(data/'metrics_025.json','model/reports/metrics_025.json')
+          print('AURORA025_ORIGINAL_NEURAL_CHECKPOINT_VERIFIED',m['model_sha256'],flush=True)
+          PY
+          git config user.name "Aurora Visual Learning Research"
+          git config user.email "actions@users.noreply.github.com"
+          git add model/checkpoints/visual_lessons_025.pt model/reports/metrics_025.json model/lessons_025/lessons.json
+          git add 'model/lessons_025/images/*canonical*.png'
+          git commit -m "Save Aurora 025 all 50 learned scenes, neural checkpoint and blind test results [skip ci]"
+          git fetch origin research/experiment-025-50-visual-lessons
+          git pull --rebase origin research/experiment-025-50-visual-lessons
+          git push origin HEAD:research/experiment-025-50-visual-lessons
