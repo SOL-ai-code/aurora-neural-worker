@@ -74,6 +74,24 @@ class Model:
         self.gl["textures"].append({"source":0,"sampler":0})
         return 0
 
+    def blush_texture(self):
+        # Soft transparent skin flush. Unlike solid cheek spheres, this
+        # gradient merges naturally with the face in side and 3/4 views.
+        size=128
+        im=Image.new("RGBA",(size,size))
+        pix=im.load()
+        for j in range(size):
+            for i in range(size):
+                r=((i-size/2)/(size*.46))**2+((j-size/2)/(size*.46))**2
+                alpha=int(max(0.,.22*math.exp(-3*r)*max(0.,1-r)**.35)*255)
+                pix[i,j]=(241,143,125,alpha)
+        out=io.BytesIO();im.save(out,format="PNG",optimize=True)
+        view=self.chunk(out.getvalue())
+        self.gl["images"].append({"bufferView":view,"mimeType":"image/png"})
+        texture=len(self.gl["textures"])
+        self.gl["textures"].append({"source":len(self.gl["images"])-1,"sampler":0})
+        return texture
+
     def skeleton(self):
         # World-space joint bind origins, with conventional humanoid names.
         bones=[
@@ -311,7 +329,7 @@ def make_avatar_glb():
     m.skeleton()
     tex=m.knit_texture()
     mats={
-      "skin":m.material("Warm skin • core", "F1C7A8",.76),
+      "skin":m.material("Warm skin • core", "F7CBB5",.79),
       "skinneutral":m.material("Anatomically neutral body", "C9B9B0",.9),
       "hair":m.material("Dark chestnut wavy hair","462A20",.65),
       "hairhilite":m.material("Warm curly highlights","704831",.59),
@@ -326,6 +344,12 @@ def make_avatar_glb():
       "lace":m.material("Cotton sneaker laces","F5EFE5",.88),
       "gold":m.material("Sun emblem","F5B532",.72),
     }
+    # Keep the face warmly lit in the bedroom, including the shadow side.
+    m.gl["materials"][mats["skin"]]["emissiveFactor"]=[.049,.021,.011]
+    skin_blush_id=m.blush_texture()
+    mats["blush"]=m.material("Soft transparent cheek blush","FFFFFF",.98,skin_blush_id)
+    m.gl["materials"][mats["blush"]]["alphaMode"]="BLEND"
+    m.gl["materials"][mats["blush"]]["doubleSided"]=True
     def put(name,geom,material,bone):
         m.mesh(name,*geom,mat=material,one_bone=bone)
     # Smooth, anatomically neutral adult base body: separate from all clothing.
@@ -460,7 +484,7 @@ def make_avatar_glb():
     def face_surface(x,y):
         v=max(-1,min(1,(y-1.513)/.155))
         sy=math.sqrt(max(0,1-v*v))
-        jaw=.88+.12*max(0.,min(1.,(y-1.367)/.15))
+        jaw=.70+.30*max(0.,min(1.,(y-1.367)/.15))
         xx=max(-.99,min(.99,x/max(.001,.129*jaw*sy)))
         z=-.112*sy*math.sqrt(max(0,1-xx*xx))
         cheek=math.exp(-((abs(x)-.072)/.043)**2-((y-1.472)/.048)**2)
@@ -475,7 +499,7 @@ def make_avatar_glb():
     for j in range(lat+1):
         t=math.pi*j/lat
         y0=1.513+.155*math.cos(t)
-        jaw=.88+.12*max(0.,min(1.,(y0-1.367)/.15))
+        jaw=.70+.30*max(0.,min(1.,(y0-1.367)/.15))
         for i in range(lon):
             a=i*2*math.pi/lon
             sn=math.sin(t)
@@ -510,63 +534,117 @@ def make_avatar_glb():
         put(side+"_Ear",ball((sgn*.121,1.485,.005),(.015,.032,.021),18,24),
             mats["skin"],"Head")
 
-    # Natural brown eyes that sit in their sockets. Dark iris/pupil layers
-    # are positioned IN FRONT of the white sclera (previously buried).
+    # Almond eye surfaces sit against the face, unlike the old protruding
+    # googly-eye spheres. Irises and pupils remain separate gaze-controlled
+    # meshes and eyelid geometry still responds to blink morph targets.
     for side,sgn in (("Left",-1),("Right",1)):
-        x=sgn*.051
-        put(side+"_EyeWhite",ball((x,1.538,-.114),(.029,.019,.014),18,30),
-            mats["white"],"Head")
-        put(side+"_Iris_Brown",ball((x,1.538,-.129),(.0147,.0157,.0055),20,30),
+        x=sgn*.052
+        eye_v=[];eye_f=[];eye_uv=[]
+        N=30;M=12
+        for j in range(M+1):
+            v=-1+2*j/M
+            for k in range(N):
+                u=-1+2*k/(N-1)
+                h=.016*math.sqrt(max(0,1-u*u))
+                xx=x+.030*u
+                yy=1.537+h*v
+                zz=face_surface(xx,yy)-.0041-.0013*(1-u*u)*(1-v*v)
+                eye_v.append((xx,yy,zz))
+                eye_uv.append((k/(N-1),j/M))
+        for j in range(M):
+            for k in range(N-1):
+                a=j*N+k;b=a+1;c=a+N;d=c+1
+                eye_f.extend(((a,c,b),(b,c,d)))
+        m.mesh(side+"_EyeWhite",eye_v,eye_f,mats["white"],
+               one_bone="Head",uv=eye_uv)
+        iz=face_surface(x,1.538)
+        put(side+"_Iris_Brown",
+            ball((x,1.538,iz-.0067),(.0134,.0140,.0033),18,28),
             mats["eye"],"Head")
-        put(side+"_Pupil",ball((x,1.538,-.135),(.0077,.0087,.002),16,24),
+        put(side+"_Pupil",
+            ball((x,1.538,iz-.0106),(.0063,.0076,.002),14,24),
             mats["black"],"Head")
         put(side+"_EyeCatchlight",
-            ball((x-.006,1.544,-.138),(.003,.0035,.001),10,12),
+            ball((x-.006,1.544,iz-.0135),(.0027,.0032,.0013),10,14),
             mats["white"],"Head")
-        # Thin curved upper eyelid skin sheet grows DOWN when blinking.
+
         lid_v=[];lid_f=[];lid_uv=[];lid_t=[]
-        lid_cols=28
+        C=30
         for row in range(2):
-            for j in range(lid_cols):
-                u=-1+2*j/(lid_cols-1)
-                eyelid_curve=(1-u*u)
-                y=(1.555 if row==0 else 1.550)+.004*eyelid_curve
-                lid_v.append((x+.031*u,y,-.141+.006*abs(u)))
-                lid_uv.append((j/(lid_cols-1),float(row)))
-                lid_t.append((0.,(-.031*eyelid_curve if row==1 else 0.),0.))
-        for j in range(lid_cols-1):
-            a=j;b=j+1;c=lid_cols+j;d=lid_cols+j+1
+            for k in range(C):
+                u=-1+2*k/(C-1)
+                arch=.0035*(1-u*u)
+                xx=x+.031*u
+                yy=1.553+arch if row==0 else 1.551+arch
+                zz=face_surface(xx,yy)-.0105
+                lid_v.append((xx,yy,zz));lid_uv.append((k/(C-1),float(row)))
+                lid_t.append((0.,(-.031*math.sqrt(max(0,1-u*u))
+                                   if row==1 else 0.),0.))
+        for k in range(C-1):
+            a=k;b=k+1;c=C+k;d=c+1
             lid_f.extend(((a,c,b),(b,c,d)))
-        target=np.asarray(lid_t,np.float32)
         key="blinkLeft" if side=="Left" else "blinkRight"
-        m.mesh(side+"_EyelidMorph",lid_v,lid_f,mats["skin"],one_bone="Head",
-            uv=lid_uv,morph={key:target})
-        # Lower eyelid and delicate lashes bound the eye.
-        lower=path_tube([
-           (x-.029,1.528,-.132),(x-.015,1.520,-.138),
-           (x,1.520,-.139),(x+.015,1.521,-.138),
-           (x+.029,1.528,-.132)],.0020,8)
-        put(side+"_LowerEyelid",lower,mats["skin"],"Head")
-        for j in range(8):
-            ex=x+(j-3.5)*.0078
-            pt=[(ex,1.552+.003*(1-((j-3.5)/3.5)**2),-.143),
-                (ex+sgn*.004,1.559+(j%3)*.001,-.146)]
-            put(side+"_Lash"+str(j),path_tube(pt,.00085,6),
-                mats["black"],"Head")
-        browpts=[(x-.038,1.581,-.112),(x-.020,1.584,-.115),
-                 (x,1.584,-.115),(x+.023,1.580,-.111),
-                 (x+.038,1.577,-.103)]
-        browgeom=strand_spline(browpts,.0034,segments=5,sides=8)
+        m.mesh(side+"_EyelidMorph",lid_v,lid_f,mats["skin"],
+            one_bone="Head",uv=lid_uv,morph={key:np.asarray(lid_t,np.float32)})
+        # Thin upper/lower eyelid contours give the eye its almond outline.
+        upper=[];lower=[]
+        for k in range(13):
+            u=-1+2*k/12
+            xx=x+.031*u
+            upper.append((xx,1.553+.0035*(1-u*u),
+                          face_surface(xx,1.553)-.011))
+            lower.append((xx,1.531-.009*(1-u*u),
+                          face_surface(xx,1.531)-.008))
+        put(side+"_UpperLidLine",strand_spline(upper,.0016,segments=2,sides=6),
+            mats["hair"],"Head")
+        put(side+"_LowerEyelid",strand_spline(lower,.0014,segments=2,sides=6),
+            mats["skin"],"Head")
+        for k in range(10):
+            u=-.92+k*1.84/9
+            xx=x+.031*u
+            yy=1.553+.0035*(1-u*u)
+            zz=face_surface(xx,yy)-.012
+            put(side+"_Lash"+str(k),path_tube([
+              (xx,yy,zz),(xx+sgn*.002,yy+.004+(k%3)*.0005,zz-.003)
+            ],.00070,5),mats["black"],"Head")
+
+        browpts=[]
+        for k in range(12):
+            u=-1+2*k/11
+            xx=x+.039*u; yy=1.580+.004*(1-u*u)
+            zz=face_surface(xx,yy)-.004
+            browpts.append((xx,yy,zz))
+        browgeom=strand_spline(browpts,.0029,segments=3,sides=7)
         m.mesh(side+"_Eyebrow",*browgeom,mat=mats["hair"],one_bone="Head",
             morph={"browUp":np.tile(np.array([0,.011,0],np.float32),
                   (len(browgeom[0]),1))})
-        # Small freckles conform to the actual oval cheeks, not floating dots.
-        for j in range(16):
-            xx=sgn*(.048+(j%4)*.0095)
-            yy=1.466+(j//4)*.011+(0.002 if j%3==0 else 0)
-            zz=face_surface(xx,yy)-.0006
-            put(side+"_Freckle"+str(j),
-                ball((xx,yy,zz),(.0009,.0008,.00045),6,8),
+
+        # Soft feathered peach color rather than solid circular blush.
+        bv=[];bf=[];bu=[];A=26;B=10
+        for row in range(B+1):
+            v=-1+2*row/B
+            for col in range(A):
+                u=-1+2*col/(A-1)
+                xx=sgn*.074+u*.039
+                yy=1.463+v*.027
+                bv.append((xx,yy,face_surface(xx,yy)-.0022))
+                bu.append((col/(A-1),row/B))
+        for row in range(B):
+            for col in range(A-1):
+                i=row*A+col
+                bf.extend(((i,i+A,i+1),(i+1,i+A,i+A+1)))
+        m.mesh("Blush_"+side,bv,bf,mats["blush"],one_bone="Head",uv=bu)
+
+        # Organic scattered freckles; previous 4x4 dot grid looked artificial.
+        for k in range(24):
+            u=((k*47+11)%97)/97
+            v=((k*29+31)%89)/89
+            xx=sgn*(.038+u*.072)
+            yy=1.454+v*.056
+            size=.00048+(k%5)*.00014
+            zz=face_surface(xx,yy)-.0008
+            put(side+"_Freckle"+str(k),
+                ball((xx,yy,zz),(size,size*.83,.00032),6,8),
                 mats["freckles"],"Head")
 
     # Human smile around natural resting mouth, morphing during speech.
