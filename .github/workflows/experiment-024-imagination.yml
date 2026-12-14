@@ -1,0 +1,71 @@
+name: Aurora 024-B - Teach Words to Evoke Mental Images
+on:
+  push:
+    branches:
+      - research/experiment-024-mental-imagery-language
+    paths:
+      - model/imagination_024.py
+      - model/train_imagination_024.py
+      - .github/workflows/experiment-024-imagination.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  train-imagery-association:
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install only original Aurora neural and image dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6 pillow==11.2.1
+      - name: Restore frozen Aurora 017 original image memory encoder
+        run: |
+          python -m zipfile -e model_weights.zip model/
+          test -s model/qa_continued_017.pt
+          test -s model/pixel_predictor_017.pt
+      - name: Prove word-to-mental-image model is small and uses original visual latents
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import torch
+          import base_015 as b
+          import imagination_024 as im
+          from worker.aurora_engine import AuroraEngine
+          net=im.VisualImagination024()
+          n=im.parameter_count(net)
+          assert 1000<n<55000
+          engine=AuroraEngine()
+          code,_,_=engine.new_episode(8024)
+          event=b.event_sequence(8024,73,16)[0]
+          sentence=im.caption(event)
+          c=im.encode_text([sentence])
+          with torch.no_grad():
+              imagined=net(c)
+          assert code.shape==(16,96)
+          assert imagined.shape==(1,48)
+          assert im.VOC.count("ada")==1
+          assert "qwen" not in str(net).lower()
+          print('AURORA024_IMAGINATION_SMOKE_PASS',
+            {'parameters':n,'source_visual_shape':list(code.shape),
+             'word_image_shape':list(imagined.shape),
+             'example_caption':sentence,'pretrained_other_llm':False},flush=True)
+          PY
+      - name: Train neural correspondence between Aurora hearing and original image codes
+        run: |
+          PYTHONPATH=model:. python -u model/train_imagination_024.py --train-worlds 240 --val-worlds 48 --test-worlds 72 --epochs 9 --steps 120 --batch 96
+      - name: Save all trained weights and image-retrieval ablation results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-experiment-024-word-to-visual-imagery
+          path: model/results_024_imagination/
+          retention-days: 30
+          if-no-files-found: warn
