@@ -1,0 +1,48 @@
+name: Aurora 031 - original 3D eye observation collection
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 * * * *'
+  push:
+    paths:
+      - '.github/workflows/aurora_visual_031_hourly.yml'
+permissions:
+  contents: read
+concurrency:
+  group: aurora-031-original-eye-hourly
+  cancel-in-progress: false
+jobs:
+  original-eye:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Collect one authentic original-eye observation only when visually different
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: |
+          python - <<'PY'
+          import json
+          import urllib.request
+          from datetime import datetime,timezone
+          origin="https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-visual-memory-031"
+          req=urllib.request.Request(origin+"/capture",data=b"{}",method="POST",
+            headers={"Content-Type":"application/json","User-Agent":"Aurora-031-Hourly-Original-Eye-Collector"})
+          with urllib.request.urlopen(req,timeout=140) as response:
+            record=json.load(response)
+          assert record.get("status") in {
+            "provisional_original_eye_saved","duplicate_or_rate_limited",
+            "rate_limited","unchanged_visual_scene"
+          },record
+          with urllib.request.urlopen(origin+"/status",timeout=15) as response:
+            state=json.load(response)
+          assert state.get("original_run_id")=="bd873088-c812-4392-9098-ba608f3a338a"
+          assert state.get("original_memories_modified") is False
+          assert state.get("original_motor_state_modified") is False
+          print("AURORA_031_ORIGINAL_EYE",json.dumps({
+            "sensor_time_utc":datetime.now(timezone.utc).isoformat(),
+            "capture_result":record["status"],
+            "observation_count":state.get("observations"),
+            "original_agent":"unchanged",
+            "neural_learning_claim":False
+          },sort_keys=True))
+          PY
