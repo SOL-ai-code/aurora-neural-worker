@@ -95,6 +95,11 @@ def _capture() -> dict:
                 small = preview.getvalue()
                 gray = thumb.convert("L")
                 pixels = list(gray.getdata())
+                tiny = gray.resize((8,8),Image.Resampling.BILINEAR)
+                levels=list(tiny.getdata())
+                avg=sum(levels)/len(levels)
+                signature=sum((1 << (63-i)) for i,value in enumerate(levels) if value >= avg)
+                perceptual_hash=f"{signature:016x}"
                 if max(pixels)-min(pixels) < 10:
                     raise RuntimeError("Original eye image lacked meaningful contrast")
             if not scene or scene.get("run_id") != RUN or scene.get("source") != "original_aurora_v2_world":
@@ -119,6 +124,7 @@ def _capture() -> dict:
                 "frame_width":320,"frame_height":240,
                 "rgb_jpeg_b64":base64.b64encode(raw).decode("ascii"),
                 "rgb_jpeg_sha256":hashlib.sha256(raw).hexdigest(),
+                "rgb_perceptual_hash_64":perceptual_hash,
                 "rgb48_png_b64":base64.b64encode(small).decode("ascii"),
                 "neural_model_trained_on_this_frame":False,
                 "autobiographical_memory_promoted":False,
