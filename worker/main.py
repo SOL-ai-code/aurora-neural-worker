@@ -8,7 +8,7 @@ import random
 import threading
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import HTMLResponse
 from pathlib import Path
 from pydantic import BaseModel, Field
@@ -220,3 +220,18 @@ def self_learning_experiment():
         return run_experiment()
     except (ValueError, OSError, TimeoutError):
         raise HTTPException(503, "Original body sensor unavailable")
+
+
+@app.get("/world3d", response_class=HTMLResponse)
+def aurora_three_dimensional_world():
+    """Single-Aurora original-world 3D renderer; viewer actions remain local."""
+    file = Path(__file__).resolve().parent / "static" / "world3d.html"
+    return HTMLResponse(file.read_text(encoding="utf-8"),
+                        headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
+
+@app.get("/world3d/app.js")
+def aurora_three_dimensional_world_script():
+    file = Path(__file__).resolve().parent / "static" / "world3d.js"
+    return Response(file.read_text(encoding="utf-8"),
+                    media_type="application/javascript",
+                    headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
