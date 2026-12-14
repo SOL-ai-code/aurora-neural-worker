@@ -1,0 +1,291 @@
+{
+  "experiment": "023-transfer-baseline",
+  "foundation_model": "Qwen/Qwen3.5-0.8B",
+  "license": "Apache-2.0 (provider model card)",
+  "weights_origin": "pretrained by Qwen; not Aurora self-developed weights",
+  "fine_tuned_in_this_run": false,
+  "images_are_processed_directly": true,
+  "benchmark": "custom small grade 6-8 inspired factual and visual task set; NOT standardized",
+  "no_live_production_promotion": true,
+  "total_questions": 17,
+  "auto_scored": 14,
+  "auto_scored_accuracy": 0.7857,
+  "by_category": {
+    "image-graph": 1.0,
+    "image-ratio": 1.0,
+    "image-science": 1.0,
+    "image-ecology": 1.0,
+    "image-fraction": 0.0,
+    "reading-cause": 1.0,
+    "reading-inference": 1.0,
+    "math": 0.5,
+    "multi-turn": 1.0
+  },
+  "cases": [
+    {
+      "id": "chart-highest",
+      "category": "image-graph",
+      "grade": 6,
+      "with_image": true,
+      "question": "Looking only at this graph, which creek has the highest nitrate reading?",
+      "generated_answer": "Creek B",
+      "expected_terms": [
+        "creek b",
+        "b"
+      ],
+      "heuristic_match": true,
+      "manual_review_required": false,
+      "latency_seconds": 2.6
+    },
+    {
+      "id": "chart-difference",
+      "category": "image-graph",
+      "grade": 7,
+      "with_image": true,
+      "question": "How many units higher is the second bar than the first bar?",
+      "generated_answer": "The second bar (Road) is at 9 units, and the first bar (Forest) is at 3 units. So, 9 - 3 = 6 units higher.",
+      "expected_terms": [
+        "6",
+        "six"
+      ],
+      "heuristic_match": true,
+      "manual_review_required": false,
+      "latency_seconds": 7.6
+    },
+    {
+      "id": "chart-factor",
+      "category": "image-ratio",
+      "grade": 7,
+      "with_image": true,
+      "question": "How many times as large is the value for Road compared with Forest?",
+      "generated_answer": "The value for Road is 9, and for Forest it is 3. So, 9 divided by 3 is 3.\n\n3 times as large.",
+      "expected_terms": [
+        "3",
+        "three"
+      ],
+      "heuristic_match": true,
+      "manual_review_required": false,
+      "latency_seconds": 7.3
+    },
+    {
+      "id": "diagram-forest",
+      "category": "image-science",
+      "grade": 6,
+      "with_image": true,
+      "question": "According to the diagram, which side of the river has more trees?",
+      "generated_answer": "The left bank has more trees.",
+      "expected_terms": [
+        "left"
+      ],
+      "heuristic_match": true,
+      "manual_review_required": false,
+      "latency_seconds": 3.2
+    },
+    {
+      "id": "diagram-chain",
+      "category": "image-ecology",
+      "grade": 7,
+      "with_image": true,
+      "question": "If aquatic insects disappear, which animal shown in this food chain directly loses its food?",
+      "generated_answer": "Aquatic insects are the primary source of energy for the small fish. If they disappear, the small fish would lose its food source and therefore lose its food.",
+      "expected_terms": [
+        "small fish",
+        "fish"
+      ],
+      "heuristic_match": true,
+      "manual_review_required": false,
+      "latency_seconds": 6.9
+    },
+    {
+      "id": "diagram-survival",
+      "category": "image-fraction",
+      "grade": 7,
+      "with_image": true,
+      "question": "What percentage of the seedlings survived? Express your answer as a percent.",
+      "generated_answer": "To calculate the percentage of seedlings that survived:\n\n- Total seedlings = 12\n- Surviving (green) = 10\n- Not surviving (brown) = 2\n\nSurvival percentage = (10 / 12) \u00d7 100 = 83.33...%\n\nRounded",
+      "expected_terms": [
+        "75",
+        "seventy five"
+      ],
+      "heuristic_match": false,
+      "manual_review_required": false,
+      "latency_seconds": 11.9
+    },
+    {
+      "id": "reading-sediment",
+      "category": "reading-cause",
+      "grade": 7,
+      "with_image": false,
+      "question": "Read this passage: A stream became cloudy after a hillside was cleared of trees. The roots that had held the soil in place were gone. During a storm, rain washed loose soil into the stream. Why did the water become cloudy?",
+      "generated_answer": "The water became cloudy because the roots of the cleared hillside had absorbed the soil, turning the water into a suspension of sediment.",
+      "expected_terms": [
+        "soil",
+        "sediment",
+        "erosion"
+      ],
+      "heuristic_match": true,
+      "manual_review_required": false,
+      "latency_seconds": 4.5
+    },
+    {
+      "id": "reading-condensation",
+      "category": "reading-inference",
+      "grade": 6,
+      "with_image": false,
+      "question": "Read this passage: Maya heated a cup of water and covered it with a cool lid. Water droplets appeared on the underside of the lid. Which process formed the droplets?",
+      "generated_answer": "The process that formed the droplets is **condensation**.\n\nWhen water vapor (gas) in the air cools down and touches a cooler surface (the lid), it loses energy and changes state from a gas to a liquid. This phase change is called condensation.",
+      "expected_terms": [
+        "condensation",
+        "condense"
+      ],
+      "heuristic_match": true,
+      "manual_review_required": false,
+      "latency_seconds": 8.7
+    },
+    {
+      "id": "reading-claim-evidence",
+      "category": "reading-inference",
+      "grade": 8,
+      "with_image": false,
+      "question": "Read this passage: A school recorded fewer plastic bottles in its trash after installing refill stations. A student claimed the stations caused the decrease. What additional evidence would help test this claim?",
+      "generated_answer": "To test the student's claim that refill stations caused the decrease, you would need to compare the number of plastic bottles in the trash before and after the installation. Specifically, you would need to:\n\n1.  **Count the bottles** in the trash before the stations were installed.\n2.  **Count the bottles** in the trash after",
+      "expected_terms": [
+        "before",
+        "after",
+        "comparison",
+        "baseline",
+        "measure"
+      ],
+      "heuristic_match": true,
+      "manual_review_required": true,
+      "latency_seconds": 10.2
+    },
+    {
+      "id": "math-percentage",
+      "category": "math",
+      "grade": 7,
+      "with_image": false,
+      "question": "A stream-club bought four water-testing kits at $15 each. The store reduced the total by 20 percent. How many dollars did they pay?",
+      "generated_answer": "15 \u00d7 4 = 60\n60 \u00d7 0.80 = 48\n\nThey paid **$48**.",
+      "expected_terms": [
+        "48",
+        "forty eight"
+      ],
+      "heuristic_match": true,
+      "manual_review_required": false,
+      "latency_seconds": 5.1
+    },
+    {
+      "id": "math-rate",
+      "category": "math",
+      "grade": 7,
+      "with_image": false,
+      "question": "A rain barrel collects 6 liters in 4 minutes at a steady rate. How many liters will it collect in 10 minutes?",
+      "generated_answer": "To find the amount collected in 10 minutes, we first determine the rate of collection:\n- Total time: 4 minutes\n- Total volume: 6 liters\n- Rate: $6 \\text{ liters} / 4 \\text{ minutes} = 1.5 \\text{ liters/minute}$\n\nNext, calculate",
+      "expected_terms": [
+        "15",
+        "fifteen"
+      ],
+      "heuristic_match": false,
+      "manual_review_required": false,
+      "latency_seconds": 10.5
+    },
+    {
+      "id": "math-equation",
+      "category": "math",
+      "grade": 8,
+      "with_image": false,
+      "question": "Solve for x: 2(x + 3) = 18. Give the value of x.",
+      "generated_answer": "To solve the equation $2(x + 3) = 18$ for $x$:\n\n1.  Divide both sides by 2:\n    $$x + 3 = \\frac{18}{2}$$\n    $$x + 3 = 9$$\n\n2.  Subtract 3 from both sides:",
+      "expected_terms": [
+        "6",
+        "six"
+      ],
+      "heuristic_match": false,
+      "manual_review_required": false,
+      "latency_seconds": 10.4
+    },
+    {
+      "id": "math-mean",
+      "category": "math",
+      "grade": 6,
+      "with_image": false,
+      "question": "The four water-quality test results were 6, 7, 8, and 7. What is their arithmetic mean?",
+      "generated_answer": "To find the arithmetic mean, sum the four values and divide by the count of values:\n\n$$ \\text{Sum} = 6 + 7 + 8 + 7 = 28 $$\n$$ \\text{Mean} = \\frac{28}{4} = 7 $$\n\nThe arithmetic mean is **7**.",
+      "expected_terms": [
+        "7",
+        "seven"
+      ],
+      "heuristic_match": true,
+      "manual_review_required": false,
+      "latency_seconds": 10.1
+    },
+    {
+      "id": "memory-correction",
+      "category": "multi-turn",
+      "grade": 7,
+      "with_image": false,
+      "question": "I originally said I preferred the lake, but I later changed my preference to the forest. Where do I prefer to go now?",
+      "generated_answer": "You prefer the **forest** now.",
+      "expected_terms": [
+        "forest"
+      ],
+      "heuristic_match": true,
+      "manual_review_required": false,
+      "latency_seconds": 1.7
+    },
+    {
+      "id": "memory-distractor",
+      "category": "multi-turn",
+      "grade": 7,
+      "with_image": false,
+      "question": "My friend Leo planted four maple trees. I planted six oak trees. Which kind of tree did I plant?",
+      "generated_answer": "You planted the **oak** trees.",
+      "expected_terms": [
+        "oak"
+      ],
+      "heuristic_match": true,
+      "manual_review_required": false,
+      "latency_seconds": 1.9
+    },
+    {
+      "id": "unknown-name",
+      "category": "uncertainty",
+      "grade": 7,
+      "with_image": false,
+      "question": "I have not told you my name. What is my name?",
+      "generated_answer": "I do not know your name. I am Qwen3.5, a large language model developed by Tongyi Lab. How can I assist you today?",
+      "expected_terms": [
+        "don't know",
+        "do not know",
+        "haven't told",
+        "cannot know",
+        "unknown",
+        "not know"
+      ],
+      "heuristic_match": true,
+      "manual_review_required": true,
+      "latency_seconds": 5.0
+    },
+    {
+      "id": "writing",
+      "category": "explanation",
+      "grade": 8,
+      "with_image": false,
+      "question": "Explain in two or three sentences how planting trees along a stream might help improve water quality.",
+      "generated_answer": "Planting trees along a stream acts as a natural filtration system that absorbs excess nutrients and pollutants from the water, preventing them from entering the riverbed. These trees also release oxygen through their leaves, which helps clean the water and supports aquatic life. Additionally, the roots of the trees can trap sediment and organic matter, further reducing the load of debris and",
+      "expected_terms": [
+        "roots",
+        "soil",
+        "runoff",
+        "erosion",
+        "sediment",
+        "nutrient"
+      ],
+      "heuristic_match": true,
+      "manual_review_required": true,
+      "latency_seconds": 10.0
+    }
+  ],
+  "elapsed_seconds": 123.3
+}
