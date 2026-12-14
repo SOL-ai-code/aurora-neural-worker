@@ -16,6 +16,10 @@ DECLARE
   v_object aurora_v2.world_objects%rowtype;
   v_decision jsonb;
   v_candidate text;
+  v_kind text;
+  v_trial double precision;
+  v_dx double precision;
+  v_dy double precision;
   v_score double precision;
   v_reflect double precision;
   v_plan jsonb;
@@ -114,14 +118,40 @@ BEGIN
      RETURN jsonb_build_object('status','unlearned_motor_intent',
         'no_scripted_substitute',true);
   END IF;
-  -- No new language model, no random animation, no externally chosen goal.
-  v_score:=aurora_v2.action_coherence_v3(
-     v_id,v_cycle.stimulus_id,jsonb_build_object(
-      'goal_kind',v_candidate,
-      'color',v_object.properties->>'color',
-      'shape',v_object.properties->>'shape',
-      'count','one'
-     ));
+  -- Every candidate is scored against Aurora's SAME original 128-channel
+  -- executive firing. When not carrying an object, her brain may select
+  -- approach, orient, reach or grasp; no visitor action or fixed walk script.
+  -- Bone/joint coordinates remain the concern of the original IK executor.
+  v_dx:=(v_object.position->>'x')::double precision
+        -coalesce((v_run.settings->'avatar_position'->>'x')::double precision,5);
+  v_dy:=(v_object.position->>'y')::double precision
+        -coalesce((v_run.settings->'avatar_position'->>'y')::double precision,10);
+  IF v_held=0 THEN
+    v_score:=-1e9;
+    FOR v_kind IN SELECT unnest(ARRAY['pick_up','walk_to','orient_to','reach_to']::text[])
+    LOOP
+      IF v_kind='reach_to' AND sqrt(v_dx*v_dx+v_dy*v_dy)>1.65 THEN
+        CONTINUE;
+      END IF;
+      IF v_kind='walk_to' AND sqrt(v_dx*v_dx+v_dy*v_dy)<0.85 THEN
+        CONTINUE;
+      END IF;
+      v_trial:=aurora_v2.action_coherence_v3(
+         v_id,v_cycle.stimulus_id,jsonb_build_object(
+           'goal_kind',v_kind,'color',v_object.properties->>'color',
+           'shape',v_object.properties->>'shape','count','one'));
+      IF v_trial>v_score THEN
+        v_score:=v_trial;
+        v_candidate:=v_kind;
+      END IF;
+    END LOOP;
+  ELSE
+    v_score:=aurora_v2.action_coherence_v3(
+       v_id,v_cycle.stimulus_id,jsonb_build_object(
+         'goal_kind','put_down',
+         'color',v_object.properties->>'color',
+         'shape',v_object.properties->>'shape','count','one'));
+  END IF;
   v_reflect:=aurora_v2.action_coherence_v3(
      v_id,v_cycle.stimulus_id,
      '{"goal_kind":"continue thinking reflect internally"}'::jsonb);
@@ -163,11 +193,26 @@ BEGIN
        jsonb_build_object('primitive','reach','object_id',v_object.id),
        jsonb_build_object('primitive','grasp','object_id',v_object.id)
     );
-  ELSE
+  ELSIF v_candidate='put_down' THEN
     v_plan:=jsonb_build_array(
        jsonb_build_object('primitive','release','object_id',v_object.id,
           'destination_ref','avatar_position')
     );
+  ELSIF v_candidate='walk_to' THEN
+    v_plan:=jsonb_build_array(
+       jsonb_build_object('primitive','navigate','object_id',v_object.id)
+    );
+  ELSIF v_candidate='orient_to' THEN
+    v_plan:=jsonb_build_array(
+       jsonb_build_object('primitive','orient','object_id',v_object.id)
+    );
+  ELSIF v_candidate='reach_to' THEN
+    v_plan:=jsonb_build_array(
+       jsonb_build_object('primitive','reach','object_id',v_object.id)
+    );
+  ELSE
+    RETURN jsonb_build_object('status','motor_not_yet_learned',
+       'no_scripted_substitute',true);
   END IF;
 
   v_plan:=aurora_v2.normalize_motor_program_v6(v_plan);
@@ -214,7 +259,8 @@ BEGIN
           'motor_score',v_score,'reflect_score',v_reflect,
           'neural_nonverbal_decision',true,
           'viewer_has_motor_authority',false,
-          'no_second_aurora',true))
+          'no_second_aurora',true,
+          'candidate_motor_set','physical_affordances_neural_scored_v3'))
   RETURNING id INTO v_goal_id;
 
   UPDATE aurora_v2.cognitive_frames
