@@ -309,6 +309,35 @@ if(new URLSearchParams(window.location.search).get('visual_lab')==='030'){
       const frame=eyeSensor.capture();
       return frame?{image:frame.jpeg,pose:frame.pose,createdAt:frame.createdAt}:null;
     },
+    captureRelocated:(id,angle,deltaX,deltaZ)=>{
+      const o=objects.find(o=>o.id===id&&o.kind==='block');
+      if(!o)throw new Error('Original room block unavailable');
+      if(![angle,deltaX,deltaZ].every(Number.isFinite)||
+          Math.abs(deltaX)>.85||Math.abs(deltaZ)>.85)
+        throw new Error('Invalid counterfactual relocation');
+      const original=o.mesh.position.clone();
+      try{
+        // Temporary VIRTUAL test object pose. Never touches Supabase,
+        // physics body, real avatar, or original motor decisions.
+        const moved=original.clone().add(new THREE.Vector3(deltaX,0,deltaZ));
+        moved.x=clamp(moved.x,.35,ROOM_W-.35);
+        moved.z=clamp(moved.z,.35,ROOM_D-.35);
+        o.mesh.position.copy(moved);
+        o.mesh.updateMatrixWorld(true);
+        const observer=moved.clone().add(new THREE.Vector3(
+          Math.cos(angle)*.33,.28,Math.sin(angle)*.33));
+        observer.x=clamp(observer.x,.15,ROOM_W-.15);
+        observer.z=clamp(observer.z,.15,ROOM_D-.15);
+        observer.y=clamp(observer.y,.2,ROOM_H-.16);
+        return {image:eyeSensor.captureLaboratoryView(
+                    observer.toArray(),moved.toArray(),33),
+                source:'counterfactual_room_geometry_relocation_not_actual_experience',
+                position:moved.toArray(),observer:observer.toArray()};
+      }finally{
+        o.mesh.position.copy(original);
+        o.mesh.updateMatrixWorld(true);
+      }
+    },
     captureLab:(id,angle,radius=.31,height=.26)=>{
       const o=objects.find(o=>o.id===id && o.kind==='block');
       if(!o)throw new Error('Original world block not found');
