@@ -27,7 +27,7 @@ class DialogueInference022:
 
     def _load(self,data):
         payload=torch.load(io.BytesIO(data),map_location="cpu",weights_only=True)
-        if payload.get("experiment")!="022" or payload.get("vocabulary")!=d.VOC:
+        if payload.get("experiment")!="022" or payload.get("vocabulary")!=d.VOC or payload.get("production_approved") is not True:
             raise ValueError("Experiment 022 vocabulary/checkpoint mismatch")
         self.model=d.Dialogue022()
         self.model.load_state_dict(payload["model"],strict=True)
