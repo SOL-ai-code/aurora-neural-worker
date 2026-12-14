@@ -147,6 +147,27 @@ def collect():
                        "teacher_id":label, "angle":angle,
                        "render_sha256":digest,
                        "camera_pose":frame["pose"]})
+            # A genuinely harder evaluation: move the mesh TEMPORARILY in
+            # this test renderer, then restore it immediately. These are not
+            # actions Aurora took or changes to her permanent world.
+            for trial,(dx,dz,angle) in enumerate([
+                (.52,.24,1.17),(-.45,.42,4.64)
+            ]):
+                moved=page.evaluate("""(args) =>
+                    window.__aurora_visual_lab_030.captureRelocated(
+                       args.id,args.angle,args.dx,args.dz)""",
+                    {"id":block["id"],"angle":angle,"dx":dx,"dz":dz})
+                if moved.get("source")!="counterfactual_room_geometry_relocation_not_actual_experience":
+                    raise RuntimeError("Virtual relocation is not isolated from real motor state")
+                im,digest=decode_frame(moved["image"])
+                filename=f"relocation_{label:02d}_{trial:02d}.png"
+                im.save(DATA/filename)
+                manifest["records"].append({
+                    "filename":filename,"split":"relocation",
+                    "teacher_id":label,"render_sha256":digest,
+                    "angle":angle,"counterfactual_delta":[dx,dz],
+                    "camera_pose":moved["observer"]
+                })
             print(f"CAPTURED teacher-instance={label} views={len(TRAIN_ANGLES)+len(TEST_ANGLES)}",
                   flush=True)
         if errors:
@@ -156,6 +177,7 @@ def collect():
     print("COLLECTION",json.dumps({
         "blocks":len(selected),"train_frames":sum(x["split"]=="train" for x in manifest["records"]),
         "test_frames":sum(x["split"]=="test" for x in manifest["records"]),
+        "relocation_challenge_frames":sum(x["split"]=="relocation" for x in manifest["records"]),
         "actual_eye_sha256":eye_sha,
         "room_run_id":RUN,"fake_frames":0},sort_keys=True),flush=True)
 
