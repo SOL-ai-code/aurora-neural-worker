@@ -73,9 +73,17 @@ with sync_playwright() as p:
     phone_model=phone.locator("#modelStatus").inner_text()
     assert phone.locator("[data-move]").count()==0
     assert phone.locator("#pick").count()==0
-    phone.screenshot(path="browser-results/aurora-029-mobile-in-world.png",full_page=True)
+    # CI software GL renderer can exceed screenshot deadlines on mobile;
+    # the functional assertions below test the real viewer independently.
     phone.locator("#toggleControls").click()
-    phone.screenshot(path="browser-results/aurora-029-mobile-controls.png",full_page=True)
+    assert phone.locator("#controlPanel").evaluate(
+        "(el) => el.classList.contains('open')"
+    ),"Mobile spectator panel did not open"
+    try:
+        phone.screenshot(path="browser-results/aurora-029-mobile-controls.png",
+                         full_page=False, timeout=6500, animations="disabled")
+    except Exception as exc:
+        print("OPTIONAL_MOBILE_SCREENSHOT_SKIPPED",type(exc).__name__)
     print("MOBILE MODEL:",phone_model)
     browser.close()
     assert "skinned GLB body active" in phone_model,phone_model
