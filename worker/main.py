@@ -38,22 +38,37 @@ class Question(BaseModel):
     memory: MemoryCode
 
 
+class ChatTurn(BaseModel):
+    role: Literal["user", "aurora"]
+    body: str = Field(min_length=0, max_length=500)
+
+
+class DialogueQuestion(Question):
+    context: list[ChatTurn] = Field(default_factory=list, max_length=8)
+
+
 @app.get("/api/health")
 def health():
     e = engine()
+    e.refresh_dialogue_if_available()
     return {"status": "running", "model": e.language.model_id if e.language else "experiment-017",
             "model_loaded": bool(e.sha256), "sha256": e.sha256,
             "mode": "synthetic visual-memory research", "general_chat": False,
             "database_access": False, "shared_token_required": False,
             "language_checkpoint_loaded": e.language is not None,
             "language_checkpoint_sha256": e.language.checkpoint_sha256 if e.language else None,
-            "language_load_error": e.language_error}
+            "language_load_error": e.language_error,
+            "dialogue_model_loaded": e.dialogue is not None,
+            "dialogue_model": "experiment-022" if e.dialogue else None,
+            "dialogue_checkpoint_sha256": e.dialogue.checkpoint_sha256 if e.dialogue else None}
 
 
 @app.get("/api/status")
 def status():
     e = engine()
+    e.refresh_dialogue_if_available()
     return {"model": e.version, "sha256": e.sha256, "language_checkpoint_loaded": bool(e.language),
+            "dialogue_checkpoint_loaded":bool(e.dialogue),
             "supported_questions": e.questions(),
             "memory_mode": "Supabase Edge Function owns persistent visual memories",
             "limits": "Restricted synthetic environment; no open-ended chat"}
@@ -91,8 +106,11 @@ def ask(request: Question):
 
 
 @app.post("/api/chat")
-def chat(request: Question):
-    return _respond(request)
+def chat(request: DialogueQuestion):
+    e=engine()
+    code=e.decode_memory(request.memory.model_dump())
+    with app.state.lock:
+        return e.chat_answer(code,request.question,[t.model_dump() for t in request.context])
 
 
 @app.post("/api/frame")
