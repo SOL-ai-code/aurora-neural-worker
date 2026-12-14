@@ -1,0 +1,53 @@
+name: Aurora 023-B - Repair Native Math and Reading Dialogue
+on:
+  push:
+    branches: [research/experiment-023-visual-middle-school]
+    paths:
+      - model/repair_language_023.py
+      - .github/workflows/experiment-023b-language.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 23
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PyTorch CPU and NumPy
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6
+      - name: Smoke test arithmetic curriculum and old neural weights
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import torch,language_023 as m, repair_language_023 as t
+          src=torch.load('model/checkpoints/language_023.pt',weights_only=True,map_location='cpu')
+          assert src['vocabulary']==m.VOC and src['experiment']=='023'
+          model=m.Dialogue023()
+          model.load_state_dict(src['model'],strict=True)
+          a=t.samples(9023,30,'train')
+          x,y=m.batch(a)
+          with torch.no_grad():
+              z=model(x[:2],y[:2])
+          assert z.shape==(2,m.TGTMAX-1,len(m.VOC))
+          assert all(x not in t.NEW_ADD_TRAIN for x in t.NEW_ADD_BLIND)
+          print('AURORA023B_ADDITION_REPAIR_SMOKE_PASS')
+          PY
+      - name: Fine tune arithmetic compositional reasoning, test novel questions
+        run: |
+          PYTHONPATH=model:. python -u model/repair_language_023.py --epochs 5 --steps 120 --batch 64
+      - name: Upload independent neural checkpoint and blind task-level scores
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-023b-native-language-math-repair
+          path: model/results_023b_language/
+          retention-days: 30
+          if-no-files-found: warn
