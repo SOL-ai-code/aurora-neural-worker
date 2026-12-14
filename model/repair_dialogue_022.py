@@ -150,7 +150,8 @@ def run():
     file=root/"dialogue_022b.pt"
     torch.save({"model":new.state_dict(),"vocabulary":d.VOC,
         "experiment":"022","training_revision":"paraphrase-022b","source_sha256":hashlib.sha256(raw).hexdigest(),
-        "seed":args.seed,"selected_epoch":epoch_best},file)
+        "seed":args.seed,"selected_epoch":epoch_best,
+        "production_approved":passed},file)
     report={"experiment":"022-B","gate_passed":passed,
         "source_checkpoint_sha256":hashlib.sha256(raw).hexdigest(),
         "checkpoint_sha256":hashlib.sha256(file.read_bytes()).hexdigest(),
