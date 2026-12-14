@@ -99,6 +99,26 @@ def main():
         and proposed["value_accuracy"]>=empty["value_accuracy"]+.25
         and candidate_greet>=prev_greet-.03 and candidate_identity>=prev_identity-.03
     )
+    # Research learning can accumulate even before deployment-grade gates pass.
+    # The public model remains frozen until the stronger 'promote' test passes.
+    research_improved=bool(
+        (proposed["value_accuracy"]>=original["value_accuracy"]+.004 and
+         proposed["exact"]>=original["exact"]-.035 and
+         proposed_counter["both_correct"]>=original_counter["both_correct"]-.035)
+        or
+        (proposed["exact"]>=original["exact"]+.008 and
+         proposed["value_accuracy"]>=original["value_accuracy"]-.015 and
+         proposed_counter["both_correct"]>=original_counter["both_correct"]-.025)
+    )
+    research_improved=bool(research_improved or promote)
+    research_sha=None
+    if research_improved:
+        research_path=out/"research_022.pt"
+        torch.save({"model":candidate.state_dict(),"experiment":"022",
+                    "vocabulary":d.VOC,"seed":seed,"parent_sha256":previous_sha,
+                    "selected_epoch":selected,"production_approved":False,
+                    "training_scope":"incremental_research_unapproved"}, research_path)
+        research_sha=hashlib.sha256(research_path.read_bytes()).hexdigest()
     saved=None
     if promote:
         p=out/"candidate_022.pt"
@@ -112,6 +132,7 @@ def main():
     report={
       "experiment":"022-incremental","run_id":opt.run_id,"source_sha256":previous_sha,
       "proposed_sha256":saved,"approved":promote,
+      "research_accepted":research_improved,"research_sha256":research_sha,
       "baseline_blind":original,"candidate_blind":proposed,
       "blank_history":empty,
       "baseline_counterfactual":original_counter,
@@ -122,9 +143,11 @@ def main():
       "warning":"Synthetic dialogue grammar with fixed token vocabulary, not open-ended LLM or direct online user training."
     }
     (out/"metrics_022_cycle.json").write_text(json.dumps(report,indent=2)+"\n")
-    (out/"promote.env").write_text("PROMOTE="+("true" if promote else "false")+"\n")
+    (out/"promote.env").write_text(
+       "PROMOTE="+("true" if promote else "false")+"\n"+
+       "RESEARCH="+("true" if research_improved else "false")+"\n")
     print("AURORA022_CYCLE_FINAL",json.dumps({
-       "promote":promote,
+       "promote":promote,"research":research_improved,
        "before_value":original["value_accuracy"],"after_value":proposed["value_accuracy"],
        "before_exact":original["exact"],"after_exact":proposed["exact"],
        "before_both":original_counter["both_correct"],"after_both":proposed_counter["both_correct"],
