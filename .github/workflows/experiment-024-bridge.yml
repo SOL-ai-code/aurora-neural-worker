@@ -1,11 +1,5 @@
 name: Aurora 024-D - Train Spoken Experience into Visual Memory into Speech
 on:
-  push:
-    branches:
-      - research/experiment-024-mental-imagery-language
-    paths:
-      - model/train_bridge_024.py
-      - .github/workflows/experiment-024-bridge.yml
   workflow_dispatch:
 permissions:
   contents: read
