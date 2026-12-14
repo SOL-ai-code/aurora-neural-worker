@@ -49,7 +49,7 @@ export function createAuroraRig(T) {
   ellipsoid(root,faceMat,0,1.405,0,.076,.12,.074);
 
   // Legs: independent hip, knee and ankle groups, not baked animations.
-  const hips={};const knees={};const ankles={};const garmentMeshes=[];
+  const hips={},knees={},ankles={},garmentMeshes=[],pantMeshes=[];
   const clothingMat=makeMat(0x35435a,.95);
   const pantsMat=makeMat(0x50535b,.97);
   const clothBody=ellipsoid(root,clothingMat,0,1.19,0,.241,.235,.147);
@@ -74,7 +74,7 @@ export function createAuroraRig(T) {
     const pantUpper=ellipsoid(hip,pantsMat,0,-.195,0,.097,.215,.096);
     const pantLower=ellipsoid(knee,pantsMat,0,-.170,0,.087,.189,.088);
     const shoe=ellipsoid(ankle,shoeMat,0,-.032,-.071,.104,.071,.161);
-    garmentMeshes.push(pantUpper,pantLower,shoe);
+    garmentMeshes.push(pantUpper,pantLower,shoe);pantMeshes.push(pantUpper,pantLower);
   }
 
   // Independently articulated shoulders, elbows, wrists and hands.
@@ -223,12 +223,22 @@ export function createAuroraRig(T) {
 
   // Core identity never changes when switching wardrobe or hair style.
   const outfits=[
-    {name:'navy sweater',top:0x35435a,pants:0x50535b},
+    {name:'navy sweater',top:0x22314a,pants:0x4a4a4f},
     {name:'forest-green sweater',top:0x55715d,pants:0x55585c},
     {name:'burgundy sweater',top:0x81495a,pants:0x474c56},
     {name:'cream cardigan',top:0xd5c4a4,pants:0x535e5d}
   ];
   let outfitIndex=0,hairIndex=0,clothed=true;
+  let sweaterTexture=null, trouserTexture=null;
+  function setFabricTextures(knit,cloth) {
+    sweaterTexture=knit;trouserTexture=cloth;
+    for(const mesh of [clothBody,clothHem,...sleeveMeshes]){
+      mesh.material.map=knit;mesh.material.needsUpdate=true;
+    }
+    for(const mesh of pantMeshes){
+      mesh.material.map=cloth;mesh.material.needsUpdate=true;
+    }
+  }
   const styleState=()=>({
     physical_identity:'adult neutral featureless base mesh; brown eyes and freckles',
     outfit:clothed?outfits[outfitIndex].name:'neutral base mannequin',
@@ -236,16 +246,18 @@ export function createAuroraRig(T) {
     clothing_separate:true,hair_separate:true
   });
   function applyClothes(){
-    for(const m of garmentMeshes)m.visible=clothed;
+    for(const m of garmentMeshes)m.visible=clothed && m!==clothWaist;
   }
   function changeOutfit(){
     outfitIndex=(outfitIndex+1)%outfits.length;clothed=true;
     const outfit=outfits[outfitIndex];
     const top=makeMat(outfit.top,.93),pant=makeMat(outfit.pants,.96);
+    if(sweaterTexture){top.map=sweaterTexture;top.needsUpdate=true;}
+    if(trouserTexture){pant.map=trouserTexture;pant.needsUpdate=true;}
     for(const m of [clothBody,clothWaist,clothHem,...sleeveMeshes])m.material=top;
     for(const m of garmentMeshes){
       if(m===emblem||m===clothBody||m===clothWaist||m===clothHem||sleeveMeshes.includes(m))continue;
-      if(m.material===shoeMat)continue;
+      if(m.material===shoeMat||m.userData?.keepMaterial)continue;
       m.material=pant;
     }
     applyClothes();
@@ -353,6 +365,10 @@ export function createAuroraRig(T) {
   }
   return {
     root,head,hips,knees,ankles,shoulders,elbows,wrists,fingers,
+    visualParts:{bodyMat,faceMat,shadowMat,blushMat,lips,skull,chin,nose,cheeks,
+      eyeballs,eyelidsTop,eyelidsBottom,brows,corners,irises,mouthGap,upperLip,lowerLip,
+      hairstyles,hairRoot,clothBody,clothWaist,clothHem,emblem,
+      garmentMeshes,pantMeshes,sleeveMeshes,setFabricTextures},
     setExpression,facialControl,blink,speakTest,toggleWave,
     setHeadPose,setFingerCurl,setAllFingers,getFingerCurl,
     setWalkCycle,tick,changeHair,changeOutfit,toggleClothing,styleState,
