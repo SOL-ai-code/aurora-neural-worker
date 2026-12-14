@@ -1,0 +1,47 @@
+name: Aurora 023-B - Repair RGB Visual Question Generalization
+on:
+  push:
+    branches: [research/experiment-023-visual-middle-school]
+    paths:
+      - model/repair_vision_023.py
+      - .github/workflows/experiment-023b-vision.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned PyTorch and Pillow
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6 pillow==11.2.1
+      - name: Smoke-test second paraphrase bank against existing neural weights
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import visual_023 as v
+          import repair_vision_023 as r
+          assert set(r.BLIND_TWO)==set(v.TASK_NAMES)
+          assert all(r.BLIND_TWO[k] not in r.TRAIN[k] for k in v.TASK_NAMES)
+          assert len(r.TRAIN["highest"])>=5 and len(r.TRAIN["difference"])>=5
+          print("AURORA023B_VISION_SMOKE_PASS")
+          PY
+      - name: Continue native RGB neural training and evaluate new holdout wording
+        run: |
+          PYTHONPATH=model:. python -u model/repair_vision_023.py --epochs 7 --updates 120 --batch 64
+      - name: Preserve new vision model and full failure audit
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-023b-vision-paraphrase-repair
+          path: model/results_023b_vision/
+          retention-days: 30
+          if-no-files-found: warn
