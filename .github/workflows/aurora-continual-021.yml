@@ -1,0 +1,95 @@
+name: Aurora 021 - Continual Visual Language Research
+on:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/aurora-continual-021.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aurora-021-train-and-promote
+  cancel-in-progress: false
+
+jobs:
+  experiment:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install CPU neural dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install -r requirements.txt
+      - name: Restore unmodified Experiment 017 visual encoder
+        run: |
+          python -m zipfile -e model_weights.zip model/
+          test -s model/qa_continued_017.pt
+          test -s model/pixel_predictor_017.pt
+          test -s model/checkpoints/language_020.pt
+      - name: Validate 021 training and blind question separation
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import torch
+          import experiment_018 as e18
+          import experiment_020 as e20
+          import experiment_021 as e21
+          from worker.aurora_engine import AuroraEngine
+          assert e21.TASKS==20
+          assert all(e21.BLIND[i] not in e21.TRAIN[i] for i in range(20))
+          model=AuroraEngine()
+          assert model.language is not None,model.language_error
+          data=torch.load('model/checkpoints/language_020.pt',weights_only=True,map_location='cpu')
+          assert data["task_count"]==20 and data["vocabulary"]==e18.VOC
+          print('AURORA_021_PREFLIGHT_PASS',model.version)
+          PY
+      - name: Train new 021 neural candidate and test against current Aurora
+        run: |
+          PYTHONPATH=model:. python -u model/train_cycle_021.py --train-worlds 440 --val-worlds 90 --test-worlds 110 --epochs 4 --steps-per-epoch 75 --batch 48 --run-id "$GITHUB_RUN_ID"
+      - name: Upload independent report and accepted candidate, if any
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-021-research-${{ github.run_id }}
+          path: model/results_021/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Promote candidate only if all blind quality gates pass
+        if: success()
+        run: |
+          set -eu
+          . model/results_021/promote.env
+          if [ "$PROMOTE" != "true" ]; then
+            echo "Candidate did not beat the active model. No production change."
+            exit 0
+          fi
+          test -s model/results_021/candidate_021.pt
+          python - <<'PY'
+          import hashlib, json
+          from pathlib import Path
+          m=json.loads(Path('model/results_021/metrics_021.json').read_text())
+          candidate=Path('model/results_021/candidate_021.pt')
+          current=Path('model/checkpoints/language_020.pt')
+          assert m['approved_for_production']
+          assert hashlib.sha256(current.read_bytes()).hexdigest()==m['source_model_sha256']
+          assert hashlib.sha256(candidate.read_bytes()).hexdigest()==m['candidate_sha256']
+          current.write_bytes(candidate.read_bytes())
+          print("AURORA_021_PROMOTION_CHECKSUM",m['candidate_sha256'])
+          PY
+          git config user.name "Aurora Neural Research"
+          git config user.email "actions@users.noreply.github.com"
+          git add model/checkpoints/language_020.pt
+          git commit -m "Promote gated Aurora 021 visual-language checkpoint [skip ci]"
+          # A non-fast-forward push fails rather than overwriting another edit.
+          git push origin HEAD:main
