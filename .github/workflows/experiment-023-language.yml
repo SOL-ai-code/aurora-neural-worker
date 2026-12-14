@@ -1,0 +1,58 @@
+name: Aurora 023 - Train Expanded Native Language Neural Network
+on:
+  push:
+    branches: [research/experiment-023-visual-middle-school]
+    paths:
+      - model/language_023.py
+      - model/train_language_023.py
+      - .github/workflows/experiment-023-language.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 26
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU torch and numerical dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6
+      - name: Smoke test grammar expansion and frozen 022 compatibility
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import torch
+          import dialogue_022 as old
+          import language_023 as new
+          assert len(new.VOC)>len(old.VOC)+100
+          assert new.VOC[:len(old.VOC)]==old.VOC
+          a=new.lesson(23,"train")
+          assert a["context"] and a["answer"]
+          x,y=new.batch([a])
+          oldstate=torch.load('model/checkpoints/dialogue_022.pt',weights_only=True,map_location='cpu')
+          assert oldstate["production_approved"]
+          model=new.Dialogue023()
+          model.warm_start(oldstate['model'])
+          with torch.no_grad():
+            logits=model(x,y)
+          assert logits.shape==(1,new.TGTMAX-1,len(new.VOC))
+          print("AURORA_023_NATIVE_LANGUAGE_SMOKE_PASS",len(new.VOC),logits.shape)
+          PY
+      - name: Train widened Aurora 023 neural dialogue and heldout comprehension assessment
+        run: |
+          PYTHONPATH=model:. python -u model/train_language_023.py --epochs 6 --steps 115 --batch 64
+      - name: Upload neural language weights and blind comparison
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-023-native-language-expansion
+          path: model/results_023_language/
+          retention-days: 30
+          if-no-files-found: warn
