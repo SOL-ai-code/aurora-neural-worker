@@ -1,0 +1,166 @@
+{
+  "experiment": "023-native-grade-pilot",
+  "native_checkpoint_sha256": "fece15dae2a60d289a43de404a266d9a7bc76a281676a157fac2da7cb88b6102",
+  "weights_origin": "Aurora 023 native student model warm-started from 022 neural memory",
+  "trained_on_this_benchmark": false,
+  "grade_level_certified": false,
+  "total_cases": 17,
+  "unsupported_image_cases": 6,
+  "text_auto_scored": 8,
+  "text_auto_score": 0.0,
+  "cases": [
+    {
+      "id": "chart-highest",
+      "category": "image-graph",
+      "supported": false,
+      "reason": "The 023 native language head is not yet connected to the RGB image reader",
+      "image_case": true
+    },
+    {
+      "id": "chart-difference",
+      "category": "image-graph",
+      "supported": false,
+      "reason": "The 023 native language head is not yet connected to the RGB image reader",
+      "image_case": true
+    },
+    {
+      "id": "chart-factor",
+      "category": "image-ratio",
+      "supported": false,
+      "reason": "The 023 native language head is not yet connected to the RGB image reader",
+      "image_case": true
+    },
+    {
+      "id": "diagram-forest",
+      "category": "image-science",
+      "supported": false,
+      "reason": "The 023 native language head is not yet connected to the RGB image reader",
+      "image_case": true
+    },
+    {
+      "id": "diagram-chain",
+      "category": "image-ecology",
+      "supported": false,
+      "reason": "The 023 native language head is not yet connected to the RGB image reader",
+      "image_case": true
+    },
+    {
+      "id": "diagram-survival",
+      "category": "image-fraction",
+      "supported": false,
+      "reason": "The 023 native language head is not yet connected to the RGB image reader",
+      "image_case": true
+    },
+    {
+      "id": "reading-sediment",
+      "category": "reading-cause",
+      "supported": true,
+      "question": "Read this passage: A stream became cloudy after a hillside was cleared of trees. The roots that had held the soil in place were gone. During a storm, rain washed loose soil into the stream. Why did the water become cloudy?",
+      "generated": "you enjoy building.",
+      "heuristic_match": false,
+      "manual_review_required": false,
+      "image_case": false
+    },
+    {
+      "id": "reading-condensation",
+      "category": "reading-inference",
+      "supported": true,
+      "question": "Read this passage: Maya heated a cup of water and covered it with a cool lid. Water droplets appeared on the underside of the lid. Which process formed the droplets?",
+      "generated": "you like playing puzzles.",
+      "heuristic_match": false,
+      "manual_review_required": false,
+      "image_case": false
+    },
+    {
+      "id": "reading-claim-evidence",
+      "category": "reading-inference",
+      "supported": true,
+      "question": "Read this passage: A school recorded fewer plastic bottles in its trash after installing refill stations. A student claimed the stations caused the decrease. What additional evidence would help test this claim?",
+      "generated": "you enjoy painting.",
+      "heuristic_match": false,
+      "manual_review_required": true,
+      "image_case": false
+    },
+    {
+      "id": "math-percentage",
+      "category": "math",
+      "supported": true,
+      "question": "A stream-club bought four water-testing kits at $15 each. The store reduced the total by 20 percent. How many dollars did they pay?",
+      "generated": "the final price was 54 dollars.",
+      "heuristic_match": false,
+      "manual_review_required": false,
+      "image_case": false
+    },
+    {
+      "id": "math-rate",
+      "category": "math",
+      "supported": true,
+      "question": "A rain barrel collects 6 liters in 4 minutes at a steady rate. How many liters will it collect in 10 minutes?",
+      "generated": "they will collect 30 samples.",
+      "heuristic_match": false,
+      "manual_review_required": false,
+      "image_case": false
+    },
+    {
+      "id": "math-equation",
+      "category": "math",
+      "supported": true,
+      "question": "Solve for x: 2(x + 3) = 18. Give the value of x.",
+      "generated": "hello.",
+      "heuristic_match": false,
+      "manual_review_required": false,
+      "image_case": false
+    },
+    {
+      "id": "math-mean",
+      "category": "math",
+      "supported": true,
+      "question": "The four water-quality test results were 6, 7, 8, and 7. What is their arithmetic mean?",
+      "generated": "planting trees helped 30.",
+      "heuristic_match": false,
+      "manual_review_required": false,
+      "image_case": false
+    },
+    {
+      "id": "memory-correction",
+      "category": "multi-turn",
+      "supported": true,
+      "question": "I originally said I preferred the lake, but I later changed my preference to the forest. Where do I prefer to go now?",
+      "generated": "you like playing checkers.",
+      "heuristic_match": false,
+      "manual_review_required": false,
+      "image_case": false
+    },
+    {
+      "id": "memory-distractor",
+      "category": "multi-turn",
+      "supported": true,
+      "question": "My friend Leo planted four maple trees. I planted six oak trees. Which kind of tree did I plant?",
+      "generated": "you went to the park.",
+      "heuristic_match": false,
+      "manual_review_required": false,
+      "image_case": false
+    },
+    {
+      "id": "unknown-name",
+      "category": "uncertainty",
+      "supported": true,
+      "question": "I have not told you my name. What is my name?",
+      "generated": "your name is aurora.",
+      "heuristic_match": false,
+      "manual_review_required": true,
+      "image_case": false
+    },
+    {
+      "id": "writing",
+      "category": "explanation",
+      "supported": true,
+      "question": "Explain in two or three sentences how planting trees along a stream might help improve water quality.",
+      "generated": "you like playing checkers.",
+      "heuristic_match": false,
+      "manual_review_required": true,
+      "image_case": false
+    }
+  ],
+  "limitations": "Only a tiny custom pilot; lexical heuristic grading; no joined RGB-language branch."
+}
