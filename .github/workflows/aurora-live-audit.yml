@@ -37,7 +37,7 @@ jobs:
           URL="https://aurora-neural-worker-production.up.railway.app/api/"
           report={"test":"2026-12-14 live worker capability audit","production_url":URL,
                   "read_only":True,"source":"live HTTP POST from GitHub-hosted runner",
-                  "event_tests":[],"conversation_tests":[],"visual_tests":[],"errors":[]}
+                  "event_tests":[],"conversation_tests":[],"visual_tests":[],"errors":[],"sample_plan":"15 new episodes x 20 questions = 300 story questions"}
           def get(path):
               with urllib.request.urlopen(URL+path,timeout=20) as response:
                   return json.load(response)
@@ -58,7 +58,7 @@ jobs:
           # Generate unpersisted new experiences and compare each of the 20
           # actual live answers to independent deterministic simulator truth.
           # The original 017 memory is NOT stored in Supabase by this API.
-          for episode in range(3):
+          for episode in range(15):
               exp=post("experience",{})
               if "seed" not in exp or "encoded" not in exp:
                   report["errors"].append({"phase":"experience","response":exp});continue
@@ -92,6 +92,7 @@ jobs:
                  ("favorite_color","what color do i like ?",[{"role":"user","body":"my favorite color is green ."}],"green"),
                  ("identity","what is your name ?",[],"aurora"),
                  ("general_reasoning","why does rain fall ?",[],""),
+                 ("revised_name","what is my name ?",[{"role":"user","body":"my name is maya ."},{"role":"user","body":"actually my name is nora ."}],"nora"),
                  ("unknown_topic","explain quantum entanglement ?",[],"")
               ]
               if episode==0:
