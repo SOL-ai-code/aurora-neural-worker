@@ -2,6 +2,7 @@
 The POST body is discarded by the server. No artificial image or world mutation.
 """
 import json
+import re
 import urllib.request
 import urllib.error
 SENSOR="https://aurora-original-eye-sensor-031-production.up.railway.app"
@@ -23,6 +24,7 @@ def run():
  assert eye["body_actions_requested"]==0
  assert eye["autobiographical_memory_promoted"] is False
  assert eye["frame_width"]==320 and eye["frame_height"]==240
+ assert re.fullmatch(r"[0-9a-f]{16}",eye.get("rgb_perceptual_hash_64","")),eye.get("rgb_perceptual_hash_64")
  assert len(eye["rgb_jpeg_b64"])>1000 and len(eye["rgb48_png_b64"])>100
  print("VERIFIED_ACTUAL_EYE",json.dumps({
     "sha256":eye["rgb_jpeg_sha256"],"scene_hash":eye["scene_state_digest"],
