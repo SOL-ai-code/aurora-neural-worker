@@ -1,0 +1,54 @@
+name: Aurora Original World 025-C Live Bridge Verification
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/aurora-world-bridge-smoke.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test actual room-originated neural imagery and identity safeguards
+        run: |
+          python - <<'PY'
+          import urllib.request,urllib.error,json,collections
+          ROOM="https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-original-room-v1?action=state"
+          API="https://aurora-neural-worker-production.up.railway.app/api/"
+          def get(url):
+              with urllib.request.urlopen(url,timeout=20) as r: return json.load(r)
+          def post(path,payload):
+              req=urllib.request.Request(API+path,data=json.dumps(payload).encode(),method="POST",headers={"Content-Type":"application/json"})
+              try:
+                  with urllib.request.urlopen(req,timeout=25) as r: return r.status,json.load(r)
+              except urllib.error.HTTPError as e: return e.code,json.loads(e.read().decode())
+          before=get(ROOM)
+          assert before["room_run_id"]=="bd873088-c812-4392-9098-ba608f3a338a"
+          assert before["run"]["phase"]=="paused"
+          assert before["counts"]["block"]==64
+          colors=["red","yellow","green","blue"]
+          selected=[next(o for o in before["objects"] if o["kind"]=="block" and o["properties"]["color"]==color and o["properties"]["shape"] in ("cube","rectangular_prism")) for color in colors]
+          tests=[]
+          for obj in selected:
+              status,result=post("world/observe",{"object_id":obj["id"],"question":"what color is the block ?"})
+              expected=obj["properties"]["color"]
+              tests.append({"object_id":obj["id"],"expected_color":expected,"status":status,"actual":result.get("answer"),"correct":result.get("answer")==expected,"basis":result.get("mental_image",{}).get("basis"),"source_run":result.get("original_world_run_id"),"actor_applied_action":not result.get("not_an_aurora_motor_action",False)})
+          status,bad=post("world/observe",{"object_id":"00000000-0000-0000-0000-000000000000","question":"what color is the block ?"})
+          status_unknown,unknown=post("world/observe",{"object_id":selected[0]["id"],"question":"how does the computer work ?"})
+          after=get(ROOM)
+          result={"tests":tests,"pass":all(t["correct"] and t["status"]==200 and t["basis"]=="aurora-025c-visual-lessons" and t["source_run"]==before["room_run_id"] and not t["actor_applied_action"] for t in tests),
+                  "invalid_object_http":status,"unknown_question_supported":unknown.get("supported"),"unknown_question_http":status_unknown,
+                  "run_unchanged":before["run"]==after["run"],"object_count_unchanged":len(before["objects"])==len(after["objects"]),"original_run":before["room_run_id"]}
+          print("AURORA_ORIGINAL_WORLD_BRIDGE_TEST",json.dumps(result),flush=True)
+          open("aurora-world-bridge-test.json","w").write(json.dumps(result,indent=2))
+          assert result["pass"] and status==422 and unknown.get("supported") is False and result["run_unchanged"] and result["object_count_unchanged"]
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aurora-original-world-bridge-test
+          path: aurora-world-bridge-test.json
+          if-no-files-found: warn
