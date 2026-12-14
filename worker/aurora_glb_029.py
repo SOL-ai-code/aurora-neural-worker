@@ -204,22 +204,65 @@ class Model:
         length=12+8+len(raw)+8+len(payload)
         return b"glTF"+struct.pack("<II",2,length)+struct.pack("<I4s",len(raw),b"JSON")+raw+struct.pack("<I4s",len(payload),b"BIN\x00")+payload
 
-def rings(points,n=28,wobble=0.):
-    """Smooth closed, approximately elliptical Y-axis loft."""
+def rings(points,n=28,wobble=0.,smooth=4):
+    """Smooth loft profiles, correcting the previous stacked polygon silhouette."""
+    pts=np.asarray(points,dtype=np.float32)
+    sampled=[]
+    for seg in range(len(pts)-1):
+        p0=pts[max(0,seg-1)];p1=pts[seg]
+        p2=pts[seg+1];p3=pts[min(len(pts)-1,seg+2)]
+        for it in range(smooth):
+            t=it/smooth
+            p=.5*((2*p1)+(-p0+p2)*t+(2*p0-5*p1+4*p2-p3)*t*t+
+                  (-p0+3*p1-3*p2+p3)*t*t*t)
+            p[3:]=np.maximum(p[3:],.002)
+            sampled.append(p)
+    sampled.append(pts[-1])
     v=[];uv=[];f=[]
-    for j,p in enumerate(points):
+    for j,p in enumerate(sampled):
         x,y,z,rx,rz=p
         for i in range(n):
             a=2*math.pi*i/n
-            fold=1+wobble*math.sin(7*a+j*1.4)
+            fold=1+wobble*math.sin(7*a+j*.12)
             v.append((x+rx*math.cos(a)*fold,y,z+rz*math.sin(a)*fold))
-            uv.append((i/(n-1),j/max(1,len(points)-1)))
-    for j in range(len(points)-1):
+            uv.append((i/(n-1),j/max(1,len(sampled)-1)))
+    for j in range(len(sampled)-1):
         for i in range(n):
             a=j*n+i;b=j*n+(i+1)%n
             c=(j+1)*n+i;d=(j+1)*n+(i+1)%n
-            f += [(a,c,b),(b,c,d)]
+            f.extend(((a,c,b),(b,c,d)))
     return np.asarray(v,np.float32),np.asarray(f,np.uint32),np.asarray(uv,np.float32)
+
+def strand_spline(controls,radius=.0035,segments=9,sides=7):
+    """Tapered smooth cubic hair bundle. No upright spikes or blocky tubes."""
+    ctl=np.asarray(controls,dtype=np.float32)
+    sampled=[]
+    for seg in range(len(ctl)-1):
+        a=ctl[max(0,seg-1)];b=ctl[seg];c=ctl[seg+1];d=ctl[min(len(ctl)-1,seg+2)]
+        for k in range(segments):
+            t=k/segments
+            sampled.append(.5*(2*b+(-a+c)*t+(2*a-5*b+4*c-d)*t*t+
+                (-a+3*b-3*c+d)*t*t*t))
+    sampled.append(ctl[-1])
+    vertices=[];faces=[];uv=[]
+    for j,p in enumerate(sampled):
+        v=sampled[min(j+1,len(sampled)-1)]-sampled[max(0,j-1)]
+        tang=unit(v)
+        cross=np.cross(tang,[0,0,1])
+        if np.linalg.norm(cross)<.05:cross=np.cross(tang,[0,1,0])
+        cross=unit(cross);other=unit(np.cross(tang,cross))
+        t=j/max(1,len(sampled)-1)
+        rr=radius*(.14+.86*max(0,1-((t-.42)/.67)**2))
+        for k in range(sides):
+            a=2*math.pi*k/sides
+            vertices.append(p+rr*(math.cos(a)*cross+math.sin(a)*other))
+            uv.append((k/sides,t))
+    for j in range(len(sampled)-1):
+        for k in range(sides):
+            a=j*sides+k;b=j*sides+(k+1)%sides
+            c=(j+1)*sides+k;d=(j+1)*sides+(k+1)%sides
+            faces.extend(((a,c,b),(b,c,d)))
+    return np.asarray(vertices,np.float32),np.asarray(faces,np.uint32),np.asarray(uv,np.float32)
 
 def ball(center,scale,lat=12,lon=20):
     v=[];f=[];uv=[]
@@ -270,107 +313,118 @@ def make_avatar_glb():
     mats={
       "skin":m.material("Warm skin • core", "F1C7A8",.76),
       "skinneutral":m.material("Anatomically neutral body", "C9B9B0",.9),
-      "hair":m.material("Dark chestnut wavy hair","4B2B1D",.53),
-      "hairhilite":m.material("Warm curly highlights","744329",.49),
-      "eye":m.material("Brown iris","6B3E2E",.32),
+      "hair":m.material("Dark chestnut wavy hair","462A20",.65),
+      "hairhilite":m.material("Warm curly highlights","704831",.59),
+      "eye":m.material("Deep brown iris","593321",.26),
       "black":m.material("Pupil and lashes","21181B",.37),
       "white":m.material("Eye whites","FEF9EF",.27),
       "lips":m.material("Natural rosy lips","B67170",.77),
       "freckles":m.material("Warm freckles","A86B58",1.),
       "navy":m.material("Interchangeable navy knit sweater","22314A",.95,tex),
-      "charcoal":m.material("Interchangeable charcoal relaxed trousers","4A4A4F",.97),
-      "sole":m.material("Cream sneakers","F4EFE6",.8),
-      "lace":m.material("Canvas laces","E7DBC5",.9),
+      "charcoal":m.material("Interchangeable charcoal relaxed trousers","49474E",.95),
+      "sole":m.material("Canvas sneakers","F1E8DE",.82),
+      "lace":m.material("Cotton sneaker laces","F5EFE5",.88),
       "gold":m.material("Sun emblem","F5B532",.72),
     }
     def put(name,geom,material,bone):
         m.mesh(name,*geom,mat=material,one_bone=bone)
-    # Base mesh is anatomically neutral; every garment has its own separate mesh.
+    # Smooth, anatomically neutral adult base body: separate from all clothing.
     torso=[
-      (0,.79,.0,.17,.12),(0,.86,.0,.19,.13),
-      (0,.98,.0,.175,.122),(0,1.10,0,.185,.13),
-      (0,1.23,0,.218,.144),(0,1.34,0,.175,.117),
-      (0,1.365,0,.071,.075)
+      (0,.79,0,.158,.110),(0,.86,0,.166,.115),
+      (0,.98,0,.155,.109),(0,1.10,0,.168,.116),
+      (0,1.22,0,.194,.128),(0,1.32,0,.165,.106),
+      (0,1.355,0,.064,.064)
     ]
-    m.mesh("Aurora_Base_Torso",*rings(torso),mat=mats["skinneutral"],one_bone="Chest")
-    put("Aurora_Neck",ball((0,1.395,0),(.073,.083,.073)),mats["skin"],"Neck")
-    # Legs are multiple continuous, smoothly tapered shape components, under clothes.
+    m.mesh("Aurora_Base_Torso",*rings(torso,40),mat=mats["skinneutral"],one_bone="Chest")
+    put("Aurora_Neck",ball((0,1.393,0),(.069,.080,.071),16,28),
+        mats["skin"],"Neck")
     for side,sgn in (("Left",-1),("Right",1)):
-        x=sgn*.122
-        leg=[(x,.03,0,.064,.075),(x,.15,.012,.073,.076),
-             (x,.31,.015,.084,.077),(x,.45,0,.077,.09),
-             (x,.60,0,.090,.10),(x,.78,0,.10,.103)]
-        leg_geom=rings(leg)
-        m.mesh(side+"_Base_Leg",*leg_geom,mat=mats["skinneutral"],
-               weights=m.limb_weights(leg_geom[0],
+        x=sgn*.121
+        leg=[(x,.034,0,.061,.070),(x,.15,.007,.069,.074),
+             (x,.31,.011,.078,.075),(x,.45,0,.074,.083),
+             (x,.60,0,.084,.089),(x,.78,0,.093,.096)]
+        lg=rings(leg,32)
+        m.mesh(side+"_Base_Leg",*lg,mat=mats["skinneutral"],
+               weights=m.limb_weights(lg[0],
                  [side+"UpperLeg",side+"LowerLeg",side+"Foot"],[.426,.095]))
-        arm=[(sgn*.364,.78,0,.052,.060),(sgn*.35,.92,0,.066,.065),
-             (sgn*.326,1.075,0,.073,.074),
-             (sgn*.27,1.21,0,.087,.082),(sgn*.22,1.33,0,.087,.08)]
-        arm_geom=rings(arm)
-        m.mesh(side+"_Base_Arm",*arm_geom,mat=mats["skin"],
-               weights=m.limb_weights(arm_geom[0],
+        arm=[(sgn*.358,.78,0,.043,.05),(sgn*.350,.92,0,.051,.055),
+             (sgn*.325,1.075,0,.060,.062),
+             (sgn*.268,1.21,0,.072,.073),(sgn*.22,1.328,0,.076,.073)]
+        ag=rings(arm,32)
+        m.mesh(side+"_Base_Arm",*ag,mat=mats["skin"],
+               weights=m.limb_weights(ag[0],
                  [side+"UpperArm",side+"LowerArm",side+"Hand"],[1.052,.817]))
-        put(side+"_HandPalm",ball((sgn*.367,.760,-.004),(.067,.075,.028)),
+        # Full-sized palms, joined into rounded finger roots, never needle hands.
+        put(side+"_HandPalm",
+            ball((sgn*.362,.765,-.002),(.060,.076,.029),16,24),
             mats["skin"],side+"Hand")
         for k,finger in enumerate(("Thumb","Index","Middle","Ring","Pinky")):
-            x2=sgn*(.365+(k-2)*.017)
+            x2=sgn*(.362+(k-2)*.018)
+            lens=(.022,.027,.031,.027,.021)
             for section in range(3):
-                y0=.730-section*.025
-                aa=(x2+sgn*section*.004 if finger=="Thumb" else x2)
-                path=[(aa,y0-j*.008,-.003-j*.002) for j in range(4)]
+                y0=.724-sum([lens[k]/3]*section)
+                aa=(x2+sgn*section*.007 if finger=="Thumb" else x2)
+                length=lens[k]/3
+                path=[(aa,y0-j*length/3,-.007-j*.003) for j in range(4)]
                 put(side+finger+"_Digit"+str(section+1),
-                    path_tube(path,.0092-section*.0012,8),
+                    path_tube(path,.0088-section*.0009,10),
                     mats["skin"],side+finger+str(section+1))
-        # Separate baggy charcoal pants – usable as independent outfit objects.
+        # Separate relaxed pants: narrower thighs, better drape at cuffs.
         trouser=[
-          (x,.05,.014,.096,.099),(x,.10,.010,.123,.116),
-          (x,.18,0,.119,.109),(x,.30,0,.107,.102),
-          (x,.43,0,.112,.110),(x,.57,0,.119,.117),
-          (x,.74,0,.131,.129),(x,.85,0,.12,.10)
-        ]
-        pant_geom=rings(trouser,32,.015)
-        m.mesh(side+"_Pants_Charcoal",*pant_geom,
-               mat=mats["charcoal"],weights=m.limb_weights(pant_geom[0],
-               [side+"UpperLeg",side+"LowerLeg",side+"Foot"],[.426,.095]))
-        m.mesh(side+"_Sneaker",*ball((x,.07,-.094),(.112,.067,.167)),
+          (x,.031,.009,.094,.096),(x,.060,.009,.104,.106),
+          (x,.113,.006,.109,.109),(x,.17,0,.109,.103),
+          (x,.31,0,.101,.097),(x,.43,0,.100,.097),
+          (x,.57,0,.107,.110),(x,.72,0,.114,.116),
+          (x,.86,0,.108,.099)]
+        pg=rings(trouser,40,.01)
+        m.mesh(side+"_Pants_Charcoal",*pg,
+               mat=mats["charcoal"],weights=m.limb_weights(pg[0],
+                 [side+"UpperLeg",side+"LowerLeg",side+"Foot"],[.426,.095]))
+        # Flat-soled footwear with smaller toe and canvas upper.
+        m.mesh(side+"_Sneaker",*ball((x,.074,-.080),(.094,.052,.134),18,32),
                mat=mats["sole"],one_bone=side+"Foot")
+        m.mesh(side+"_SoleTrim",*rings([
+            (x,.021,-.079,.088,.120),(x,.030,-.079,.096,.128),
+            (x,.041,-.079,.096,.129)],32),
+            mat=mats["lace"],one_bone=side+"Foot")
+        m.mesh(side+"_ToeCap",*ball((x,.070,-.175),(.077,.034,.043),12,26),
+               mat=mats["lace"],one_bone=side+"Foot")
         for j in range(5):
-            path=[(x-.036,.123-j*.009,-.105-j*.015),
-                  (x+.036,.123-j*.009,-.105-j*.015)]
-            m.mesh(side+"_ShoeLace"+str(j),*path_tube(path,.0017),
+            path=[(x-.029,.105-j*.006,-.080-j*.014),
+                  (x+.029,.105-j*.006,-.080-j*.014)]
+            m.mesh(side+"_ShoeLace"+str(j),*path_tube(path,.0014,6),
                    mat=mats["lace"],one_bone=side+"Foot")
-        # Sweater sleeve separate skinned object.
+        # Oversized but soft dropped-shoulder sweater, not rigid armor.
         sleeve=[
-          (sgn*.36,.79,0,.083,.081),(sgn*.35,.85,0,.08,.080),
-          (sgn*.345,.90,0,.090,.088),(sgn*.33,1.02,0,.099,.102),
-          (sgn*.30,1.14,0,.109,.109),(sgn*.255,1.29,0,.111,.110),
-          (sgn*.22,1.34,0,.091,.097)
-        ]
-        sleeve_geom=rings(sleeve,32,.02)
-        m.mesh(side+"_SweaterSleeve_Navy",*sleeve_geom,
-            mat=mats["navy"],weights=m.limb_weights(sleeve_geom[0],
+          (sgn*.359,.80,0,.062,.068),(sgn*.354,.837,0,.064,.069),
+          (sgn*.344,.90,0,.070,.074),(sgn*.329,1.018,0,.078,.081),
+          (sgn*.301,1.140,0,.084,.087),
+          (sgn*.261,1.255,0,.088,.092),(sgn*.222,1.312,0,.077,.079)]
+        sg=rings(sleeve,40,.008)
+        m.mesh(side+"_SweaterSleeve_Navy",*sg,
+            mat=mats["navy"],weights=m.limb_weights(sg[0],
             [side+"UpperArm",side+"LowerArm",side+"Hand"],[1.052,.817]))
-    # Oversized navy torso knit with hem and collar, separate material.
+    # Body of the knitted sweater: gently tapered lower hem, round neckline.
     sweater=[
-       (0,.850,0,.225,.160),(0,.865,0,.244,.16),
-       (0,.875,0,.256,.176),(0,.930,0,.254,.176),
-       (0,1.030,0,.257,.185),(0,1.12,0,.270,.185),
-       (0,1.225,0,.272,.186),(0,1.315,0,.255,.169),
-       (0,1.35,0,.15,.13),(0,1.36,0,.090,.09)
-    ]
-    m.mesh("Sweater_Navy_Changeable",*rings(sweater,42,.01),
+       (0,.806,0,.190,.139),(0,.823,0,.202,.143),
+       (0,.852,0,.211,.147),(0,.905,0,.218,.150),
+       (0,.972,0,.222,.153),(0,1.058,0,.229,.158),
+       (0,1.158,0,.236,.159),(0,1.239,0,.239,.162),
+       (0,1.286,0,.226,.145),(0,1.325,0,.172,.113),
+       (0,1.354,0,.088,.074)]
+    m.mesh("Sweater_Navy_Changeable",*rings(sweater,48,.004),
        mat=mats["navy"],one_bone="Chest")
-    put("Sweater_RibbedHem",rings([(0,.843,0,.237,.164),(0,.871,0,.239,.165)]),
-       mats["navy"],"Hips")
-    # A small raised sun, genuinely geometric, rather than a flat icon.
-    bx,by,bz=.108,1.264,-.18
-    put("Golden_Sun_Center",ball((bx,by,bz),(.020,.02,.003),8,12),mats["gold"],"Chest")
+    put("Sweater_RibbedHem",
+        rings([(0,.805,0,.202,.145),(0,.834,0,.205,.145)],36),
+        mats["navy"],"Hips")
+    # Subtle embroidery: golden sun on front-left chest, sewn into the knit.
+    bx,by,bz=.086,1.259,-.160
+    put("Golden_Sun_Center",ball((bx,by,bz),(.015,.015,.002),12,18),mats["gold"],"Chest")
     for i in range(8):
         a=i*math.pi/4
-        p=[(bx+math.cos(a)*.030,by+math.sin(a)*.030,bz-.003),
-           (bx+math.cos(a)*.046,by+math.sin(a)*.046,bz-.003)]
-        put("SunRay"+str(i),path_tube(p,.0028),mats["gold"],"Chest")
+        p=[(bx+math.cos(a)*.021,by+math.sin(a)*.021,bz-.003),
+           (bx+math.cos(a)*.032,by+math.sin(a)*.032,bz-.003)]
+        put("SunRay"+str(i),path_tube(p,.002,6),mats["gold"],"Chest")
 
     # Head surface is a sculpted mesh, not a spherical marker.
     verts=[];faces=[];uv=[];lat=44;lon=64
