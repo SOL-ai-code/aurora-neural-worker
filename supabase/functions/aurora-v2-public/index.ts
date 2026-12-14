@@ -49,6 +49,19 @@ async function latestVisualMemory(visitor){
        return {run,memory};
    }
  }
+
+ // Shared original-room experiences are part of the same Aurora, not another visitor identity.
+ const shared=await rest("GET","aurora_v2_runs",undefined,
+    "agent_id=eq.aurora&experiment=eq.025&source_model=eq.aurora-025c-original-world&select=run_id,created_at&order=created_at.desc&limit=3");
+ for(const run of shared){
+   const found=await rest("GET","aurora_v2_memories",undefined,
+       "run_id=eq."+encodeURIComponent(run.run_id)+
+       "&memory_type=eq.visual_latent_025c&select=latent_b64,shape,codec&limit=1");
+   if(found.length && found[0]?.codec==="float16" &&
+      JSON.stringify(found[0].shape)==="[16,96]" &&
+      typeof found[0].latent_b64==="string" && found[0].latent_b64.length===4096)
+      return {run,memory:{...found[0],basis:VISUAL_BASIS}};
+ }
  return null;
 }
 async function observeImage(body){
@@ -86,6 +99,48 @@ async function observeImage(body){
    run_id,image_stored:false,mental_image_saved:true,
    visual_lesson_scope:"colored illustrated objects, counting, positions and actions"});
 }
+
+async function observeOriginalWorld(body){
+ const id=st(body.world_object_id,60);
+ if(!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id))
+   return respond({error:"Valid original-world object ID required"},422);
+ const question=st(body.message||body.question,350).trim();
+ if(!question)return respond({error:"World question required"},400);
+ const visitor=visitorId(body);
+ let w;
+ try{w=await worker("world/observe",{object_id:id,question});}
+ catch{return respond({error:"Aurora cannot currently perceive that saved room object"},503);}
+ if(w?.supported!==true)return respond({answer:st(w?.answer,500),supported:false,model:w?.model||"aurora-025c",world_object_id:id});
+ const m=w.mental_image;
+ const sourceRun="bd873088-c812-4392-9098-ba608f3a338a";
+ if(w.original_world_run_id!==sourceRun||w.original_world_object_id!==id||
+    w.observation_provenance!=="server-rendered_saved_original_room_object"||
+    w.not_an_aurora_motor_action!==true||
+    w.checkpoint_sha256!==VISUAL_SHA||m?.basis!==VISUAL_BASIS||
+    m?.codec!=="float16"||JSON.stringify(m?.shape)!=="[16,96]"||
+    typeof m?.latent_b64!=="string"||m.latent_b64.length!==4096)
+   return respond({error:"Neural world memory identity or provenance validation failed"},502);
+ const run_id=crypto.randomUUID();
+ await rest("POST","aurora_v2_runs",{run_id,agent_id:"aurora",seed:0,
+   experiment:"025",source_model:"aurora-025c-original-world",
+   metadata:{visitor_id:visitor,original_world_run_id:sourceRun,
+     original_world_object_id:id,visual_basis:VISUAL_BASIS,
+     checkpoint_sha256:VISUAL_SHA,
+     observation:"teacher_triggered_visual_input_from_original_aurora_bedroom",
+     not_motor_action:true}});
+ await rest("POST","aurora_v2_memories",{run_id,agent_id:"aurora",episode_index:0,
+   memory_type:"visual_latent_025c",latent_b64:m.latent_b64,shape:[16,96],codec:"float16"});
+ const answer=st(w.answer,1000)||"The visual model did not provide a response.";
+ await rest("POST","aurora_v2_chat",{role:"user",body:"[original bedroom object] "+question,visitor_id:visitor});
+ await rest("POST","aurora_v2_chat",{role:"aurora",body:answer,visitor_id:visitor});
+ await rest("POST","aurora_v2_questions",{run_id,asked:question,answered:answer,supported:true});
+ return respond({answer,model:"aurora-025c-original-world",supported:true,
+    original_world_run_id:sourceRun,original_world_object_id:id,
+    mental_image_saved:true,visual_basis:VISUAL_BASIS,
+    observation_provenance:"teacher_triggered_real_saved_room_object",
+    autonomous_motor_action:false,run_id});
+}
+
 async function makeExperience(){
  const x=await worker("experience",{});
  if(!Number.isInteger(x.seed)||x.seed<0||x.seed>2147483647||!HASH.test(st(x.sha256,100)))throw Error("Invalid worker experience metadata");
@@ -129,6 +184,7 @@ Deno.serve(async request=>{
   let body;try{body=JSON.parse(text)}catch{return respond({error:"Invalid JSON"},400)}
   if(!body||typeof body!=="object"||Array.isArray(body))return respond({error:"Invalid input"},400);
   if(action==="worker-data")return respond({error:"Retired endpoint"},410);
+  if(action==="world-observe")return await observeOriginalWorld(body);
   if(action==="experiment"){
     const result=await makeExperience();
     const {memory,...publicResult}=result;
