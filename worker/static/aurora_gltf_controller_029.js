@@ -175,11 +175,55 @@ export async function loadAuroraGLB(T, avatarRig, report){
       names.RightHand.rotation.z*=.83;}
   }
  }
+ // Joint poses originate from her original Supabase avatar_body_joints.
+ // This is a renderer, not a new action planner, scripted actor, or manual IK.
+ function applyRecordedJoints(joints){
+  if(!Array.isArray(joints))return false;
+  const byKey=new Map(joints.filter(j=>j&&typeof j.joint_key==='string')
+    .map(j=>[j.joint_key,j.current_pose||{}]));
+  const deg=x=>Math.max(-145,Math.min(145,Number(x)||0))*Math.PI/180;
+  const mapping=[
+    ['neck','Neck'],
+    ['left_shoulder','LeftUpperArm'],['right_shoulder','RightUpperArm'],
+    ['left_wrist','LeftHand'],['right_wrist','RightHand'],
+    ['left_hip','LeftUpperLeg'],['right_hip','RightUpperLeg'],
+    ['left_ankle','LeftFoot'],['right_ankle','RightFoot']
+  ];
+  for(const [original,bone] of mapping){
+    const pose=byKey.get(original),node=names[bone];
+    if(!pose||!node)continue;
+    if(Number.isFinite(Number(pose.pitch)))node.rotation.x=deg(pose.pitch);
+    if(Number.isFinite(Number(pose.yaw)))node.rotation.y=deg(pose.yaw);
+    if(Number.isFinite(Number(pose.roll)))node.rotation.z=deg(pose.roll);
+  }
+  for(const side of ['left','right']){
+    const capital=side==='left'?'Left':'Right';
+    const elbow=byKey.get(side+'_elbow');
+    if(elbow&&Number.isFinite(Number(elbow.angle))){
+      const node=names[capital+'LowerArm'];
+      if(node)node.rotation.x=Math.max(0,Math.min(Math.PI,
+        (180-Number(elbow.angle))*Math.PI/180));
+    }
+    const knee=byKey.get(side+'_knee');
+    if(knee&&Number.isFinite(Number(knee.angle))){
+      const node=names[capital+'LowerLeg'];
+      if(node)node.rotation.x=Math.max(0,Math.min(Math.PI*.8,
+        Number(knee.angle)*Math.PI/180));
+    }
+    const hand=byKey.get(side+'_hand');
+    if(hand&&Number.isFinite(Number(hand.grip))){
+      const curl=Math.max(0,Math.min(1,Number(hand.grip)));
+      setAllFingers(side,curl);
+    }
+  }
+  return true;
+ }
  // Install controls onto the SAME Aurora rig facade. Original root and
  // neural eye sensor references continue pointing at one Aurora.
  Object.assign(avatarRig,{
    head:names.Head,
    wrists:{left:names.LeftHand,right:names.RightHand},
+   applyRecordedJoints,
    setWalkCycle,setFingerCurl,setAllFingers,getFingerCurl,
    setExpression,facialControl,blink,speakTest,toggleWave,
    setHeadPose,tick,changeOutfit,toggleClothing,changeHair,styleState,
