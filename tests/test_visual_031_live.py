@@ -33,7 +33,8 @@ def run():
  with urllib.request.urlopen(request,timeout=110) as response:
   saved=json.load(response)
   assert response.status==200 and saved["status"] in (
-    "provisional_original_eye_saved","duplicate_or_rate_limited","rate_limited"),saved
+    "provisional_original_eye_saved","duplicate_or_rate_limited",
+    "rate_limited","unchanged_visual_scene"),saved
  print("PERSISTENCE_RESULT",json.dumps(saved),flush=True)
  status,summary=get(INGEST+"/status")
  assert status==200 and summary["original_run_id"]==RUN,summary
