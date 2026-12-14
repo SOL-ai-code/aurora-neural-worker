@@ -13,7 +13,7 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
   const safeNum=n=>Number.isFinite(Number(n))?Number(n):null;
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   let lastMotor=null,lastBodyAt=0,lastRoomAt=0,motorBusy=false,roomBusy=false;
-  let actualJoints=[],heading=0,positionReady=false,headless=false,lastPoseUpdate=0;
+  let actualJoints=[],heading=0,positionReady=false,verifiedGrip=null;
   let phase='unknown',tick=null;
   const setText=(id,text)=>{const node=byId(id);if(node)node.textContent=text;};
   function verify(state,origin){
@@ -36,7 +36,7 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
         destination.set(clamp(x*gridMetres,.23,roomWidth-.23),0,
                         clamp(z*gridMetres,.23,roomDepth-.23));
         positionReady=true;
-        lastPoseUpdate=Date.now();
+        // Recorded room position, not a visitor-driven waypoint.
       }else{
         positionReady=false;
       }
@@ -52,21 +52,41 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
         const date=Number.isFinite(Date.parse(a.created_at))?
           new Date(a.created_at).toLocaleString():'date unavailable';
         const action=String(a.physical_action||a.kind||'motor event').replace(/_/g,' ');
-        const proven=a.triggering_thought_id!==null && a.triggering_thought_id!==undefined;
-        const origin=proven?('Linked to thought '+a.triggering_thought_id):
-          'Not verified as independently thought-originated';
+        const verified=a.neural_origin_verified===true;
+        const origin=verified
+          ?'Verified original neural frame '+a.original_neural_frame_id+
+             ', 128 channels, motor goal '+a.original_motor_goal_id
+          :a.triggering_thought_id!==null&&a.triggering_thought_id!==undefined
+            ?'Linked to recorded thought '+a.triggering_thought_id
+            :'No independently verified neural origin';
         setText('lastAction','Latest recorded motor event: '+action+
-          ' · '+date+' · '+origin+'.');
+          ' · '+date+' · '+(a.executed===true||a.executed==='true'?'executed':'not executed')+
+          ' · '+origin+'.');
+
+        const reach=data.run?.avatar_reach_target;
+        const hand=reach?.ik_solution?.side;
+        const recent=Date.now()-Date.parse(a.created_at)<120000;
+        if(verified&&recent&&(a.physical_action||a.kind)==='pick_up'
+           &&(a.executed===true||a.executed==='true')
+           &&a.object_id===reach?.object_id&&(hand==='left'||hand==='right')){
+          verifiedGrip={objectId:a.object_id,side:hand};
+        }
+        if((a.physical_action||a.kind)==='put_down'&&(a.executed===true||a.executed==='true')){
+          verifiedGrip=null;
+        }
       }
       const poseMessage=positionReady?
         'Recorded position: grid '+x.toFixed(2)+', '+z.toFixed(2)+
         ' · orientation '+Math.round(heading*180/Math.PI)+'°.' :
         'No valid original position reported; avatar remains stationary.';
       setText('poseStatus',poseMessage);
+      const g=data.latest_neural_body_goal;
+      const neuro=g?' · neural body goal '+g.id+': '+g.goal_kind+' ('+g.status+')':'';
       setText('autonomyStatus',
-        'Connected to original Aurora · phase '+phase+' · tick '+tick+
-        '. Spectator only: no visitor movement commands. '+
-        (positionReady?'Body follows her saved motor state.':'Awaiting her saved motor pose.'));
+        'Original Aurora · '+phase+' · neural executive connected'+neuro+
+        ' · tick '+tick+
+        '. Read-only spectator: no visitor motor authority. '+
+        (positionReady?'Body follows her saved motor state.':'Awaiting saved body pose.'));
     }catch(error){
       setText('autonomyStatus','Original motor connection unavailable: '+
         (error instanceof Error?error.message:'unknown error')+
@@ -102,7 +122,28 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
         ));
         objectHeld.set(item.id,oneHeld===record.id);
       }
-      const collisions=activeHeld.length>1?' · Multiple legacy held-object records; no hand assignment inferred.':'';
+      for(const item of getObjects()){
+        const shouldBeInHand=!!(oneHeld===item.id && verifiedGrip &&
+           verifiedGrip.objectId===item.id &&
+           avatarRig.wrists?.[verifiedGrip.side]);
+        const handParent=shouldBeInHand?avatarRig.wrists[verifiedGrip.side]:null;
+        if(handParent && item.mesh.parent!==handParent){
+          handParent.attach(item.mesh);
+          item.mesh.position.set(0,-.09,-.045);
+          item.mesh.rotation.set(0,0,0);
+        }else if(!handParent &&
+           (item.mesh.parent===avatarRig.wrists?.left ||
+            item.mesh.parent===avatarRig.wrists?.right)){
+          // Original motor released it; restore world transform for
+          // interpolation toward the database's settled physics coordinate.
+          scene.attach(item.mesh);
+        }
+      }
+      const collisions=activeHeld.length>1
+        ?' · Multiple held records, so no hand assignment inferred.'
+        :activeHeld.length===1 && !verifiedGrip
+        ?' · Held object recorded; hand assignment not verified.'
+        :'';
       setText('selected','Tap a block to inspect original records without moving it.'+collisions);
       lastRoomAt=Date.now();
     }catch(error){
@@ -137,6 +178,8 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
     for(const item of getObjects()){
       const goal=objectDestinations.get(item.id);
       if(!goal)continue;
+      if(item.mesh.parent===avatarRig.wrists?.left ||
+         item.mesh.parent===avatarRig.wrists?.right)continue;
       // The original database physics is authoritative. Smoothly display its
       // recorded positions; do not simulate an alternative browser motor world.
       item.mesh.position.lerp(goal,Math.min(1,Math.max(0,dt)*3));
