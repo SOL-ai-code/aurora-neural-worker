@@ -1,4 +1,4 @@
-Aurora 022 - Archived Manual Text-only Research
+name: Aurora 022 - Archived Manual Text-only Research
 on:
   workflow_dispatch:
 permissions:
