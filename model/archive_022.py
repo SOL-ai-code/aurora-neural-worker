@@ -49,6 +49,13 @@ def main():
     public=ROOT/"checkpoints/dialogue_022.pt"
     public.parent.mkdir(parents=True,exist_ok=True)
     torch.save(payload,public)
+    # Maintain a separate trainable lineage while the public checkpoint remains
+    # unchanged unless strong blind-test gates have been satisfied.
+    research=ROOT/"checkpoints/dialogue_022_research.pt"
+    research_payload=dict(payload)
+    research_payload["production_approved"]=False
+    research_payload["training_scope"]="continuing_research_022"
+    torch.save(research_payload,research)
     # Verify no tensor corruption: strict compatibility and no new architecture.
     reloaded=torch.load(public,map_location="cpu",weights_only=True)
     model=d.Dialogue022()
@@ -61,7 +68,7 @@ def main():
         "experiment":"022","selected_model":"022b" if use_repair else "022",
         "public_chat_approved":approved,
         "candidate_improved_on_independent_blind":use_repair,
-        "retained_sha256":sha(public),
+        "retained_sha256":sha(public),"research_sha256":sha(research),
         "source_checkpoint_sha256":sha(selected),
         "blind_exact":new["exact"] if use_repair else old["exact"],
         "blind_value_accuracy":new["value_accuracy"] if use_repair else old["value_accuracy"],
