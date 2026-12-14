@@ -1,0 +1,73 @@
+name: Aurora Experiment 020 - Temporal Memory and Language
+on:
+  push:
+    branches:
+      - research/experiment-020
+    paths:
+      - model/experiment_020.py
+      - model/train_020.py
+      - .github/workflows/experiment-020.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install CPU neural dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6 pillow==11.2.1
+      - name: Restore original frozen visual checkpoints
+        run: |
+          python -m zipfile -e model_weights.zip model/
+          test -s model/qa_continued_017.pt
+          test -s model/pixel_predictor_017.pt
+          test -s model/checkpoints/language_019.pt
+      - name: Test new neural architecture and memory labels
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import numpy as np
+          import torch
+          import experiment_018 as e18
+          import experiment_019 as e19
+          import experiment_020 as e20
+          from worker.aurora_engine import AuroraEngine
+          assert len(e20.TRAIN)==20 and len(e20.BLIND)==20
+          assert all(e20.BLIND[t] not in e20.TRAIN[t] for t in range(20))
+          engine=AuroraEngine()
+          mem,truth,events,states=e20.training_dataset(engine,[100001,1234567])
+          assert mem.shape==(4,16,96) and truth.shape==(4,20)
+          assert events.shape==(4,16,4) and states.shape==(4,16,5)
+          old=torch.load('model/checkpoints/language_019.pt',weights_only=True,map_location='cpu')
+          model=e20.VisualLanguage020()
+          missing,unexpected=model.load_state_dict(old['model'],strict=False)
+          assert missing and not unexpected
+          qs=e20.qbatch([e20.TRAIN[3][0],e20.TRAIN[4][0]])
+          with torch.no_grad():
+              code=torch.from_numpy(mem[:2].astype(np.float32))
+              classes,words=model(code,qs,e18.batch_targets([0,1]))
+              aux=model.auxiliary(code)
+          assert classes.shape==(2,len(e18.LABELS))
+          assert words.shape==(2,e18.AMAX-1,len(e18.VOC))
+          assert aux['verb'].shape==(2,16,3)
+          assert aux['state'].shape==(2,16,5,3)
+          print('AURORA_020_SMOKE_PASS')
+          PY
+      - name: Train and evaluate Experiment 020
+        run: |
+          PYTHONPATH=model:. python -u model/train_020.py --train-worlds 1250 --val-worlds 160 --test-worlds 220 --epochs 13 --updates-per-epoch 140 --batch 64
+      - name: Preserve independent Experiment 020 model and metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-exp020-checkpoint-and-evaluation
+          path: model/results_020/
+          retention-days: 30
+          if-no-files-found: warn
