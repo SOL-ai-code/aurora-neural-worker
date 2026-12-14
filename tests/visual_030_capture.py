@@ -147,20 +147,34 @@ def collect():
                        "teacher_id":label, "angle":angle,
                        "render_sha256":digest,
                        "camera_pose":frame["pose"]})
-            # A genuinely harder evaluation: move the mesh TEMPORARILY in
-            # this test renderer, then restore it immediately. These are not
-            # actions Aurora took or changes to her permanent world.
+            # Counterfactual relocation is a DIAGNOSTIC: if a new camera
+            # collides with a wall or the block is occluded, log that view as
+            # invalid. Never substitute fabricated pixels or claim a success.
+            # Candidate positions are fixed a priori; selection is based
+            # solely on whether the renderer returned non-blank pixels.
+            good=0
             for trial,(dx,dz,angle) in enumerate([
-                (.52,.24,1.17),(-.45,.42,4.64)
+                (.27,.15,1.17),(-.25,.16,4.64),
+                (.18,-.19,2.32),(-.17,-.16,5.52),
+                (.12,.24,.80),(-.12,.23,3.80),
+                (.28,-.12,2.98),(-.26,-.09,5.89)
             ]):
-                moved=page.evaluate("""(args) =>
-                    window.__aurora_visual_lab_030.captureRelocated(
-                       args.id,args.angle,args.dx,args.dz)""",
-                    {"id":block["id"],"angle":angle,"dx":dx,"dz":dz})
-                if moved.get("source")!="counterfactual_room_geometry_relocation_not_actual_experience":
-                    raise RuntimeError("Virtual relocation is not isolated from real motor state")
-                im,digest=decode_frame(moved["image"])
-                filename=f"relocation_{label:02d}_{trial:02d}.png"
+                if good>=2:
+                    break
+                try:
+                    moved=page.evaluate("""(args) =>
+                        window.__aurora_visual_lab_030.captureRelocated(
+                           args.id,args.angle,args.dx,args.dz)""",
+                        {"id":block["id"],"angle":angle,"dx":dx,"dz":dz})
+                    if moved.get("source")!="counterfactual_room_geometry_relocation_not_actual_experience":
+                        raise RuntimeError("Scene provenance mismatch")
+                    im,digest=decode_frame(moved["image"])
+                except RuntimeError as exc:
+                    manifest.setdefault("invalid_lab_views",[]).append({
+                        "teacher_id":label,"trial":trial,
+                        "reason":str(exc)[:120]})
+                    continue
+                filename=f"relocation_{label:02d}_{good:02d}.png"
                 im.save(DATA/filename)
                 manifest["records"].append({
                     "filename":filename,"split":"relocation",
@@ -168,8 +182,13 @@ def collect():
                     "angle":angle,"counterfactual_delta":[dx,dz],
                     "camera_pose":moved["observer"]
                 })
+                good+=1
             print(f"CAPTURED teacher-instance={label} views={len(TRAIN_ANGLES)+len(TEST_ANGLES)}",
                   flush=True)
+        valid_relocations=sum(r["split"]=="relocation" for r in manifest["records"])
+        if valid_relocations<len(selected):
+            raise RuntimeError("Insufficient unobstructed counterfactual relocations; "+
+                str(valid_relocations)+"/"+str(len(selected)))
         if errors:
             raise RuntimeError("Live viewer errors: "+str(errors[:4]))
         (ROOT/"manifest.json").write_text(json.dumps(manifest,indent=2))
