@@ -1,0 +1,83 @@
+name: Aurora 024-F - Complete Visual Imagery and Language
+on:
+  push:
+    branches:
+      - research/experiment-024-mental-imagery-language
+    paths:
+      - model/train_bridge_024.py
+      - .github/workflows/experiment-024-full.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  learn-unified-mental-speech:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install only original Aurora neural and image training dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6 pillow==11.2.1
+      - name: Restore Aurora frozen 017 visual image encoder
+        run: python -m zipfile -e model_weights.zip model/
+      - name: Restore previously trained Aurora 024 word-to-mental-image model
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-experiment-024-word-to-visual-imagery
+          run-id: 49215254727
+          github-token: ${{ github.token }}
+          path: model/imagination_checkpoint
+      - name: Restore trained Aurora 024 visual-to-speech language checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-024-visual-verbal-unified-learning
+          run-id: 49215492925
+          github-token: ${{ github.token }}
+          path: model/language_bridge_checkpoint
+      - name: Restore trained Aurora 024 learned visual scene-state network
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-024-evolving-visual-mental-state
+          run-id: 49215781363
+          github-token: ${{ github.token }}
+          path: model/state_checkpoint
+      - name: Verify complete three-network mental image architecture
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import torch
+          import mental_language_024 as l
+          import imagination_024 as i
+          import mental_state_024 as s
+          import train_bridge_024 as b
+          states=torch.load('model/state_checkpoint/mental_state_024.pt',weights_only=True,map_location='cpu')
+          words=torch.load('model/imagination_checkpoint/imagination_024.pt',weights_only=True,map_location='cpu')
+          neural=torch.load('model/language_bridge_checkpoint/mental_language_024_bridge.pt',weights_only=True,map_location='cpu')
+          assert not states['external_pretrained_LLM_used']
+          assert not words['external_LLM_weights_used']
+          assert not neural['pretrained_external_llm']
+          assert states['visual_encoder_sha256']==words['original_vision_sha256']==neural['visual_encoder_sha256']
+          assert len(b.SECOND_BLIND)==20
+          total=l.trainable_parameters(l.MentalImageryLanguage024())+i.parameter_count(i.VisualImagination024())+s.weight_count(s.MentalStateTransition024())
+          assert total==126066
+          print('AURORA024_FULL_IMAGERY_PREFLIGHT',total,flush=True)
+          PY
+      - name: Train Aurora language to speak from visually reconstructed conversations
+        run: |
+          PYTHONPATH=model:. python -u model/train_bridge_024.py --language model/language_bridge_checkpoint/mental_language_024_bridge.pt --imagination model/imagination_checkpoint/imagination_024.pt --state model/state_checkpoint/mental_state_024.pt --run-id 024F-new-visual-memory --blind-set second --train-worlds 390 --val-worlds 90 --test-worlds 115 --epochs 12 --updates 180 --batch 64
+      - name: Preserve all trained weights and independent visual-language controls
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-024-full-imagery-to-speech
+          path: model/results_024_bridge/
+          retention-days: 30
+          if-no-files-found: warn
