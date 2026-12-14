@@ -1,0 +1,50 @@
+name: Archive Aurora 023 pixel-learning checkpoint and unseen images
+on:
+  push:
+    branches: [research/experiment-023-visual-middle-school]
+    paths: [".github/workflows/archive-023-vision.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve actual trained neural weights and blind evaluation
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-023-pixel-learning
+          run-id: 49211974875
+          github-token: ${{ github.token }}
+          path: model/vision_023_artifact
+      - name: Validate checksum, held-out split and ablation before archiving
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib,json,shutil
+          root=Path('model/vision_023_artifact')
+          report=json.loads((root/'metrics_023.json').read_text())
+          source=root/'vision_023.pt'
+          assert hashlib.sha256(source.read_bytes()).hexdigest()==report['checkpoint_sha256']
+          assert report['novel_height_triplets'] and report['question_phrasing_heldout']
+          assert report['vision_proof_gate_passed']
+          assert report['test_heldout_phrasing']['accuracy']>report['blank_image_ablation']['accuracy']+.18
+          Path('model/checkpoints').mkdir(exist_ok=True)
+          Path('model/reports').mkdir(exist_ok=True)
+          Path('model/samples/vision_023').mkdir(parents=True,exist_ok=True)
+          shutil.copy2(source,'model/checkpoints/vision_023.pt')
+          shutil.copy2(root/'metrics_023.json','model/reports/metrics_023_vision.json')
+          for file in root.glob('heldout_chart_*.png'):
+              shutil.copy2(file,Path('model/samples/vision_023')/file.name)
+          print('AURORA023_VISION_ARCHIVE_VERIFIED',report['checkpoint_sha256'])
+          PY
+      - name: Commit full reproducible research checkpoint
+        run: |
+          git config user.name "Aurora Experiment Archive"
+          git config user.email "actions@users.noreply.github.com"
+          git add model/checkpoints/vision_023.pt model/reports/metrics_023_vision.json model/samples/vision_023/
+          git commit -m "Archive Experiment 023 RGB neural visual checkpoint and held-out chart images"
+          git push origin HEAD:research/experiment-023-visual-middle-school
