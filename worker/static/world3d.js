@@ -3,6 +3,8 @@ import * as CANNON from 'cannon-es';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {createAuroraRig} from '/world3d/avatar.js';
+import {createFidelityMaterials,enhanceAuroraAppearance} from '/world3d/fidelity.js';
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const API='https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-room-physics-v1';
 const byId=id=>document.getElementById(id);
@@ -23,11 +25,11 @@ scene.fog=new THREE.Fog(0xb6c4cc,9,20);
 const camera=new THREE.PerspectiveCamera(56,window.innerWidth/window.innerHeight,.025,35);
 camera.position.set(5.3,3.5,6.1);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
 renderer.setSize(window.innerWidth,window.innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.18;
+renderer.toneMappingExposure=1.07;
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 byId('world').appendChild(renderer.domElement);
@@ -35,9 +37,11 @@ const controls=new OrbitControls(camera,renderer.domElement);
 controls.target.set(ROOM_W/2,.9,ROOM_D/2);controls.maxPolarAngle=Math.PI*.49;
 controls.minDistance=.65;controls.maxDistance=15;
 controls.enableDamping=true;controls.dampingFactor=.08;controls.update();
-scene.add(new THREE.HemisphereLight(0xf7f1e6,0x8e9faa,1.9));
-const sun=new THREE.DirectionalLight(0xffedcb,2.6);
-sun.position.set(2.6,7,5.1);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+scene.add(new THREE.HemisphereLight(0xfff6e5,0x9facb6,1.24));
+const roomBounce=new THREE.PointLight(0xffd9a6,.42,7,2);
+roomBounce.position.set(5.8,2.10,2.3);scene.add(roomBounce);
+const sun=new THREE.DirectionalLight(0xffe6be,2.45);
+sun.position.set(2.6,7,5.1);sun.castShadow=true;sun.shadow.mapSize.set(window.innerWidth>800?2048:1024,window.innerWidth>800?2048:1024);
 sun.shadow.camera.left=-8;sun.shadow.camera.right=8;
 sun.shadow.camera.top=8;sun.shadow.camera.bottom=-8;sun.shadow.bias=-.00025;scene.add(sun);
 const world=new CANNON.World({gravity:new CANNON.Vec3(0,-9.81,0)});
@@ -45,23 +49,25 @@ world.broadphase=new CANNON.SAPBroadphase(world);
 world.solver.iterations=12;world.allowSleep=true;
 world.defaultContactMaterial.friction=.58;world.defaultContactMaterial.restitution=.18;
 const mat=(color,roughness=.86)=>new THREE.MeshStandardMaterial({color,roughness});
-const cream=mat(0xf0e5d3),wood=mat(0x9b795e),lightWood=mat(0xd6b795);
+const fidelity=createFidelityMaterials(THREE);
+const cream=fidelity.wall,wood=fidelity.timber,lightWood=fidelity.lightTimber;
 const navy=mat(0x38465a),skin=mat(0xf1bb99),darkHair=mat(0x3b2527);
 const gold=mat(0xb99353),glass=new THREE.MeshPhysicalMaterial({color:0xcee8f0,transparent:true,opacity:.27,roughness:.13,metalness:.1});
 const palette={red:0xdb5e5a,blue:0x648fc8,yellow:0xe6c05d,green:0x72a875,orange:0xd79b67,purple:0x9989bc,teal:0x5faaa4,pink:0xce94aa,brown:0x9b7755};
 const makeBox=(w,h,d,material,x,y,z,parent=scene)=>{
-  const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);
+  const edge=Math.min(.018,Math.min(w,h,d)*.13);
+  const o=new THREE.Mesh(new RoundedBoxGeometry(w,h,d,3,Math.max(.002,edge)),material);
   o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o;
 };
 function makeSphere(radius,material,x,y,z,parent=scene) {
- const o=new THREE.Mesh(new THREE.SphereGeometry(radius,18,14),material);
+ const o=new THREE.Mesh(new THREE.SphereGeometry(radius,28,20),material);
  o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o;
 }
 function obstacle(x,y,z,w,h,d) {
  const b=new CANNON.Body({mass:0,shape:new CANNON.Box(new CANNON.Vec3(w/2,h/2,d/2))});
  b.position.set(x,y,z);world.addBody(b);collisionFootprint.push({x,z,w,d});return b;
 }
-const floor=makeBox(ROOM_W,.08,ROOM_D,mat(0xc9b9a7),ROOM_W/2,-.08,ROOM_D/2);
+const floor=makeBox(ROOM_W,.08,ROOM_D,fidelity.floor,ROOM_W/2,-.08,ROOM_D/2);
 floor.castShadow=false;
 const ground=new CANNON.Body({mass:0,shape:new CANNON.Plane()});
 ground.quaternion.setFromEuler(-Math.PI/2,0,0);world.addBody(ground);
@@ -75,7 +81,7 @@ const ceiling=makeBox(ROOM_W,.07,ROOM_D,mat(0xf5f1e9),
  ROOM_W/2,ROOM_H+.04,ROOM_D/2);
 ceiling.visible=false;
 function rug(x,z,w,d,color) {
- const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(color));
+ const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),fidelity.carpet(color));
  o.rotation.x=-Math.PI/2;o.position.set(x,.014,z);scene.add(o);o.receiveShadow=true;
 }
 rug(1.5,3.05,1.65,1.10,0x9db6a7);
@@ -109,6 +115,9 @@ function station(name,x,z) {
 function decor(){
  for(const x of [1.55,4.95]){
   makeBox(1.1,.86,.04,mat(0xf5f4ed),x,1.64,ROOM_D-.07);
+  const gardenView=new THREE.Mesh(new THREE.PlaneGeometry(1.015,.78),
+    new THREE.MeshBasicMaterial({map:fidelity.garden,side:THREE.DoubleSide}));
+  gardenView.position.set(x,1.64,ROOM_D-.083);scene.add(gardenView);
   makeBox(1.01,.77,.05,glass,x,1.64,ROOM_D-.10);
   makeBox(.035,.77,.06,wood,x,1.64,ROOM_D-.13);
   makeBox(1.01,.035,.06,wood,x,1.64,ROOM_D-.13);
@@ -143,6 +152,7 @@ obstacle(3.33,1.03,.40,1.05,2.05,.48);
 // Single Aurora with modular neutral adult base, separate garments/hair,
 // individually articulated fingers and responsive face controls.
 const avatarRig=createAuroraRig(THREE);
+const fidelityReport=enhanceAuroraAppearance(THREE,avatarRig,fidelity);
 const avatar=avatarRig.root;
 avatar.position.set(5*GRID_METRES,0,10*GRID_METRES);
 scene.add(avatar);
@@ -213,7 +223,7 @@ function shapeFor(info){
    geometry=new THREE.CylinderGeometry(w/2,w/2,h,10);
    phys=new CANNON.Cylinder(w/2,w/2,h,10);
  }else {
-   geometry=new THREE.BoxGeometry(w,h,d);
+   geometry=kind==='block'?new RoundedBoxGeometry(w,h,d,3,Math.min(.012,w*.12)):new THREE.BoxGeometry(w,h,d);
    phys=new CANNON.Box(new CANNON.Vec3(w/2,h/2,d/2));
  }
  return {w,h,d,geometry,phys,vertical:h};
@@ -221,7 +231,7 @@ function shapeFor(info){
 function renderSavedObject(info,index){
  const kind=info.kind||'toy',form=shapeFor(info);
  let col=palette[String(info.properties?.color||'').toLowerCase()]||sourceColors(kind);
- const m=mat(col,kind==='block'?.76:.88);
+ const m=kind==='block'?fidelity.paintedBlock(col):mat(col,.78);
  const mesh=new THREE.Mesh(form.geometry,m);
  mesh.castShadow=kind!=='paper';mesh.receiveShadow=true;
  const p=info.position||{};
@@ -300,7 +310,7 @@ async function loadSavedWorld(){
  byId('count').textContent=objects.length+' saved objects represented in 3D; '+objects.filter(o=>o.kind==='block').length+' blocks. '+kinds.length+' object categories.';
  byId('metrics').textContent='Saved grid 26 × 18 × 4 · physical room '+ROOM_W.toFixed(1)+' × '+ROOM_D.toFixed(1)+' × '+ROOM_H.toFixed(2)+' m';
  byId('loading').style.display='none';
- msg('3D world loaded from original Aurora · browser physics sandbox');
+ msg('Enhanced real-time 3D bedroom + Aurora 028 rendering · original world objects preserved');
 }
 let first=false;
 loadSavedWorld().then(()=>first=true).catch(e=>{
