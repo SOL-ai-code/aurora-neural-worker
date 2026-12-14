@@ -217,35 +217,51 @@ function disposeObjects(){
  objects=[];dynamic.length=0;clickable.length=0;selected=null;
 }
 function shapeFor(info){
- const w=clamp(Number(info.width)||1,.08,3.8),h=clamp(Number(info.height)||1,.04,3.8),d=clamp(Number(info.depth)||1,.08,3.8);
- const kind=info.kind;const s=info.properties?.shape;
+ const kind=String(info.kind||'toy');
+ const shape=String(info.properties?.shape||'').toLowerCase();
+ // Source block dimensions are simulation-grid units; each block unit
+ // represents 8.5cm in this adult-scale bedroom, not a whole metre.
+ let w=clamp(Number(info.width)||1,.4,1.8)*BLOCK_METRES;
+ let h=clamp(Number(info.height)||1,.4,1.8)*BLOCK_METRES;
+ let d=clamp(Number(info.depth)||1,.4,1.8)*BLOCK_METRES;
+ if(kind==='toy'){w=.17;h=.15;d=.17;}
+ if(kind==='puzzle'){w=.18;h=.045;d=.18;}
+ if(kind==='instrument'){w=.23;h=.10;d=.15;}
+ if(kind==='book'){w=.19;h=.025;d=.24;}
+ if(kind==='paper'){w=.21;h=.004;d=.29;}
+ if(kind==='crayon'){w=.015;h=.105;d=.015;}
+ if(kind==='communication_screen'){w=.35;h=.23;d=.06;}
+ if(kind==='furniture'){
+   const label=String(info.properties?.display_name||'').toLowerCase();
+   const sizes={'work table':[1.10,.72,.62],'toy chest':[.73,.50,.52],
+     'bedroom door':[.065,2.03,.82],'low climbing frame':[.90,.84,.80],
+     'storage cabinet':[.88,1.49,.45]};
+   [w,h,d]=sizes[label]||[.75,.78,.52];
+ }
  let geometry,phys;
- if(s==='cylinder'){
-  geometry=new THREE.CylinderGeometry(w/2,w/2,h,20);
-  phys=new CANNON.Cylinder(w/2,w/2,h,12);
- }else if(s==='sphere'||s==='ball'){
-  geometry=new THREE.SphereGeometry(w/2,14,12);phys=new CANNON.Sphere(w/2);
- }else if(s==='triangular_prism'){
-  geometry=new THREE.CylinderGeometry(w*.52,w*.52,h,3);
-  phys=new CANNON.Box(new CANNON.Vec3(w/2,h/2,d/2)); // documented proxy
- }else{
-  geometry=new THREE.BoxGeometry(w,h,d);
-  phys=new CANNON.Box(new CANNON.Vec3(w/2,h/2,d/2));
+ if(kind==='block'&&shape==='cylinder'){
+   geometry=new THREE.CylinderGeometry(w/2,w/2,h,16);
+   phys=new CANNON.Cylinder(w/2,w/2,h,12);
+ }else if(kind==='block'&&(shape==='sphere'||shape==='ball')){
+   geometry=new THREE.SphereGeometry(w/2,16,12);
+   phys=new CANNON.Sphere(w/2);
+ }else if(kind==='block'&&shape==='triangular_prism'){
+   geometry=new THREE.CylinderGeometry(w/2,w/2,h,3);
+   const v=[];
+   for(const y of [-h/2,h/2])for(let i=0;i<3;i++){
+     const a=i*Math.PI*2/3;
+     v.push(new CANNON.Vec3(Math.cos(a)*w/2,y,Math.sin(a)*w/2));
+   }
+   phys=new CANNON.ConvexPolyhedron({vertices:v,
+    faces:[[0,1,2],[3,5,4],[0,3,4,1],[1,4,5,2],[2,5,3,0]]});
+ }else if(kind==='crayon'){
+   geometry=new THREE.CylinderGeometry(w/2,w/2,h,10);
+   phys=new CANNON.Cylinder(w/2,w/2,h,10);
+ }else {
+   geometry=new THREE.BoxGeometry(w,h,d);
+   phys=new CANNON.Box(new CANNON.Vec3(w/2,h/2,d/2));
  }
- if(kind==='crayon'){
-  geometry=new THREE.CylinderGeometry(.06,.06,.55,9);phys=new CANNON.Cylinder(.06,.06,.55,9);
- }
- if(kind==='paper'){
-  geometry=new THREE.BoxGeometry(.8,.012,1.05);phys=new CANNON.Box(new CANNON.Vec3(.4,.006,.525));
- }
- if(kind==='book'){
-  geometry=new THREE.BoxGeometry(.64,.13,.83);phys=new CANNON.Box(new CANNON.Vec3(.32,.065,.415));
- }
- if(kind==='communication_screen'){
-  geometry=new THREE.BoxGeometry(1.3,.75,.12);
-  phys=new CANNON.Box(new CANNON.Vec3(.65,.375,.06));
- }
- return {w,h,d,geometry,phys,vertical:kind==='crayon'?.55:kind==='paper'?.012:kind==='book'?.13:kind==='communication_screen'?.75:h};
+ return {w,h,d,geometry,phys,vertical:h};
 }
 function renderSavedObject(info,index){
  const kind=info.kind||'toy',form=shapeFor(info);
@@ -254,19 +270,21 @@ function renderSavedObject(info,index){
  const mesh=new THREE.Mesh(form.geometry,m);
  mesh.castShadow=kind!=='paper';mesh.receiveShadow=true;
  const p=info.position||{};
- let x=clamp(Number(p.x)||0,.4,25.6);
- let z=clamp(Number(p.y)||0,.4,17.6);
- let base=clamp(Number(p.z)||0,0,3.4);
+ let x=clamp((Number(p.x)||0)*GRID_METRES,.14,ROOM_W-.14);
+ let z=clamp((Number(p.y)||0)*GRID_METRES,.14,ROOM_D-.14);
+ let base=clamp((Number(p.z)||0)*(kind==='block'?BLOCK_METRES:GRID_METRES),0,1.8);
  const heldOriginal=info.held_by==='aurora';
- if(heldOriginal){x=4.1+(index%4)*.26;z=9.0; base=0;}
+ // Multiple legacy entries indicate 'held'. One avatar can't hold four
+ // simultaneously: physically stage them on her carpet in the viewer,
+ // without modifying the recorded held_by values in Supabase.
+ if(heldOriginal){x=1.65+(index%4)*.14;z=3.10;base=0;}
  const centerY=base+form.vertical/2;
  mesh.position.set(x,centerY,z);mesh.userData.itemId=info.id;
  scene.add(mesh);
- let mass=clamp(Number(info.mass)||.7,.05,10);
+ let mass=clamp(Number(info.mass)||.7,.10,2)*.10; // typical 70g wooden block
  // Art sheets, crayons and room furniture are positioned 3D props;
  // movable blocks, books and toys get their own collision bodies.
  const movable=['block','toy','book','puzzle','instrument'].includes(kind);
- if(heldOriginal)mass=0;
  const body=new CANNON.Body({
   mass:movable?mass:0,
   shape:form.phys,
@@ -276,24 +294,25 @@ function renderSavedObject(info,index){
  body.position.set(x,centerY,z);
  body.allowSleep=true;body.sleepSpeedLimit=.12;body.sleepTimeLimit=1.3;
  world.addBody(body);
- const item={id:info.id,kind,mesh,body,source:info,movable:movable&&!heldOriginal,heldOriginal};
+ const item={id:info.id,kind,mesh,body,source:info,movable,heldOriginal};
  objects.push(item);clickable.push(mesh);
  if(item.movable)dynamic.push(item);
+ if(kind==='furniture')collisionFootprint.push({x,z,w:form.w,d:form.d});
 }
 function nearestBlock(){
  const candidates=objects.filter(o=>o.kind==='block'&&o.movable&&o!==held);
  candidates.sort((a,b)=>a.mesh.position.distanceToSquared(avatar.position)-b.mesh.position.distanceToSquared(avatar.position));
  const first=candidates[0];
- return first&&Math.hypot(first.mesh.position.x-avatar.position.x,first.mesh.position.z-avatar.position.z)<2.6?first:null;
+ return first&&Math.hypot(first.mesh.position.x-avatar.position.x,first.mesh.position.z-avatar.position.z)<.78?first:null;
 }
 function pick(){
  if(held){msg('Aurora is already holding a block in the sandbox.');return;}
- const item=selected&&selected.kind==='block'&&selected.movable&&Math.hypot(selected.mesh.position.x-avatar.position.x,selected.mesh.position.z-avatar.position.z)<2.6?selected:nearestBlock();
+ const item=selected&&selected.kind==='block'&&selected.movable&&Math.hypot(selected.mesh.position.x-avatar.position.x,selected.mesh.position.z-avatar.position.z)<.78?selected:nearestBlock();
  if(!item){msg('Move closer to a block to pick it up.');return;}
  held=item;
  world.removeBody(item.body);item.movable=false;
  item.mesh.removeFromParent();avatar.add(item.mesh);
- item.mesh.position.set(.35,.98,-.55);item.mesh.rotation.set(0,0,0);
+ item.mesh.position.set(.36,.71,-.27);item.mesh.rotation.set(0,0,0);
  msg('Block held in sandbox · '+(item.source.properties?.color||'wooden')+' '+(item.source.properties?.shape||'block'));
 }
 function drop(){
@@ -306,9 +325,9 @@ function drop(){
  item.mesh.removeFromParent();scene.add(item.mesh);
  item.mesh.position.copy(p);item.mesh.quaternion.copy(q);
  world.addBody(item.body);
- item.body.velocity.set(-Math.sin(avatar.rotation.y)*.55,0,-Math.cos(avatar.rotation.y)*.55);
+ item.body.velocity.set(-Math.sin(avatar.rotation.y)*.2,0,-Math.cos(avatar.rotation.y)*.2);
  item.body.wakeUp();
- item.movable=true;dynamic.push(item);held=null;
+ item.movable=true;if(!dynamic.includes(item))dynamic.push(item);held=null;
  msg('Block released · gravity and collisions are active.');
 }
 async function loadSavedWorld(){
@@ -322,7 +341,7 @@ async function loadSavedWorld(){
  data.objects.forEach(renderSavedObject);
  const kinds=[...new Set(objects.map(o=>o.kind))];
  byId('count').textContent=objects.length+' saved objects represented in 3D; '+objects.filter(o=>o.kind==='block').length+' blocks. '+kinds.length+' object categories.';
- byId('metrics').textContent='Tick '+data.run?.tick+' · 3D room 26 × 18 × 4';
+ byId('metrics').textContent='Saved grid 26 × 18 × 4 · physical room '+ROOM_W.toFixed(1)+' × '+ROOM_D.toFixed(1)+' × '+ROOM_H.toFixed(2)+' m';
  byId('loading').style.display='none';
  msg('3D world loaded from original Aurora · browser physics sandbox');
 }
@@ -364,7 +383,7 @@ renderer.domElement.addEventListener('pointerup',e=>{
  }
  const location=new THREE.Vector3();
  if(ray.ray.intersectPlane(plane,location)){
-  target={x:clamp(location.x,.8,25.2),z:clamp(location.z,.8,17.2)};
+  target={x:clamp(location.x,.23,ROOM_W-.23),z:clamp(location.z,.23,ROOM_D-.23)};
   msg('Walking to selected 3D floor position (sandbox).');
  }
 });
@@ -374,14 +393,17 @@ function walking(delta){
  let dz=(keys.has('back')?1:0)-(keys.has('forward')?1:0);
  if(dx===0&&dz===0&&target){
   const cx=target.x-avatar.position.x,cz=target.z-avatar.position.z;
-  if(Math.hypot(cx,cz)<.17)target=null;
+  if(Math.hypot(cx,cz)<.09)target=null;
   else {dx=cx;dz=cz;}
  }
  const speed=Math.hypot(dx,dz);
  if(speed<1e-5){arms.forEach(a=>a.rotation.x*=.86);leftLeg.rotation.x*=.86;rightLeg.rotation.x*=.86;return;}
  dx/=speed;dz/=speed;
- avatar.position.x=clamp(avatar.position.x+dx*delta*2.2,.65,25.35);
- avatar.position.z=clamp(avatar.position.z+dz*delta*2.2,.65,17.35);
+ const step=delta*1.15; // comfortable 1.15 m/s walking speed
+ const nx=avatar.position.x+dx*step,nz=avatar.position.z+dz*step;
+ if(canStand(nx,avatar.position.z))avatar.position.x=nx;
+ if(canStand(avatar.position.x,nz))avatar.position.z=nz;
+ playerBody.position.set(avatar.position.x,.76,avatar.position.z);
  avatar.rotation.y=Math.atan2(-dx,-dz);
  t+=delta*7;
  leftLeg.rotation.x=Math.sin(t)*.30;rightLeg.rotation.x=-Math.sin(t)*.30;
@@ -394,15 +416,15 @@ function setEyes(){
 }
 function setThird(){
  viewMode='third';controls.enabled=true;
- camera.position.set(avatar.position.x+6,avatar.position.y+5,avatar.position.z+8);
- controls.target.set(avatar.position.x,1,avatar.position.z);controls.update();
+ camera.position.set(avatar.position.x+1.9,2.85,avatar.position.z+2.7);
+ controls.target.set(avatar.position.x,.9,avatar.position.z);controls.update();
  byId('eye').classList.remove('on');byId('orbit').classList.add('on');
  msg('Third-person 3D view');
 }
 function visit(x,z,title){target={x,z};msg('Walking to '+title+' (sandbox movement).');}
 byId('eye').onclick=setEyes;byId('orbit').onclick=setThird;
-byId('mirror').onclick=()=>{setThird();visit(8.5,2.0,'mirror');};
-byId('closet').onclick=()=>{setThird();visit(12,2.6,'wardrobe');};
+byId('mirror').onclick=()=>{setThird();visit(2.08,.87,'mirror');};
+byId('closet').onclick=()=>{setThird();visit(3.33,1.15,'wardrobe');};
 byId('pick').onclick=pick;byId('drop').onclick=drop;
 byId('outfit').onclick=()=>{changeOutfit();msg('Outfit changed in the 3D sandbox · not saved yet.');};
 byId('hair').onclick=()=>{changeHair();msg('Hair changed in the 3D sandbox · not saved yet.');};
@@ -414,17 +436,17 @@ function loop(now){
  requestAnimationFrame(loop);
  const dt=Math.min((now-before)/1000,.045);before=now;
  walking(dt);
- if(!paused&&first)world.step(1/60,dt,3);
+ if(!paused&&first)world.step(1/90,dt,5);
  for(const item of dynamic) {
   if(!item.movable)continue;
   item.mesh.position.copy(item.body.position);
   item.mesh.quaternion.copy(item.body.quaternion);
  }
  if(viewMode==='eye'){
-  camera.position.set(avatar.position.x-Math.sin(avatar.rotation.y)*.32,1.72,avatar.position.z-Math.cos(avatar.rotation.y)*.32);
-  camera.lookAt(avatar.position.x-Math.sin(avatar.rotation.y)*4,1.65,avatar.position.z-Math.cos(avatar.rotation.y)*4);
+  camera.position.set(avatar.position.x-Math.sin(avatar.rotation.y)*.22,1.33,avatar.position.z-Math.cos(avatar.rotation.y)*.22);
+  camera.lookAt(avatar.position.x-Math.sin(avatar.rotation.y)*2,1.30,avatar.position.z-Math.cos(avatar.rotation.y)*2);
  }else{
-  const goal=new THREE.Vector3(avatar.position.x,1,avatar.position.z);
+  const goal=new THREE.Vector3(avatar.position.x,.86,avatar.position.z);
   const shift=goal.clone().sub(controls.target);
   controls.target.add(shift);camera.position.add(shift);
   controls.update();
