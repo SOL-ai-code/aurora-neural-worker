@@ -1,0 +1,357 @@
+{
+  "experiment": "024-E",
+  "goal": "Learn changing scene state from language-evoked visual action representations",
+  "only_original_Aurora_visual_training": true,
+  "other_pretrained_LLM_used": false,
+  "state_model_weights": 16512,
+  "language_weights": 0,
+  "caption_encoder_weights": 19408,
+  "combined_small_component_weights": 35920,
+  "frozen_visual_encoder_sha256": "f4f7feabd6be733ffe553c9bf83e9332edde1a1b5727bad6f668cf7e50acf684",
+  "new_worlds": {
+    "train": 280,
+    "validation": 65,
+    "test": 95
+  },
+  "state_reconstruction_imagined_action": {
+    "mae": 0.13998,
+    "cosine": 0.95113,
+    "zeros_mae": 0.706
+  },
+  "state_reconstruction_real_action": {
+    "mae": 0.08706,
+    "cosine": 0.98178,
+    "zeros_mae": 0.706
+  },
+  "language_accuracy_no_imagined_state": {
+    "accuracy": 0.3418,
+    "nonconstant_accuracy": 0.3072,
+    "n": 3800,
+    "by_task": {
+      "0": {
+        "accuracy": 0.3632,
+        "n": 190
+      },
+      "1": {
+        "accuracy": 0.3368,
+        "n": 190
+      },
+      "2": {
+        "accuracy": 0.3632,
+        "n": 190
+      },
+      "3": {
+        "accuracy": 0.3526,
+        "n": 190
+      },
+      "4": {
+        "accuracy": 0.3211,
+        "n": 190
+      },
+      "5": {
+        "accuracy": 0.3632,
+        "n": 190
+      },
+      "6": {
+        "accuracy": 0.5368,
+        "n": 190
+      },
+      "7": {
+        "accuracy": 0.0,
+        "n": 190
+      },
+      "8": {
+        "accuracy": 0.3947,
+        "n": 190
+      },
+      "9": {
+        "accuracy": 0.6947,
+        "n": 190
+      },
+      "10": {
+        "accuracy": 0.0,
+        "n": 190
+      },
+      "11": {
+        "accuracy": 1.0,
+        "n": 190
+      },
+      "12": {
+        "accuracy": 0.1842,
+        "n": 190
+      },
+      "13": {
+        "accuracy": 0.3737,
+        "n": 190
+      },
+      "14": {
+        "accuracy": 0.3421,
+        "n": 190
+      },
+      "15": {
+        "accuracy": 0.0,
+        "n": 190
+      },
+      "16": {
+        "accuracy": 0.0,
+        "n": 190
+      },
+      "17": {
+        "accuracy": 0.3474,
+        "n": 190
+      },
+      "18": {
+        "accuracy": 0.5684,
+        "n": 190
+      },
+      "19": {
+        "accuracy": 0.2947,
+        "n": 190
+      }
+    }
+  },
+  "language_accuracy_with_imagined_state": {
+    "accuracy": 0.38,
+    "nonconstant_accuracy": 0.3474,
+    "n": 3800,
+    "by_task": {
+      "0": {
+        "accuracy": 0.3316,
+        "n": 190
+      },
+      "1": {
+        "accuracy": 0.4263,
+        "n": 190
+      },
+      "2": {
+        "accuracy": 0.3,
+        "n": 190
+      },
+      "3": {
+        "accuracy": 0.3368,
+        "n": 190
+      },
+      "4": {
+        "accuracy": 0.3579,
+        "n": 190
+      },
+      "5": {
+        "accuracy": 0.5947,
+        "n": 190
+      },
+      "6": {
+        "accuracy": 0.5842,
+        "n": 190
+      },
+      "7": {
+        "accuracy": 0.0,
+        "n": 190
+      },
+      "8": {
+        "accuracy": 0.3789,
+        "n": 190
+      },
+      "9": {
+        "accuracy": 0.6579,
+        "n": 190
+      },
+      "10": {
+        "accuracy": 0.0,
+        "n": 190
+      },
+      "11": {
+        "accuracy": 1.0,
+        "n": 190
+      },
+      "12": {
+        "accuracy": 0.0737,
+        "n": 190
+      },
+      "13": {
+        "accuracy": 0.3211,
+        "n": 190
+      },
+      "14": {
+        "accuracy": 0.3789,
+        "n": 190
+      },
+      "15": {
+        "accuracy": 0.0,
+        "n": 190
+      },
+      "16": {
+        "accuracy": 0.0,
+        "n": 190
+      },
+      "17": {
+        "accuracy": 0.7474,
+        "n": 190
+      },
+      "18": {
+        "accuracy": 0.6105,
+        "n": 190
+      },
+      "19": {
+        "accuracy": 0.5,
+        "n": 190
+      }
+    }
+  },
+  "language_accuracy_wrong_episode": {
+    "accuracy": 0.3474,
+    "nonconstant_accuracy": 0.313,
+    "n": 3800,
+    "by_task": {
+      "0": {
+        "accuracy": 0.3053,
+        "n": 190
+      },
+      "1": {
+        "accuracy": 0.3474,
+        "n": 190
+      },
+      "2": {
+        "accuracy": 0.3421,
+        "n": 190
+      },
+      "3": {
+        "accuracy": 0.3316,
+        "n": 190
+      },
+      "4": {
+        "accuracy": 0.3211,
+        "n": 190
+      },
+      "5": {
+        "accuracy": 0.5053,
+        "n": 190
+      },
+      "6": {
+        "accuracy": 0.4105,
+        "n": 190
+      },
+      "7": {
+        "accuracy": 0.0,
+        "n": 190
+      },
+      "8": {
+        "accuracy": 0.4105,
+        "n": 190
+      },
+      "9": {
+        "accuracy": 0.6368,
+        "n": 190
+      },
+      "10": {
+        "accuracy": 0.0,
+        "n": 190
+      },
+      "11": {
+        "accuracy": 1.0,
+        "n": 190
+      },
+      "12": {
+        "accuracy": 0.0526,
+        "n": 190
+      },
+      "13": {
+        "accuracy": 0.3421,
+        "n": 190
+      },
+      "14": {
+        "accuracy": 0.3526,
+        "n": 190
+      },
+      "15": {
+        "accuracy": 0.0,
+        "n": 190
+      },
+      "16": {
+        "accuracy": 0.0,
+        "n": 190
+      },
+      "17": {
+        "accuracy": 0.6947,
+        "n": 190
+      },
+      "18": {
+        "accuracy": 0.6105,
+        "n": 190
+      },
+      "19": {
+        "accuracy": 0.2842,
+        "n": 190
+      }
+    }
+  },
+  "language_accuracy_difference": 0.0402,
+  "state_alignment_gate": true,
+  "downstream_neural_speech_gate": false,
+  "research_acceptance_gate": false,
+  "checkpoint_sha256": "bf655f4cda07865a67da33f267ab4b66e22bd40924b7531a63dbae09e9485a38",
+  "selected_epoch": 10,
+  "curve": [
+    {
+      "epoch": 1,
+      "train_loss": 0.1831,
+      "validation_real_images_mae": 0.31094,
+      "validation_imagined_images_mae": 0.31118
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.0906,
+      "validation_real_images_mae": 0.23121,
+      "validation_imagined_images_mae": 0.23061
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.0559,
+      "validation_real_images_mae": 0.18884,
+      "validation_imagined_images_mae": 0.18808
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.0361,
+      "validation_real_images_mae": 0.15128,
+      "validation_imagined_images_mae": 0.15047
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.0254,
+      "validation_real_images_mae": 0.12869,
+      "validation_imagined_images_mae": 0.12764
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.02,
+      "validation_real_images_mae": 0.11406,
+      "validation_imagined_images_mae": 0.11272
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.0164,
+      "validation_real_images_mae": 0.10346,
+      "validation_imagined_images_mae": 0.10197
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.0141,
+      "validation_real_images_mae": 0.09587,
+      "validation_imagined_images_mae": 0.09449
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.0124,
+      "validation_real_images_mae": 0.09034,
+      "validation_imagined_images_mae": 0.08901
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.0112,
+      "validation_real_images_mae": 0.08586,
+      "validation_imagined_images_mae": 0.08444
+    }
+  ],
+  "elapsed_seconds": 9.9,
+  "limitations": "Still only three characters, two objects and three locations. Action-to-state imagery is not arbitrary human thought or middle-school conversation."
+}

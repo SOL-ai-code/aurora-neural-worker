@@ -1,0 +1,534 @@
+{
+  "experiment": "024",
+  "goal": "Mental imagery first: words retrieve 16x96 Aurora visual memories and generate speech",
+  "frozen_visual_checkpoint_sha256": "f4f7feabd6be733ffe553c9bf83e9332edde1a1b5727bad6f668cf7e50acf684",
+  "trainable_weights": 90146,
+  "fewer_weights_than_023_dialogue": true,
+  "weight_reduction_vs_023_dialogue": 0.9217,
+  "external_pretrained_llm_used": false,
+  "model_checkpoint_sha256": "3f243947dc4620762b1bbd0fa5a0733df08c2e5f0da99c15f1b9dfe4bef6a783",
+  "seeds": {
+    "first_train": 1367776,
+    "first_test": 1367649687,
+    "disjoint_train_val_test": true
+  },
+  "data": {
+    "train_worlds": 310,
+    "validation_worlds": 65,
+    "test_worlds": 90,
+    "images": "Aurora 017 frozen encoder of synthetic action and state PNGs"
+  },
+  "validation_epoch": 7,
+  "novel_question_phrasing": {
+    "accuracy": 0.5131,
+    "nonconstant_accuracy": 0.4874,
+    "n": 3600,
+    "by_task": {
+      "0": {
+        "accuracy": 0.5,
+        "n": 180
+      },
+      "1": {
+        "accuracy": 0.4056,
+        "n": 180
+      },
+      "2": {
+        "accuracy": 0.3944,
+        "n": 180
+      },
+      "3": {
+        "accuracy": 0.3889,
+        "n": 180
+      },
+      "4": {
+        "accuracy": 0.3111,
+        "n": 180
+      },
+      "5": {
+        "accuracy": 0.8,
+        "n": 180
+      },
+      "6": {
+        "accuracy": 0.7333,
+        "n": 180
+      },
+      "7": {
+        "accuracy": 0.5944,
+        "n": 180
+      },
+      "8": {
+        "accuracy": 0.3,
+        "n": 180
+      },
+      "9": {
+        "accuracy": 0.7,
+        "n": 180
+      },
+      "10": {
+        "accuracy": 0.0,
+        "n": 180
+      },
+      "11": {
+        "accuracy": 1.0,
+        "n": 180
+      },
+      "12": {
+        "accuracy": 0.0,
+        "n": 180
+      },
+      "13": {
+        "accuracy": 0.4778,
+        "n": 180
+      },
+      "14": {
+        "accuracy": 0.4222,
+        "n": 180
+      },
+      "15": {
+        "accuracy": 0.6667,
+        "n": 180
+      },
+      "16": {
+        "accuracy": 0.8722,
+        "n": 180
+      },
+      "17": {
+        "accuracy": 0.5667,
+        "n": 180
+      },
+      "18": {
+        "accuracy": 0.7333,
+        "n": 180
+      },
+      "19": {
+        "accuracy": 0.3944,
+        "n": 180
+      }
+    }
+  },
+  "blank_mental_images": {
+    "accuracy": 0.4022,
+    "nonconstant_accuracy": 0.3708,
+    "n": 3600,
+    "by_task": {
+      "0": {
+        "accuracy": 0.3389,
+        "n": 180
+      },
+      "1": {
+        "accuracy": 0.3722,
+        "n": 180
+      },
+      "2": {
+        "accuracy": 0.3389,
+        "n": 180
+      },
+      "3": {
+        "accuracy": 0.3444,
+        "n": 180
+      },
+      "4": {
+        "accuracy": 0.3333,
+        "n": 180
+      },
+      "5": {
+        "accuracy": 0.3278,
+        "n": 180
+      },
+      "6": {
+        "accuracy": 0.3944,
+        "n": 180
+      },
+      "7": {
+        "accuracy": 0.3056,
+        "n": 180
+      },
+      "8": {
+        "accuracy": 0.3111,
+        "n": 180
+      },
+      "9": {
+        "accuracy": 0.7056,
+        "n": 180
+      },
+      "10": {
+        "accuracy": 0.0,
+        "n": 180
+      },
+      "11": {
+        "accuracy": 1.0,
+        "n": 180
+      },
+      "12": {
+        "accuracy": 0.0,
+        "n": 180
+      },
+      "13": {
+        "accuracy": 0.3389,
+        "n": 180
+      },
+      "14": {
+        "accuracy": 0.3722,
+        "n": 180
+      },
+      "15": {
+        "accuracy": 0.2778,
+        "n": 180
+      },
+      "16": {
+        "accuracy": 0.4944,
+        "n": 180
+      },
+      "17": {
+        "accuracy": 0.7,
+        "n": 180
+      },
+      "18": {
+        "accuracy": 0.7444,
+        "n": 180
+      },
+      "19": {
+        "accuracy": 0.3444,
+        "n": 180
+      }
+    }
+  },
+  "mismatched_mental_images": {
+    "accuracy": 0.4128,
+    "nonconstant_accuracy": 0.3819,
+    "n": 3600,
+    "by_task": {
+      "0": {
+        "accuracy": 0.3944,
+        "n": 180
+      },
+      "1": {
+        "accuracy": 0.3722,
+        "n": 180
+      },
+      "2": {
+        "accuracy": 0.4111,
+        "n": 180
+      },
+      "3": {
+        "accuracy": 0.3056,
+        "n": 180
+      },
+      "4": {
+        "accuracy": 0.3722,
+        "n": 180
+      },
+      "5": {
+        "accuracy": 0.4222,
+        "n": 180
+      },
+      "6": {
+        "accuracy": 0.35,
+        "n": 180
+      },
+      "7": {
+        "accuracy": 0.3889,
+        "n": 180
+      },
+      "8": {
+        "accuracy": 0.3056,
+        "n": 180
+      },
+      "9": {
+        "accuracy": 0.7,
+        "n": 180
+      },
+      "10": {
+        "accuracy": 0.0,
+        "n": 180
+      },
+      "11": {
+        "accuracy": 1.0,
+        "n": 180
+      },
+      "12": {
+        "accuracy": 0.0,
+        "n": 180
+      },
+      "13": {
+        "accuracy": 0.3722,
+        "n": 180
+      },
+      "14": {
+        "accuracy": 0.3778,
+        "n": 180
+      },
+      "15": {
+        "accuracy": 0.4278,
+        "n": 180
+      },
+      "16": {
+        "accuracy": 0.4833,
+        "n": 180
+      },
+      "17": {
+        "accuracy": 0.5222,
+        "n": 180
+      },
+      "18": {
+        "accuracy": 0.7333,
+        "n": 180
+      },
+      "19": {
+        "accuracy": 0.3167,
+        "n": 180
+      }
+    }
+  },
+  "reverse_frame_control": {
+    "accuracy": 0.4089,
+    "nonconstant_accuracy": 0.3778,
+    "n": 3600,
+    "by_task": {
+      "0": {
+        "accuracy": 0.3278,
+        "n": 180
+      },
+      "1": {
+        "accuracy": 0.35,
+        "n": 180
+      },
+      "2": {
+        "accuracy": 0.45,
+        "n": 180
+      },
+      "3": {
+        "accuracy": 0.35,
+        "n": 180
+      },
+      "4": {
+        "accuracy": 0.3167,
+        "n": 180
+      },
+      "5": {
+        "accuracy": 0.3444,
+        "n": 180
+      },
+      "6": {
+        "accuracy": 0.3722,
+        "n": 180
+      },
+      "7": {
+        "accuracy": 0.3833,
+        "n": 180
+      },
+      "8": {
+        "accuracy": 0.3111,
+        "n": 180
+      },
+      "9": {
+        "accuracy": 0.7,
+        "n": 180
+      },
+      "10": {
+        "accuracy": 0.0,
+        "n": 180
+      },
+      "11": {
+        "accuracy": 1.0,
+        "n": 180
+      },
+      "12": {
+        "accuracy": 0.0,
+        "n": 180
+      },
+      "13": {
+        "accuracy": 0.35,
+        "n": 180
+      },
+      "14": {
+        "accuracy": 0.3778,
+        "n": 180
+      },
+      "15": {
+        "accuracy": 0.4167,
+        "n": 180
+      },
+      "16": {
+        "accuracy": 0.5333,
+        "n": 180
+      },
+      "17": {
+        "accuracy": 0.5,
+        "n": 180
+      },
+      "18": {
+        "accuracy": 0.75,
+        "n": 180
+      },
+      "19": {
+        "accuracy": 0.3444,
+        "n": 180
+      }
+    }
+  },
+  "paired_event_order": {
+    "both_correct": 0.1368,
+    "changed_prediction": 0.326,
+    "changed_pairs": 819
+  },
+  "autoregessive_speech": {
+    "n": 320,
+    "sentence_matches_predicted_class": 0.8562,
+    "sentence_matches_true_visual_scene": 0.5188,
+    "examples": [
+      {
+        "question": "in the final image who possesses the ball ?",
+        "spoken": "ben was the person.",
+        "expected": "ada was the person.",
+        "matches": false
+      },
+      {
+        "question": "in the final image who possesses the ball ?",
+        "spoken": "ben was the person.",
+        "expected": "ben was the person.",
+        "matches": true
+      },
+      {
+        "question": "in the final image who possesses the ball ?",
+        "spoken": "ben was the person.",
+        "expected": "ben was the person.",
+        "matches": true
+      },
+      {
+        "question": "in the final image who possesses the ball ?",
+        "spoken": "ben was the person.",
+        "expected": "ada was the person.",
+        "matches": false
+      },
+      {
+        "question": "in the final image who possesses the ball ?",
+        "spoken": "ada was the person.",
+        "expected": "ada was the person.",
+        "matches": true
+      },
+      {
+        "question": "in the final image who possesses the ball ?",
+        "spoken": "ada was the person.",
+        "expected": "ada was the person.",
+        "matches": true
+      },
+      {
+        "question": "in the final image who possesses the ball ?",
+        "spoken": "ben was the person.",
+        "expected": "cara was the person.",
+        "matches": false
+      },
+      {
+        "question": "in the final image who possesses the ball ?",
+        "spoken": "ben was the person.",
+        "expected": "ben was the person.",
+        "matches": true
+      },
+      {
+        "question": "in the final image who possesses the ball ?",
+        "spoken": "ben was the person.",
+        "expected": "ada was the person.",
+        "matches": false
+      },
+      {
+        "question": "in the final image who possesses the ball ?",
+        "spoken": "ada was the person.",
+        "expected": "cara was the person.",
+        "matches": false
+      },
+      {
+        "question": "in the final image who possesses the ball ?",
+        "spoken": "ada was the person.",
+        "expected": "cara was the person.",
+        "matches": false
+      },
+      {
+        "question": "in the final image who possesses the ball ?",
+        "spoken": "ben was the person.",
+        "expected": "ben was the person.",
+        "matches": true
+      },
+      {
+        "question": "in the final image who possesses the ball ?",
+        "spoken": "ben was the person.",
+        "expected": "cara was the person.",
+        "matches": false
+      },
+      {
+        "question": "in the final image who possesses the ball ?",
+        "spoken": "ben was the person.",
+        "expected": "cara was the person.",
+        "matches": false
+      },
+      {
+        "question": "in the final image who possesses the ball ?",
+        "spoken": "ben was the person.",
+        "expected": "ada was the person.",
+        "matches": false
+      },
+      {
+        "question": "in the final image who possesses the ball ?",
+        "spoken": "ben was the person.",
+        "expected": "ben was the person.",
+        "matches": true
+      }
+    ]
+  },
+  "visual_memory_gap": 0.1166,
+  "mismatched_memory_gap": 0.1055,
+  "experimental_gate_passed": false,
+  "trained_scope": "Closed-world synthetic visual memories, NOT middle-school conversation",
+  "production_approved": false,
+  "learning_curve": [
+    {
+      "epoch": 1,
+      "train_loss": 3.0027,
+      "validation_accuracy": 0.3931,
+      "nonconstant_accuracy": 0.4138
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.3562,
+      "validation_accuracy": 0.4927,
+      "nonconstant_accuracy": 0.466
+    },
+    {
+      "epoch": 3,
+      "train_loss": 1.0967,
+      "validation_accuracy": 0.5096,
+      "nonconstant_accuracy": 0.4838
+    },
+    {
+      "epoch": 4,
+      "train_loss": 1.0372,
+      "validation_accuracy": 0.5162,
+      "nonconstant_accuracy": 0.4907
+    },
+    {
+      "epoch": 5,
+      "train_loss": 1.0009,
+      "validation_accuracy": 0.5342,
+      "nonconstant_accuracy": 0.5097
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.9757,
+      "validation_accuracy": 0.56,
+      "nonconstant_accuracy": 0.5368
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.9444,
+      "validation_accuracy": 0.5688,
+      "nonconstant_accuracy": 0.5462
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.9213,
+      "validation_accuracy": 0.5512,
+      "nonconstant_accuracy": 0.5275
+    }
+  ],
+  "elapsed_seconds": 34.3
+}

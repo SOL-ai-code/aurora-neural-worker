@@ -1,0 +1,748 @@
+{
+  "experiment": "024-D",
+  "architecture": "Text -> Aurora trained neural image code -> compressed recalled memory -> small neural speech",
+  "external_pretrained_LLM_used": false,
+  "original_visual_sha256": "f4f7feabd6be733ffe553c9bf83e9332edde1a1b5727bad6f668cf7e50acf684",
+  "language_trainable_weights": 90146,
+  "imagination_frozen_weights": 19408,
+  "total_two_network_parameters": 109554,
+  "run_id": "024F-new-visual-memory",
+  "run_seed": 22242383870027,
+  "trained_worlds": 390,
+  "validation_worlds": 90,
+  "test_worlds": 115,
+  "visual_mental_shape": [
+    16,
+    96
+  ],
+  "test_novel_visual_question_wording": true,
+  "test_novel_spoken_event_word_order": true,
+  "blind_wording_bank": "second",
+  "state_predictor_sha256": "bf655f4cda07865a67da33f267ab4b66e22bd40924b7531a63dbae09e9485a38",
+  "baseline_visual": {
+    "accuracy": 0.512,
+    "nonconstant_accuracy": 0.5389,
+    "n": 4600,
+    "by_task": {
+      "0": {
+        "accuracy": 0.5565,
+        "n": 230
+      },
+      "1": {
+        "accuracy": 0.5087,
+        "n": 230
+      },
+      "2": {
+        "accuracy": 0.3739,
+        "n": 230
+      },
+      "3": {
+        "accuracy": 0.413,
+        "n": 230
+      },
+      "4": {
+        "accuracy": 0.287,
+        "n": 230
+      },
+      "5": {
+        "accuracy": 0.587,
+        "n": 230
+      },
+      "6": {
+        "accuracy": 0.6391,
+        "n": 230
+      },
+      "7": {
+        "accuracy": 0.7957,
+        "n": 230
+      },
+      "8": {
+        "accuracy": 0.3739,
+        "n": 230
+      },
+      "9": {
+        "accuracy": 0.7087,
+        "n": 230
+      },
+      "10": {
+        "accuracy": 0.0,
+        "n": 230
+      },
+      "11": {
+        "accuracy": 0.0,
+        "n": 230
+      },
+      "12": {
+        "accuracy": 0.4043,
+        "n": 230
+      },
+      "13": {
+        "accuracy": 0.5261,
+        "n": 230
+      },
+      "14": {
+        "accuracy": 0.5,
+        "n": 230
+      },
+      "15": {
+        "accuracy": 0.713,
+        "n": 230
+      },
+      "16": {
+        "accuracy": 0.9391,
+        "n": 230
+      },
+      "17": {
+        "accuracy": 0.713,
+        "n": 230
+      },
+      "18": {
+        "accuracy": 0.7565,
+        "n": 230
+      },
+      "19": {
+        "accuracy": 0.4435,
+        "n": 230
+      }
+    }
+  },
+  "baseline_spoken_memory": {
+    "accuracy": 0.4746,
+    "nonconstant_accuracy": 0.4995,
+    "n": 4600,
+    "by_task": {
+      "0": {
+        "accuracy": 0.3391,
+        "n": 230
+      },
+      "1": {
+        "accuracy": 0.4565,
+        "n": 230
+      },
+      "2": {
+        "accuracy": 0.3565,
+        "n": 230
+      },
+      "3": {
+        "accuracy": 0.3609,
+        "n": 230
+      },
+      "4": {
+        "accuracy": 0.3739,
+        "n": 230
+      },
+      "5": {
+        "accuracy": 0.5435,
+        "n": 230
+      },
+      "6": {
+        "accuracy": 0.6043,
+        "n": 230
+      },
+      "7": {
+        "accuracy": 0.8043,
+        "n": 230
+      },
+      "8": {
+        "accuracy": 0.3783,
+        "n": 230
+      },
+      "9": {
+        "accuracy": 0.7087,
+        "n": 230
+      },
+      "10": {
+        "accuracy": 0.0,
+        "n": 230
+      },
+      "11": {
+        "accuracy": 0.0,
+        "n": 230
+      },
+      "12": {
+        "accuracy": 0.2826,
+        "n": 230
+      },
+      "13": {
+        "accuracy": 0.3565,
+        "n": 230
+      },
+      "14": {
+        "accuracy": 0.4391,
+        "n": 230
+      },
+      "15": {
+        "accuracy": 0.6783,
+        "n": 230
+      },
+      "16": {
+        "accuracy": 0.8957,
+        "n": 230
+      },
+      "17": {
+        "accuracy": 0.6522,
+        "n": 230
+      },
+      "18": {
+        "accuracy": 0.7609,
+        "n": 230
+      },
+      "19": {
+        "accuracy": 0.5,
+        "n": 230
+      }
+    }
+  },
+  "trained_visual": {
+    "accuracy": 0.5789,
+    "nonconstant_accuracy": 0.5579,
+    "n": 4600,
+    "by_task": {
+      "0": {
+        "accuracy": 0.6174,
+        "n": 230
+      },
+      "1": {
+        "accuracy": 0.5217,
+        "n": 230
+      },
+      "2": {
+        "accuracy": 0.4435,
+        "n": 230
+      },
+      "3": {
+        "accuracy": 0.4,
+        "n": 230
+      },
+      "4": {
+        "accuracy": 0.3217,
+        "n": 230
+      },
+      "5": {
+        "accuracy": 0.5957,
+        "n": 230
+      },
+      "6": {
+        "accuracy": 0.6652,
+        "n": 230
+      },
+      "7": {
+        "accuracy": 0.9609,
+        "n": 230
+      },
+      "8": {
+        "accuracy": 0.3522,
+        "n": 230
+      },
+      "9": {
+        "accuracy": 0.7391,
+        "n": 230
+      },
+      "10": {
+        "accuracy": 0.0,
+        "n": 230
+      },
+      "11": {
+        "accuracy": 0.9783,
+        "n": 230
+      },
+      "12": {
+        "accuracy": 0.4478,
+        "n": 230
+      },
+      "13": {
+        "accuracy": 0.7043,
+        "n": 230
+      },
+      "14": {
+        "accuracy": 0.5348,
+        "n": 230
+      },
+      "15": {
+        "accuracy": 0.9391,
+        "n": 230
+      },
+      "16": {
+        "accuracy": 0.9217,
+        "n": 230
+      },
+      "17": {
+        "accuracy": 0.6652,
+        "n": 230
+      },
+      "18": {
+        "accuracy": 0.7696,
+        "n": 230
+      },
+      "19": {
+        "accuracy": 0.0,
+        "n": 230
+      }
+    }
+  },
+  "trained_spoken_imagery": {
+    "accuracy": 0.5072,
+    "nonconstant_accuracy": 0.4812,
+    "n": 4600,
+    "by_task": {
+      "0": {
+        "accuracy": 0.3826,
+        "n": 230
+      },
+      "1": {
+        "accuracy": 0.4174,
+        "n": 230
+      },
+      "2": {
+        "accuracy": 0.4348,
+        "n": 230
+      },
+      "3": {
+        "accuracy": 0.3478,
+        "n": 230
+      },
+      "4": {
+        "accuracy": 0.3826,
+        "n": 230
+      },
+      "5": {
+        "accuracy": 0.5391,
+        "n": 230
+      },
+      "6": {
+        "accuracy": 0.587,
+        "n": 230
+      },
+      "7": {
+        "accuracy": 0.9174,
+        "n": 230
+      },
+      "8": {
+        "accuracy": 0.3304,
+        "n": 230
+      },
+      "9": {
+        "accuracy": 0.6913,
+        "n": 230
+      },
+      "10": {
+        "accuracy": 0.0,
+        "n": 230
+      },
+      "11": {
+        "accuracy": 1.0,
+        "n": 230
+      },
+      "12": {
+        "accuracy": 0.2609,
+        "n": 230
+      },
+      "13": {
+        "accuracy": 0.4217,
+        "n": 230
+      },
+      "14": {
+        "accuracy": 0.4087,
+        "n": 230
+      },
+      "15": {
+        "accuracy": 0.9087,
+        "n": 230
+      },
+      "16": {
+        "accuracy": 0.9783,
+        "n": 230
+      },
+      "17": {
+        "accuracy": 0.387,
+        "n": 230
+      },
+      "18": {
+        "accuracy": 0.7435,
+        "n": 230
+      },
+      "19": {
+        "accuracy": 0.0043,
+        "n": 230
+      }
+    }
+  },
+  "blank_mental_memory": {
+    "accuracy": 0.3737,
+    "nonconstant_accuracy": 0.3407,
+    "n": 4600,
+    "by_task": {
+      "0": {
+        "accuracy": 0.3739,
+        "n": 230
+      },
+      "1": {
+        "accuracy": 0.3478,
+        "n": 230
+      },
+      "2": {
+        "accuracy": 0.3739,
+        "n": 230
+      },
+      "3": {
+        "accuracy": 0.3,
+        "n": 230
+      },
+      "4": {
+        "accuracy": 0.3348,
+        "n": 230
+      },
+      "5": {
+        "accuracy": 0.2826,
+        "n": 230
+      },
+      "6": {
+        "accuracy": 0.3391,
+        "n": 230
+      },
+      "7": {
+        "accuracy": 0.2913,
+        "n": 230
+      },
+      "8": {
+        "accuracy": 0.1826,
+        "n": 230
+      },
+      "9": {
+        "accuracy": 0.6913,
+        "n": 230
+      },
+      "10": {
+        "accuracy": 0.0,
+        "n": 230
+      },
+      "11": {
+        "accuracy": 1.0,
+        "n": 230
+      },
+      "12": {
+        "accuracy": 0.0478,
+        "n": 230
+      },
+      "13": {
+        "accuracy": 0.3739,
+        "n": 230
+      },
+      "14": {
+        "accuracy": 0.3478,
+        "n": 230
+      },
+      "15": {
+        "accuracy": 0.4783,
+        "n": 230
+      },
+      "16": {
+        "accuracy": 0.2826,
+        "n": 230
+      },
+      "17": {
+        "accuracy": 0.6609,
+        "n": 230
+      },
+      "18": {
+        "accuracy": 0.7652,
+        "n": 230
+      },
+      "19": {
+        "accuracy": 0.0,
+        "n": 230
+      }
+    }
+  },
+  "mismatched_imagined_memory": {
+    "accuracy": 0.3967,
+    "nonconstant_accuracy": 0.365,
+    "n": 4600,
+    "by_task": {
+      "0": {
+        "accuracy": 0.3783,
+        "n": 230
+      },
+      "1": {
+        "accuracy": 0.3304,
+        "n": 230
+      },
+      "2": {
+        "accuracy": 0.4043,
+        "n": 230
+      },
+      "3": {
+        "accuracy": 0.2826,
+        "n": 230
+      },
+      "4": {
+        "accuracy": 0.387,
+        "n": 230
+      },
+      "5": {
+        "accuracy": 0.3913,
+        "n": 230
+      },
+      "6": {
+        "accuracy": 0.3739,
+        "n": 230
+      },
+      "7": {
+        "accuracy": 0.5783,
+        "n": 230
+      },
+      "8": {
+        "accuracy": 0.3,
+        "n": 230
+      },
+      "9": {
+        "accuracy": 0.6913,
+        "n": 230
+      },
+      "10": {
+        "accuracy": 0.0,
+        "n": 230
+      },
+      "11": {
+        "accuracy": 1.0,
+        "n": 230
+      },
+      "12": {
+        "accuracy": 0.0913,
+        "n": 230
+      },
+      "13": {
+        "accuracy": 0.287,
+        "n": 230
+      },
+      "14": {
+        "accuracy": 0.3304,
+        "n": 230
+      },
+      "15": {
+        "accuracy": 0.4652,
+        "n": 230
+      },
+      "16": {
+        "accuracy": 0.5174,
+        "n": 230
+      },
+      "17": {
+        "accuracy": 0.387,
+        "n": 230
+      },
+      "18": {
+        "accuracy": 0.7348,
+        "n": 230
+      },
+      "19": {
+        "accuracy": 0.0043,
+        "n": 230
+      }
+    }
+  },
+  "temporal_reverse_pairs": {
+    "both_correct": 0.1689,
+    "changed_prediction": 0.4175,
+    "changed_pairs": 1030
+  },
+  "neural_word_generation": {
+    "n": 240,
+    "sentence_matches_predicted_class": 0.9,
+    "sentence_matches_true_visual_scene": 0.4792,
+    "examples": [
+      {
+        "question": "which character possesses the ball in the last scene ?",
+        "spoken": "cara was the person.",
+        "expected": "ben was the person.",
+        "matches": false
+      },
+      {
+        "question": "which character possesses the ball in the last scene ?",
+        "spoken": "cara was the person.",
+        "expected": "cara was the person.",
+        "matches": true
+      },
+      {
+        "question": "which character possesses the ball in the last scene ?",
+        "spoken": "cara was the person.",
+        "expected": "ada was the person.",
+        "matches": false
+      },
+      {
+        "question": "which character possesses the ball in the last scene ?",
+        "spoken": "cara was the person.",
+        "expected": "cara was the person.",
+        "matches": true
+      },
+      {
+        "question": "which character possesses the ball in the last scene ?",
+        "spoken": "ada was the person.",
+        "expected": "ben was the person.",
+        "matches": false
+      },
+      {
+        "question": "which character possesses the ball in the last scene ?",
+        "spoken": "ada was the person.",
+        "expected": "ben was the person.",
+        "matches": false
+      },
+      {
+        "question": "which character possesses the ball in the last scene ?",
+        "spoken": "ada was the person.",
+        "expected": "cara was the person.",
+        "matches": false
+      },
+      {
+        "question": "which character possesses the ball in the last scene ?",
+        "spoken": "cara was the person.",
+        "expected": "cara was the person.",
+        "matches": true
+      },
+      {
+        "question": "which character possesses the ball in the last scene ?",
+        "spoken": "ada was the person.",
+        "expected": "cara was the person.",
+        "matches": false
+      },
+      {
+        "question": "which character possesses the ball in the last scene ?",
+        "spoken": "cara was the person.",
+        "expected": "ada was the person.",
+        "matches": false
+      },
+      {
+        "question": "which character possesses the ball in the last scene ?",
+        "spoken": "ada was the person.",
+        "expected": "cara was the person.",
+        "matches": false
+      },
+      {
+        "question": "which character possesses the ball in the last scene ?",
+        "spoken": "cara was the person.",
+        "expected": "ben was the person.",
+        "matches": false
+      },
+      {
+        "question": "who made the latest question about the ball ?",
+        "spoken": "cara was the person.",
+        "expected": "cara was the person.",
+        "matches": true
+      },
+      {
+        "question": "who made the latest question about the ball ?",
+        "spoken": "cara was the person.",
+        "expected": "ada was the person.",
+        "matches": false
+      },
+      {
+        "question": "who made the latest question about the ball ?",
+        "spoken": "cara was the person.",
+        "expected": "ben was the person.",
+        "matches": false
+      },
+      {
+        "question": "who made the latest question about the ball ?",
+        "spoken": "cara was the person.",
+        "expected": "ada was the person.",
+        "matches": false
+      }
+    ]
+  },
+  "spoken_imagery_gain": -0.0183,
+  "imagery_vs_blank_gap": 0.1405,
+  "imagery_vs_wrong_episode_gap": 0.1162,
+  "source_visual_accuracy_loss": -0.019,
+  "research_gate_passed": false,
+  "production_approved": false,
+  "checksum": "882320fc80de902df7d7cdd1c52ab3a9df19f621db99927b0703dcfbc97f40e6",
+  "learning_curve": [
+    {
+      "epoch": 1,
+      "train_loss": 0.8855,
+      "val_imagined_text": 0.5599,
+      "val_real_visual": 0.5754,
+      "selection": 0.5661
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.8767,
+      "val_imagined_text": 0.5646,
+      "val_real_visual": 0.5716,
+      "selection": 0.5674
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.8593,
+      "val_imagined_text": 0.574,
+      "val_real_visual": 0.5857,
+      "selection": 0.5787
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.8419,
+      "val_imagined_text": 0.5798,
+      "val_real_visual": 0.5927,
+      "selection": 0.585
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.8433,
+      "val_imagined_text": 0.5854,
+      "val_real_visual": 0.6032,
+      "selection": 0.5925
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.8272,
+      "val_imagined_text": 0.5863,
+      "val_real_visual": 0.5982,
+      "selection": 0.5911
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.8212,
+      "val_imagined_text": 0.5965,
+      "val_real_visual": 0.6018,
+      "selection": 0.5986
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.806,
+      "val_imagined_text": 0.6012,
+      "val_real_visual": 0.6111,
+      "selection": 0.6052
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.7911,
+      "val_imagined_text": 0.6026,
+      "val_real_visual": 0.617,
+      "selection": 0.6084
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.7745,
+      "val_imagined_text": 0.6158,
+      "val_real_visual": 0.6316,
+      "selection": 0.6221
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.7641,
+      "val_imagined_text": 0.6199,
+      "val_real_visual": 0.6292,
+      "selection": 0.6236
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.7478,
+      "val_imagined_text": 0.6199,
+      "val_real_visual": 0.6348,
+      "selection": 0.6259
+    }
+  ],
+  "selected_epoch": 12,
+  "elapsed_seconds": 50.7,
+  "limitations": "Synthetic verbal descriptions of 3 actors, 2 objects and 3 places only. This is NOT general conversation, actual spontaneous mental imagery, or Grade 6-8 language."
+}

@@ -1,0 +1,17 @@
+{
+  "experiment": "024",
+  "authoritative_architecture": "spoken words -> 024-B visual imagery -> 024-E learned visual state -> 024-D small visual memory language",
+  "no_other_LLM_used": true,
+  "visual_encoder_sha256": "f4f7feabd6be733ffe553c9bf83e9332edde1a1b5727bad6f668cf7e50acf684",
+  "trainable_module_weights": 126066,
+  "retained_research_language": "model/checkpoints/mental_language_024_bridge.pt",
+  "retained_words_to_image": "model/checkpoints/imagination_024.pt",
+  "retained_state_imagination": "model/checkpoints/mental_state_024.pt",
+  "full_candidate_rejected": true,
+  "full_eval_unchanged_speech": 0.4995,
+  "full_eval_retrained_speech": 0.4812,
+  "memory_blank_ablation_candidate": 0.3407,
+  "research_only": true,
+  "production_model_unchanged": true,
+  "limitations": "Synthetic small-world image and language only, not open-conversation or middle-school equivalence."
+}
