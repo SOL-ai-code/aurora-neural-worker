@@ -1,0 +1,79 @@
+name: Aurora 024-D - Train Spoken Experience into Visual Memory into Speech
+on:
+  push:
+    branches:
+      - research/experiment-024-mental-imagery-language
+    paths:
+      - model/train_bridge_024.py
+      - .github/workflows/experiment-024-bridge.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  train-single-aurora:
+    runs-on: ubuntu-latest
+    timeout-minutes: 27
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install only PyTorch CPU and original Aurora visual dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6 pillow==11.2.1
+      - name: Restore original Aurora visual encoder, unchanged
+        run: python -m zipfile -e model_weights.zip model/
+      - name: Restore compact trained visual-memory-language checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-experiment-024-native-imagery-speech
+          run-id: 49215130527
+          github-token: ${{ github.token }}
+          path: model/baseline_024
+      - name: Restore Aurora's own trained word-to-visual imagery checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-experiment-024-word-to-visual-imagery
+          run-id: 49215254727
+          github-token: ${{ github.token }}
+          path: model/imagination_checkpoint
+      - name: Verify exact checkpoint compatibility, single Aurora and weight budget
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import torch
+          from model import mental_language_024 as n
+          from model import imagination_024 as m
+          from pathlib import Path
+          from worker.aurora_engine import AuroraEngine
+          a=torch.load('model/baseline_024/mental_language_024.pt',weights_only=True,map_location='cpu')
+          b=torch.load('model/imagination_checkpoint/imagination_024.pt',weights_only=True,map_location='cpu')
+          engine=AuroraEngine()
+          assert a['visual_encoder_sha256']==b['original_vision_sha256']==engine.sha256
+          assert not a['pretrained_external_llm'] and not b['external_LLM_weights_used']
+          small=n.MentalImageryLanguage024()
+          small.load_state_dict(a['model'],strict=True)
+          imagine=m.VisualImagination024()
+          imagine.load_state_dict(b['model'],strict=True)
+          total=n.trainable_parameters(small)+m.parameter_count(imagine)
+          assert total<125000, total
+          print('AURORA024_UNIFIED_BRIDGE_PREFLIGHT',
+            {'combined_weights':total,'original_vision':engine.sha256,
+             'external_llm':False},flush=True)
+          PY
+      - name: Train language from spoken event -> imagined picture -> compressed retrieval
+        run: |
+          PYTHONPATH=model:. python -u model/train_bridge_024.py --train-worlds 330 --val-worlds 75 --test-worlds 110 --epochs 10 --updates 160 --batch 64
+      - name: Preserve tested integrated neural weights and image-only/mismatch controls
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-024-visual-verbal-unified-learning
+          path: model/results_024_bridge/
+          retention-days: 30
+          if-no-files-found: warn
