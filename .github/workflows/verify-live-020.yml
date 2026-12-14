@@ -1,0 +1,51 @@
+name: Verify Aurora 020 production worker compatibility
+on:
+  push:
+    branches: [research/experiment-020]
+    paths:
+      - worker/aurora_engine.py
+      - worker/language_020.py
+      - worker/main.py
+      - Dockerfile
+      - .github/workflows/verify-live-020.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install required CPU neural dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install -r requirements.txt
+      - name: Restore existing Aurora 017 visual weights
+        run: |
+          python -m zipfile -e model_weights.zip model/
+      - name: Verify Experiment 020 inference on persisted 017 memory
+        run: |
+          python - <<'PY'
+          import numpy as np
+          from worker.main import engine,health,experience,Question,MemoryCode,_respond
+          e=engine()
+          h=health()
+          print('AURORA_020_HEALTH',h)
+          assert e.language is not None,e.language_error
+          assert h['model']=='experiment-020' and h['language_checkpoint_loaded']
+          exp=experience()
+          memory=MemoryCode(**exp['encoded'])
+          for q in ('who holds the ball at the end ?', 'which person made the final request for the ball ?','where did ada end up at the end ?'):
+              result=_respond(Question(question=q,memory=memory))
+              print('AURORA_020_INFERENCE',q,result)
+              assert result['model']=='experiment020'
+              assert isinstance(result['answer'],str) and len(result['answer'])>0
+          result=_respond(Question(question='what is the weather in Tokyo?',memory=memory))
+          assert result['supported'] is False
+          assert result['model']=='experiment020'
+          print('AURORA_LIVE_020_SMOKE_PASS')
+          PY

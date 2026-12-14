@@ -1,0 +1,48 @@
+name: Preserve Experiment 020 verified checkpoint
+on:
+  push:
+    branches:
+      - research/experiment-020
+    paths:
+      - .github/workflows/archive-020.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve completed neural model and blind metrics
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-exp020-checkpoint-and-evaluation
+          run-id: 49205121063
+          github-token: ${{ github.token }}
+          path: model/experiment020_archive
+      - name: Verify checksum and preserve independent checkpoint and results
+        run: |
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          source=Path('model/experiment020_archive')
+          report=json.loads((source/'metrics_020.json').read_text())
+          model=source/'language_020.pt'
+          digest=hashlib.sha256(model.read_bytes()).hexdigest()
+          assert digest == report['model_020_sha256']
+          assert report['dataset']['no_seed_overlap_with_018_019']
+          assert report['dataset']['blind_prompts_not_in_training']
+          assert report['dataset']['blind_prompts_not_used_to_select_weights']
+          assert report['model_020_blind_020']['n'] == 8800
+          (Path('model/checkpoints')).mkdir(parents=True,exist_ok=True)
+          (Path('model/reports')).mkdir(parents=True,exist_ok=True)
+          Path('model/checkpoints/language_020.pt').write_bytes(model.read_bytes())
+          Path('model/reports/metrics_020.json').write_text(json.dumps(report,indent=2)+'\n')
+          print('ARCHIVE_020_VERIFIED',digest)
+          PY
+          git config user.name "Aurora Experiment Archive"
+          git config user.email "actions@users.noreply.github.com"
+          git add model/checkpoints/language_020.pt model/reports/metrics_020.json
+          git commit -m "Preserve Aurora Experiment 020 model and blind benchmarks" || true
+          git push

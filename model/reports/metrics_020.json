@@ -1,0 +1,817 @@
+{
+  "experiment": "020",
+  "description": "Learn event-indexed temporal visual retrieval and character-aware questions, with class-conditioned neural sentence generation.",
+  "limits": "Controlled illustrated scene question answering only; not open-domain LLM or live camera understanding.",
+  "source_019_checksum": "307991b71061751664133f8e32b11f2a263d60c74a21631446ba3c92e84bc838",
+  "model_020_sha256": "d46b9a469c15e99342d456762339d62c9bd28de883851df092589eb7f498e86e",
+  "visual_model_017_sha256": "f4f7feabd6be733ffe553c9bf83e9332edde1a1b5727bad6f668cf7e50acf684",
+  "parameters_020": 542402,
+  "selected_epoch": 12,
+  "seed": 20261216020,
+  "dataset": {
+    "train_world_pairs": 1250,
+    "valid_world_pairs": 160,
+    "test_world_pairs": 220,
+    "no_seed_overlap_with_018_019": true,
+    "blind_prompts_not_in_training": true,
+    "blind_prompts_not_used_to_select_weights": true
+  },
+  "blind_prompt_token_oov_fraction": 0.2557,
+  "baseline_019_blind_020": {
+    "accuracy": 0.646,
+    "hits": 5685,
+    "n": 8800,
+    "by_task": {
+      "0": {
+        "accuracy": 0.9205,
+        "n": 440
+      },
+      "1": {
+        "accuracy": 0.9432,
+        "n": 440
+      },
+      "2": {
+        "accuracy": 0.4386,
+        "n": 440
+      },
+      "3": {
+        "accuracy": 0.3205,
+        "n": 440
+      },
+      "4": {
+        "accuracy": 0.35,
+        "n": 440
+      },
+      "5": {
+        "accuracy": 0.9659,
+        "n": 440
+      },
+      "6": {
+        "accuracy": 0.8636,
+        "n": 440
+      },
+      "7": {
+        "accuracy": 0.8886,
+        "n": 440
+      },
+      "8": {
+        "accuracy": 0.3386,
+        "n": 440
+      },
+      "9": {
+        "accuracy": 0.6068,
+        "n": 440
+      },
+      "10": {
+        "accuracy": 0.5182,
+        "n": 440
+      },
+      "11": {
+        "accuracy": 1.0,
+        "n": 440
+      },
+      "12": {
+        "accuracy": 0.0023,
+        "n": 440
+      },
+      "13": {
+        "accuracy": 0.9841,
+        "n": 440
+      },
+      "14": {
+        "accuracy": 0.9705,
+        "n": 440
+      },
+      "15": {
+        "accuracy": 0.7477,
+        "n": 440
+      },
+      "16": {
+        "accuracy": 0.0,
+        "n": 440
+      },
+      "17": {
+        "accuracy": 0.8614,
+        "n": 440
+      },
+      "18": {
+        "accuracy": 0.5682,
+        "n": 440
+      },
+      "19": {
+        "accuracy": 0.6318,
+        "n": 440
+      }
+    },
+    "question_oov_rate": 0.2557
+  },
+  "model_020_blind_020": {
+    "accuracy": 0.7623,
+    "nonconstant_accuracy": 0.7498,
+    "weak_tasks_accuracy": 0.5053,
+    "hits": 6708,
+    "n": 8800,
+    "by_task": {
+      "0": {
+        "accuracy": 0.4523,
+        "n": 440
+      },
+      "1": {
+        "accuracy": 0.8568,
+        "n": 440
+      },
+      "2": {
+        "accuracy": 0.5159,
+        "n": 440
+      },
+      "3": {
+        "accuracy": 0.2659,
+        "n": 440
+      },
+      "4": {
+        "accuracy": 0.3818,
+        "n": 440
+      },
+      "5": {
+        "accuracy": 0.9841,
+        "n": 440
+      },
+      "6": {
+        "accuracy": 0.9477,
+        "n": 440
+      },
+      "7": {
+        "accuracy": 0.9614,
+        "n": 440
+      },
+      "8": {
+        "accuracy": 0.8682,
+        "n": 440
+      },
+      "9": {
+        "accuracy": 0.9636,
+        "n": 440
+      },
+      "10": {
+        "accuracy": 0.9591,
+        "n": 440
+      },
+      "11": {
+        "accuracy": 1.0,
+        "n": 440
+      },
+      "12": {
+        "accuracy": 0.3727,
+        "n": 440
+      },
+      "13": {
+        "accuracy": 0.9864,
+        "n": 440
+      },
+      "14": {
+        "accuracy": 0.9864,
+        "n": 440
+      },
+      "15": {
+        "accuracy": 0.9568,
+        "n": 440
+      },
+      "16": {
+        "accuracy": 0.0068,
+        "n": 440
+      },
+      "17": {
+        "accuracy": 0.9977,
+        "n": 440
+      },
+      "18": {
+        "accuracy": 0.9977,
+        "n": 440
+      },
+      "19": {
+        "accuracy": 0.7841,
+        "n": 440
+      }
+    },
+    "question_oov_fraction": 0.2557
+  },
+  "baseline_019_weak_tasks": {
+    "3": {
+      "accuracy": 0.3205,
+      "n": 440
+    },
+    "4": {
+      "accuracy": 0.35,
+      "n": 440
+    },
+    "8": {
+      "accuracy": 0.3386,
+      "n": 440
+    }
+  },
+  "model_020_known_phrasing": {
+    "accuracy": 0.9791,
+    "nonconstant_accuracy": 0.9781,
+    "weak_tasks_accuracy": 0.9901,
+    "hits": 8616,
+    "n": 8800,
+    "by_task": {
+      "0": {
+        "accuracy": 0.9977,
+        "n": 440
+      },
+      "1": {
+        "accuracy": 0.9818,
+        "n": 440
+      },
+      "2": {
+        "accuracy": 0.9977,
+        "n": 440
+      },
+      "3": {
+        "accuracy": 0.9977,
+        "n": 440
+      },
+      "4": {
+        "accuracy": 0.9818,
+        "n": 440
+      },
+      "5": {
+        "accuracy": 1.0,
+        "n": 440
+      },
+      "6": {
+        "accuracy": 0.9705,
+        "n": 440
+      },
+      "7": {
+        "accuracy": 1.0,
+        "n": 440
+      },
+      "8": {
+        "accuracy": 0.9909,
+        "n": 440
+      },
+      "9": {
+        "accuracy": 0.9614,
+        "n": 440
+      },
+      "10": {
+        "accuracy": 0.9795,
+        "n": 440
+      },
+      "11": {
+        "accuracy": 0.9977,
+        "n": 440
+      },
+      "12": {
+        "accuracy": 0.8636,
+        "n": 440
+      },
+      "13": {
+        "accuracy": 1.0,
+        "n": 440
+      },
+      "14": {
+        "accuracy": 0.9795,
+        "n": 440
+      },
+      "15": {
+        "accuracy": 0.9432,
+        "n": 440
+      },
+      "16": {
+        "accuracy": 0.9864,
+        "n": 440
+      },
+      "17": {
+        "accuracy": 1.0,
+        "n": 440
+      },
+      "18": {
+        "accuracy": 1.0,
+        "n": 440
+      },
+      "19": {
+        "accuracy": 0.9523,
+        "n": 440
+      }
+    },
+    "question_oov_fraction": 0.0
+  },
+  "model_020_blank": {
+    "accuracy": 0.3173,
+    "nonconstant_accuracy": 0.2813,
+    "weak_tasks_accuracy": 0.2129,
+    "hits": 2792,
+    "n": 8800,
+    "by_task": {
+      "0": {
+        "accuracy": 0.3227,
+        "n": 440
+      },
+      "1": {
+        "accuracy": 0.3341,
+        "n": 440
+      },
+      "2": {
+        "accuracy": 0.3091,
+        "n": 440
+      },
+      "3": {
+        "accuracy": 0.0,
+        "n": 440
+      },
+      "4": {
+        "accuracy": 0.325,
+        "n": 440
+      },
+      "5": {
+        "accuracy": 0.3136,
+        "n": 440
+      },
+      "6": {
+        "accuracy": 0.3318,
+        "n": 440
+      },
+      "7": {
+        "accuracy": 0.3182,
+        "n": 440
+      },
+      "8": {
+        "accuracy": 0.3136,
+        "n": 440
+      },
+      "9": {
+        "accuracy": 0.6636,
+        "n": 440
+      },
+      "10": {
+        "accuracy": 0.1,
+        "n": 440
+      },
+      "11": {
+        "accuracy": 1.0,
+        "n": 440
+      },
+      "12": {
+        "accuracy": 0.0,
+        "n": 440
+      },
+      "13": {
+        "accuracy": 0.3227,
+        "n": 440
+      },
+      "14": {
+        "accuracy": 0.3341,
+        "n": 440
+      },
+      "15": {
+        "accuracy": 0.4705,
+        "n": 440
+      },
+      "16": {
+        "accuracy": 0.0,
+        "n": 440
+      },
+      "17": {
+        "accuracy": 0.3,
+        "n": 440
+      },
+      "18": {
+        "accuracy": 0.2909,
+        "n": 440
+      },
+      "19": {
+        "accuracy": 0.2955,
+        "n": 440
+      }
+    },
+    "question_oov_fraction": 0.2557
+  },
+  "model_020_last_only": {
+    "accuracy": 0.4664,
+    "nonconstant_accuracy": 0.4383,
+    "weak_tasks_accuracy": 0.256,
+    "hits": 4104,
+    "n": 8800,
+    "by_task": {
+      "0": {
+        "accuracy": 0.4909,
+        "n": 440
+      },
+      "1": {
+        "accuracy": 0.5182,
+        "n": 440
+      },
+      "2": {
+        "accuracy": 0.2909,
+        "n": 440
+      },
+      "3": {
+        "accuracy": 0.1227,
+        "n": 440
+      },
+      "4": {
+        "accuracy": 0.3318,
+        "n": 440
+      },
+      "5": {
+        "accuracy": 0.8295,
+        "n": 440
+      },
+      "6": {
+        "accuracy": 0.6068,
+        "n": 440
+      },
+      "7": {
+        "accuracy": 0.8545,
+        "n": 440
+      },
+      "8": {
+        "accuracy": 0.3136,
+        "n": 440
+      },
+      "9": {
+        "accuracy": 0.7068,
+        "n": 440
+      },
+      "10": {
+        "accuracy": 0.2659,
+        "n": 440
+      },
+      "11": {
+        "accuracy": 1.0,
+        "n": 440
+      },
+      "12": {
+        "accuracy": 0.025,
+        "n": 440
+      },
+      "13": {
+        "accuracy": 0.5045,
+        "n": 440
+      },
+      "14": {
+        "accuracy": 0.4682,
+        "n": 440
+      },
+      "15": {
+        "accuracy": 0.8364,
+        "n": 440
+      },
+      "16": {
+        "accuracy": 0.0,
+        "n": 440
+      },
+      "17": {
+        "accuracy": 0.375,
+        "n": 440
+      },
+      "18": {
+        "accuracy": 0.3591,
+        "n": 440
+      },
+      "19": {
+        "accuracy": 0.4273,
+        "n": 440
+      }
+    },
+    "question_oov_fraction": 0.2557
+  },
+  "model_020_reverse_ablation": {
+    "accuracy": 0.498,
+    "nonconstant_accuracy": 0.4715,
+    "weak_tasks_accuracy": 0.4091,
+    "hits": 4382,
+    "n": 8800,
+    "by_task": {
+      "0": {
+        "accuracy": 0.7682,
+        "n": 440
+      },
+      "1": {
+        "accuracy": 0.3773,
+        "n": 440
+      },
+      "2": {
+        "accuracy": 0.5455,
+        "n": 440
+      },
+      "3": {
+        "accuracy": 0.3023,
+        "n": 440
+      },
+      "4": {
+        "accuracy": 0.3,
+        "n": 440
+      },
+      "5": {
+        "accuracy": 0.3773,
+        "n": 440
+      },
+      "6": {
+        "accuracy": 0.3682,
+        "n": 440
+      },
+      "7": {
+        "accuracy": 0.5068,
+        "n": 440
+      },
+      "8": {
+        "accuracy": 0.625,
+        "n": 440
+      },
+      "9": {
+        "accuracy": 0.625,
+        "n": 440
+      },
+      "10": {
+        "accuracy": 0.5795,
+        "n": 440
+      },
+      "11": {
+        "accuracy": 1.0,
+        "n": 440
+      },
+      "12": {
+        "accuracy": 0.1,
+        "n": 440
+      },
+      "13": {
+        "accuracy": 0.3432,
+        "n": 440
+      },
+      "14": {
+        "accuracy": 0.325,
+        "n": 440
+      },
+      "15": {
+        "accuracy": 0.4864,
+        "n": 440
+      },
+      "16": {
+        "accuracy": 0.0023,
+        "n": 440
+      },
+      "17": {
+        "accuracy": 0.9977,
+        "n": 440
+      },
+      "18": {
+        "accuracy": 1.0,
+        "n": 440
+      },
+      "19": {
+        "accuracy": 0.3295,
+        "n": 440
+      }
+    },
+    "question_oov_fraction": 0.2557
+  },
+  "baseline_019_order_pairs": {
+    "accuracy_both_correct_when_truth_changes": 0.4724,
+    "prediction_changed_when_truth_changes": 0.741,
+    "first_correct": 0.5852,
+    "second_correct": 0.5933,
+    "changed_pairs": 1977
+  },
+  "model_020_order_pairs": {
+    "both_correct": 0.5463,
+    "changed_predictions": 0.8032,
+    "changed_pairs": 1977,
+    "weak_both_correct": 0.2702,
+    "weak_changed_pairs": 359
+  },
+  "baseline_019_sentence_consistency": {
+    "sentence_matches_predicted_label": 0.9146,
+    "classification_accuracy_same_samples": 0.6542,
+    "n": 960
+  },
+  "model_020_sentence_consistency": {
+    "sentence_matches_predicted_label": 0.951,
+    "sentence_matches_true_label": 0.7573,
+    "classification_accuracy_same_samples": 0.7677,
+    "n": 960,
+    "examples": [
+      {
+        "task": 0,
+        "question": "at story conclusion who possesses the ball ?",
+        "label": "ada",
+        "predicted_label": "ada",
+        "spoken": "ada was the person."
+      },
+      {
+        "task": 1,
+        "question": "upon completion who carries the book ?",
+        "label": "cara",
+        "predicted_label": "cara",
+        "spoken": "cara was the person."
+      },
+      {
+        "task": 2,
+        "question": "identify the earliest ball collector ?",
+        "label": "ada",
+        "predicted_label": "ada",
+        "spoken": "ada was the person."
+      },
+      {
+        "task": 3,
+        "question": "which character made the final request for the ball ?",
+        "label": "cara",
+        "predicted_label": "ada",
+        "spoken": "ada was the person."
+      },
+      {
+        "task": 3,
+        "question": "which character made the final request for the ball ?",
+        "label": "ada",
+        "predicted_label": "ada",
+        "spoken": "ada was the person."
+      },
+      {
+        "task": 3,
+        "question": "which character made the final request for the ball ?",
+        "label": "cara",
+        "predicted_label": "cara",
+        "spoken": "cara was the person."
+      },
+      {
+        "task": 3,
+        "question": "which character made the final request for the ball ?",
+        "label": "ada",
+        "predicted_label": "cara",
+        "spoken": "cara was the person."
+      },
+      {
+        "task": 3,
+        "question": "which character made the final request for the ball ?",
+        "label": "ben",
+        "predicted_label": "cara",
+        "spoken": "cara was the person."
+      },
+      {
+        "task": 3,
+        "question": "which character made the final request for the ball ?",
+        "label": "ada",
+        "predicted_label": "ada",
+        "spoken": "ada was the person."
+      },
+      {
+        "task": 3,
+        "question": "which character made the final request for the ball ?",
+        "label": "ben",
+        "predicted_label": "ada",
+        "spoken": "ada was the person."
+      },
+      {
+        "task": 3,
+        "question": "which character made the final request for the ball ?",
+        "label": "ben",
+        "predicted_label": "cara",
+        "spoken": "cara was the person."
+      },
+      {
+        "task": 3,
+        "question": "which character made the final request for the ball ?",
+        "label": "ada",
+        "predicted_label": "park",
+        "spoken": "ben was the person."
+      },
+      {
+        "task": 3,
+        "question": "which character made the final request for the ball ?",
+        "label": "ada",
+        "predicted_label": "ben",
+        "spoken": "ben was the person."
+      },
+      {
+        "task": 3,
+        "question": "which character made the final request for the ball ?",
+        "label": "cara",
+        "predicted_label": "ada",
+        "spoken": "ada was the person."
+      }
+    ]
+  },
+  "learning_curve": [
+    {
+      "epoch": 1,
+      "train_loss": 1.4023,
+      "valid_nonconstant": 0.8637,
+      "valid_weak_3_4_8": 0.3885,
+      "valid_paired_both": 0.7342,
+      "selection_score": 0.6555,
+      "order_change_fraction": 0.5254
+    },
+    {
+      "epoch": 2,
+      "train_loss": 1.0738,
+      "valid_nonconstant": 0.8822,
+      "valid_weak_3_4_8": 0.4729,
+      "valid_paired_both": 0.7725,
+      "selection_score": 0.7033,
+      "order_change_fraction": 0.5368
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.8271,
+      "valid_nonconstant": 0.9102,
+      "valid_weak_3_4_8": 0.675,
+      "valid_paired_both": 0.802,
+      "selection_score": 0.7961,
+      "order_change_fraction": 0.5152
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.6599,
+      "valid_nonconstant": 0.9334,
+      "valid_weak_3_4_8": 0.7813,
+      "valid_paired_both": 0.8336,
+      "selection_score": 0.8522,
+      "order_change_fraction": 0.5163
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.4422,
+      "valid_nonconstant": 0.959,
+      "valid_weak_3_4_8": 0.9312,
+      "valid_paired_both": 0.8919,
+      "selection_score": 0.9319,
+      "order_change_fraction": 0.529
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.3051,
+      "valid_nonconstant": 0.9648,
+      "valid_weak_3_4_8": 0.9552,
+      "valid_paired_both": 0.906,
+      "selection_score": 0.9465,
+      "order_change_fraction": 0.5239
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.2504,
+      "valid_nonconstant": 0.9673,
+      "valid_weak_3_4_8": 0.9573,
+      "valid_paired_both": 0.9154,
+      "selection_score": 0.9506,
+      "order_change_fraction": 0.5234
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.2132,
+      "valid_nonconstant": 0.9653,
+      "valid_weak_3_4_8": 0.9688,
+      "valid_paired_both": 0.9188,
+      "selection_score": 0.955,
+      "order_change_fraction": 0.5129
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.1826,
+      "valid_nonconstant": 0.9729,
+      "valid_weak_3_4_8": 0.9865,
+      "valid_paired_both": 0.9235,
+      "selection_score": 0.9656,
+      "order_change_fraction": 0.5205
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.1538,
+      "valid_nonconstant": 0.976,
+      "valid_weak_3_4_8": 0.9542,
+      "valid_paired_both": 0.9289,
+      "selection_score": 0.9562,
+      "order_change_fraction": 0.5299
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.1538,
+      "valid_nonconstant": 0.9771,
+      "valid_weak_3_4_8": 0.9771,
+      "valid_paired_both": 0.9349,
+      "selection_score": 0.9666,
+      "order_change_fraction": 0.5272
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.137,
+      "valid_nonconstant": 0.9758,
+      "valid_weak_3_4_8": 0.9948,
+      "valid_paired_both": 0.9362,
+      "selection_score": 0.9729,
+      "order_change_fraction": 0.5357
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.1167,
+      "valid_nonconstant": 0.9794,
+      "valid_weak_3_4_8": 0.9781,
+      "valid_paired_both": 0.9523,
+      "selection_score": 0.9721,
+      "order_change_fraction": 0.5263
+    }
+  ],
+  "seconds": 287.0
+}

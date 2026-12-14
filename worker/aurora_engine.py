@@ -14,6 +14,7 @@ BASE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BASE / 'model'))
 import experiment_016 as ex
 import base_015 as b
+from .language_020 import Language020
 
 class AuroraEngine:
     def __init__(self):
@@ -27,6 +28,17 @@ class AuroraEngine:
         self.visual_predictor.load_state_dict(torch.load(BASE / 'model' / 'pixel_predictor_017.pt', map_location='cpu', weights_only=True)['model'])
         self.visual_predictor.eval()
         self.sha256 = hashlib.sha256((BASE / 'model' / 'qa_continued_017.pt').read_bytes()).hexdigest()
+        # The visual encoder and long-term visual codes remain the original 017.
+        # Only the neural language head advances. Reversible fallback if model file is unavailable.
+        self.language = None
+        self.language_error = None
+        try:
+            self.language = Language020(BASE / "model" / "checkpoints" / "language_020.pt")
+            self.version = self.language.version
+        except Exception as exc:
+            self.language_error = type(exc).__name__ + ": " + str(exc)[:140]
+            self.version = "Experiment 017 fallback (Experiment 020 checkpoint unavailable)"
+
 
     def new_episode(self, seed: int):
         # Separate Aurora history. Nothing is sampled from Sol or old Aurora states.
@@ -49,6 +61,8 @@ class AuroraEngine:
         return z, labels, summaries
 
     def answer(self, code: np.ndarray, question: str):
+        if self.language is not None:
+            return self.language.answer(code, question)
         norm = ' '.join(question.strip().lower().replace('?', ' ?').split())
         # Model was trained on these prompts. Do not silently treat arbitrary user queries as supported.
         acceptable = []
@@ -70,6 +84,8 @@ class AuroraEngine:
         return {'answer': ex.decode(words[0].numpy()), 'supported': True, 'question_type': task, 'confidence': None}
 
     def questions(self):
+        if self.language is not None:
+            return self.language.questions()
         return [ex.EXTRA_QUESTIONS[0] if i == ex.TOTAL_TASKS - 1 else b.QUESTIONS[i][0] for i in range(ex.TOTAL_TASKS)]
 
     @staticmethod

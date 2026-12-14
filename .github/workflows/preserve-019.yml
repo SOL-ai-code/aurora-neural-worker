@@ -1,0 +1,44 @@
+name: Preserve Experiment 019 research checkpoint
+on:
+  push:
+    branches: [research/experiment-019]
+    paths: ['.github/workflows/preserve-019.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve successful Experiment 019 checkpoint and metrics
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-exp019-evaluation-and-checkpoint
+          run-id: 49204091312
+          github-token: ${{ github.token }}
+          path: model/experiment019_artifact
+      - name: Verify checkpoint digest and archive permanent branch copy
+        run: |
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          root=Path('model/experiment019_artifact')
+          info=json.loads((root/'metrics_019.json').read_text())
+          source=root/'language_019.pt'
+          digest=hashlib.sha256(source.read_bytes()).hexdigest()
+          assert digest == info['model_019_checkpoint_sha256'], 'Checkpoint digest mismatch'
+          assert info['data']['train_val_test_seed_overlap']==0
+          assert info['data']['blind_prompts_never_trained']
+          Path('model/checkpoints').mkdir(parents=True,exist_ok=True)
+          Path('model/reports').mkdir(parents=True,exist_ok=True)
+          (Path('model/checkpoints')/'language_019.pt').write_bytes(source.read_bytes())
+          (Path('model/reports')/'metrics_019.json').write_text(json.dumps(info,indent=2)+'\n')
+          print('ARCHIVE_VERIFIED',digest)
+          PY
+          git config user.name "Aurora Experiment Archive"
+          git config user.email "actions@users.noreply.github.com"
+          git add model/checkpoints/language_019.pt model/reports/metrics_019.json
+          git commit -m "Archive verified Experiment 019 model and blind evaluation" || true
+          git push
