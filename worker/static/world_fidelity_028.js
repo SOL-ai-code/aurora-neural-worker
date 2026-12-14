@@ -332,12 +332,12 @@ export function enhanceAuroraAppearance(T,rig,fx){
       const sole=make(0xe8ddd0,.85),soleEdge=make(0xb48f80,.86);
       const base=new T.Mesh(new T.SphereGeometry(1,24,12),sole);
       base.scale.set(.112,.021,.163);
-      base.position.set(0,-.081,-.071);ankle.add(base);
+      base.position.set(0,-.081,-.071);ankle.add(base);base.userData.keepMaterial=true;
       p.garmentMeshes.push(base);
       for(let j=0;j<5;j++){
         const lace=new T.Mesh(new T.CylinderGeometry(.0024,.0024,.11,5),soleEdge);
         lace.rotation.z=Math.PI/2;
-        lace.position.set(0,-.001-j*.004,-.102-j*.018);ankle.add(lace);
+        lace.position.set(0,-.001-j*.004,-.102-j*.018);ankle.add(lace);lace.userData.keepMaterial=true;
         p.garmentMeshes.push(lace);
       }
     }
@@ -350,7 +350,7 @@ export function enhanceAuroraAppearance(T,rig,fx){
     const ray=new T.Mesh(new T.CylinderGeometry(.0018,.0018,.015,6),gold);
     ray.rotation.z=a+Math.PI/2;
     ray.position.set(.115+Math.cos(a)*.034,1.275+Math.sin(a)*.034,-.155);
-    rig.root.add(ray);p.garmentMeshes.push(ray);
+    rig.root.add(ray);ray.userData.keepMaterial=true;p.garmentMeshes.push(ray);
   }
   return {materials:'procedural physically based textures',
     face:'smaller eyes, soft skin, freckle geometry, lashes and lip contours',
