@@ -396,7 +396,7 @@ function setEyes(){
 }
 function setThird(){
  viewMode='third';controls.enabled=true;
- camera.position.set(avatar.position.x+2.2,4.0,avatar.position.z+3.0);
+ camera.position.set(avatar.position.x+.85,1.75,Math.max(.18,avatar.position.z-2.18));
  controls.target.set(avatar.position.x,.9,avatar.position.z);controls.update();
  byId('eye').classList.remove('on');byId('orbit').classList.add('on');
  msg('Third-person 3D view');
