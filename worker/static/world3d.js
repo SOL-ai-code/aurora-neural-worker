@@ -186,7 +186,7 @@ function changeOutfit(){avatarRig.changeOutfit();updateAppearance();}
 function changeHair(){avatarRig.changeHair();updateAppearance();}
 updateAppearance();
 
-let held=null,selected=null,objects=[],viewMode='third',paused=false,target=null;
+let held=null,selected=null,objects=[],viewMode='third',focusMode='body',paused=false,target=null;
 const dynamic=[],clickable=[],materials=[];
 const sourceColors=kind=>({book:0x557c9a,toy:0xc98b9a,crayon:0xe3be5b,paper:0xf4efe1,
  furniture:0x97795c,instrument:0x7874a6,puzzle:0x73a89f,communication_screen:0x4b8295})[kind]||0x8896a3;
@@ -390,12 +390,12 @@ function walking(delta){
  avatarRig.setWalkCycle(t,true);
 }
 function setEyes(){
- viewMode='eye';controls.enabled=false;
+ viewMode='eye';focusMode='eyes';controls.enabled=false;
  byId('eye').classList.add('on');byId('orbit').classList.remove('on');
  msg('First-person view through avatar eyes · not neural perception yet');
 }
 function setThird(){
- viewMode='third';controls.enabled=true;
+ viewMode='third';focusMode='body';controls.enabled=true;
  camera.position.set(avatar.position.x+.85,1.75,Math.max(.18,avatar.position.z-2.18));
  controls.target.set(avatar.position.x,.9,avatar.position.z);controls.update();
  byId('eye').classList.remove('on');byId('orbit').classList.add('on');
@@ -450,18 +450,20 @@ for(const [id,key] of Object.entries({jawSlider:'jaw',browSlider:'brow',
  });
 }
 byId('faceClose').onclick=()=>{
- setThird();
- controls.target.set(avatar.position.x,1.55,avatar.position.z);
- camera.position.set(avatar.position.x+.40,1.7,avatar.position.z-1.05);
- controls.update();msg('Close-up of live face controls.');
+ setThird();focusMode='face';
+ const face=new THREE.Vector3();
+ avatarRig.head.getWorldPosition(face);
+ controls.target.copy(face);
+ camera.position.copy(face).add(new THREE.Vector3(.20,.065,-.72));
+ controls.update();msg('GLB facial close-up: follow her head while she moves.');
 };
 byId('handClose').onclick=()=>{
- setThird();
+ setThird();focusMode='hand';
  const hand=new THREE.Vector3();
  avatarRig.wrists.right.getWorldPosition(hand);
  controls.target.copy(hand);
- camera.position.copy(hand).add(new THREE.Vector3(.27,.18,-.5));
- controls.update();msg('Close-up of individually articulated fingers.');
+ camera.position.copy(hand).add(new THREE.Vector3(.28,.18,-.48));
+ controls.update();msg('Close-up of individually articulated GLB fingers.');
 };
 byId('toggleControls').onclick=()=>{
  const panel=byId('controlPanel');const open=panel.classList.toggle('open');
@@ -493,6 +495,8 @@ function loop(now){
   camera.lookAt(avatar.position.x-Math.sin(avatar.rotation.y)*2,1.55,avatar.position.z-Math.cos(avatar.rotation.y)*2);
  }else{
   const goal=new THREE.Vector3(avatar.position.x,.86,avatar.position.z);
+  if(focusMode==='face')avatarRig.head.getWorldPosition(goal);
+  if(focusMode==='hand')avatarRig.wrists.right.getWorldPosition(goal);
   const shift=goal.clone().sub(controls.target);
   controls.target.add(shift);camera.position.add(shift);
   controls.update();
