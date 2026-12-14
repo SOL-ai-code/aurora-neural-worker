@@ -1,0 +1,68 @@
+name: Aurora Experiment 019 - Visual Language Generalization
+on:
+  push:
+    branches:
+      - research/experiment-019
+    paths:
+      - model/experiment_019.py
+      - model/train_019.py
+      - .github/workflows/experiment-019.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install CPU neural dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6 pillow==11.2.1
+      - name: Restore frozen Experiment 017 checkpoints
+        run: |
+          python -m zipfile -e model_weights.zip model/
+          test -s model/qa_continued_017.pt
+          test -s model/pixel_predictor_017.pt
+      - name: Download frozen Experiment 018 comparison checkpoint
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-exp018-metrics-and-checkpoint
+          run-id: 49203610405
+          github-token: ${{ github.token }}
+          path: model/baseline_018
+      - name: Verify experiment labels and test partition integrity
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import numpy as np
+          import experiment_018 as e18
+          import experiment_019 as e19
+          from worker.aurora_engine import AuroraEngine
+          assert len(e19.TRAIN)==20 and len(e19.NOVEL)==20
+          assert all(e19.NOVEL[i] not in e19.TRAIN[i] for i in range(20))
+          eng=AuroraEngine()
+          for seed in (100001,1234567,19876543):
+              mem,labs=e19.story_pair(eng,seed)
+              assert mem.shape==(2,16,96)
+              assert labs.shape==(2,20)
+              assert np.array_equal(labs[0],e18.episode_labels(seed))
+          assert e19.token_unknown_fraction([s for a in e19.TRAIN for s in a]) < .5
+          print("AURORA_019_SMOKE_PASS",flush=True)
+          PY
+      - name: Train new visual-grounded language model with counterfactual scenes
+        run: |
+          PYTHONPATH=model:. python -u model/train_019.py --train-worlds 900 --val-worlds 160 --test-worlds 220 --epochs 10 --updates-per-epoch 120 --batch 64
+      - name: Upload Experiment 019 results and separate model
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-exp019-evaluation-and-checkpoint
+          path: model/results_019/
+          retention-days: 30
+          if-no-files-found: warn
