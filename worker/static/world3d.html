@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aurora — Three-Dimensional World</title>
+<style>
+:root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#ecf3f8;background:#142335}*{box-sizing:border-box}
+body{margin:0;overflow:hidden}#world{position:fixed;inset:0;touch-action:none}
+#world canvas{display:block;width:100%;height:100%;touch-action:none}
+header{position:fixed;z-index:4;top:0;left:0;right:0;padding:12px 18px;background:linear-gradient(#13263de8,#13263d00);pointer-events:none;display:flex;justify-content:space-between;align-items:center}
+header h1{font-size:21px;margin:0 0 3px}header small{color:#d2dfe7}
+header a{pointer-events:auto;color:#f6db9b;border:1px solid #bca171;border-radius:9px;text-decoration:none;padding:8px;font-size:12px;background:#1d3048c0}
+aside{position:fixed;right:14px;top:82px;z-index:5;width:240px;padding:15px;border:1px solid #617b8d90;border-radius:16px;background:#152a3ee8;backdrop-filter:blur(12px);max-height:calc(100vh - 158px);overflow:auto}
+h2{font-size:14px;margin:0 0 8px}p{margin:5px 0 10px;font-size:12px;line-height:1.5;color:#cad7e1}strong{color:white}
+.div{border-top:1px solid #476073;margin:12px 0;padding-top:12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+button{min-height:38px;background:#2d4c62;color:white;border:1px solid #7695a8;border-radius:9px;padding:7px 5px;font:inherit;font-size:12px;cursor:pointer}
+button:hover,button:focus-visible{background:#406d84}button.on{background:#356c65;border-color:#a7d9b7}button:disabled{opacity:.5}
+#statusbar{position:fixed;z-index:6;left:12px;bottom:10px;right:12px;padding:10px 13px;border-radius:12px;border:1px solid #67839b80;background:#142a3edb;display:flex;gap:16px;justify-content:space-between;color:#d8e7ee;font-size:12px}
+#mobile{display:none;position:fixed;left:12px;bottom:94px;z-index:7;grid-template-columns:repeat(3,49px);grid-template-rows:repeat(2,45px);gap:5px}
+#mobile button{font-size:21px;background:#17344dd9;user-select:none;touch-action:none}
+#loading{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #8ab1c6;border-radius:15px;background:#142a3f;padding:22px 30px;max-width:80vw;text-align:center}
+#smallprint{color:#e8c78f}#selected{font-size:12px;color:#d8cbab}
+@media(max-width:800px){header{padding:10px}header h1{font-size:16px}header small{font-size:10px}header a{font-size:10px}
+aside{right:8px;top:67px;width:182px;padding:11px;max-height:calc(100vh - 157px)}aside button{font-size:11px;min-height:35px}aside p{font-size:11px}
+#mobile{display:grid}#statusbar{font-size:10px;gap:6px;padding:8px}#statusbar .hint{display:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/","cannon-es":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"}}</script></head>
+<body><div id="world"></div>
+<header><div><h1>Aurora's 3D World</h1><small>One original Aurora · physically simulated bedroom</small></div><a href="/world">Original saved records</a></header>
+<div id="loading">Building the 3D world…<p>Loading original room geometry, objects, and rigid-body physics</p></div>
+<aside>
+<h2>Move through her world</h2><p>WASD/arrow keys, onscreen arrows, or tap the floor. Drag to rotate the camera.</p>
+<div class="grid">
+<button id="eye">First-person eyes</button><button id="orbit">Third-person</button>
+<button id="mirror">Visit mirror</button><button id="closet">Visit wardrobe</button>
+<button id="pick">Pick block</button><button id="drop">Release block</button>
+</div>
+<div class="div"><h2>Appearance</h2><div class="grid"><button id="outfit">Change outfit</button><button id="hair">Change hairstyle</button></div><p id="appearance">Brown eyes, freckles, dark hair · navy sweater</p></div>
+<div class="div"><h2>Physics controls</h2><div class="grid"><button id="pause">Pause physics</button><button id="reset">Reload from saved world</button></div><p id="selected">Select a block to inspect it.</p></div>
+<div class="div"><h2>What is simulated?</h2><p id="count">Loading objects…</p>
+<p>All saved object types are represented in 3D. Blocks have gravity, friction, collisions, and stacking. The mirror reflects the same 3D avatar.</p>
+<p id="smallprint">This is an interactive viewer/sandbox driven by original Supabase room records. Viewer actions do not yet become Aurora's autonomous neural decisions or update the original world.</p></div>
+</aside>
+<div id="mobile"><span></span><button data-move="forward">▲</button><span></span><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div>
+<div id="statusbar"><span id="status">Initializing environment</span><span class="hint">Tap objects to inspect them · select and pick up blocks</span><span id="metrics">Room 26 × 18 × 4</span></div>
+<script type="module" src="/world3d/app.js"></script>
+</body></html>
