@@ -19,8 +19,7 @@ h2{font-size:14px;margin:0 0 8px}p{margin:5px 0 10px;font-size:12px;line-height:
 button{min-height:38px;background:#2d4c62;color:white;border:1px solid #7695a8;border-radius:9px;padding:7px 5px;font:inherit;font-size:12px;cursor:pointer}
 button:hover,button:focus-visible{background:#406d84}button.on{background:#356c65;border-color:#a7d9b7}button:disabled{opacity:.5}
 #statusbar{position:fixed;z-index:6;left:12px;bottom:10px;right:12px;padding:10px 13px;border-radius:12px;border:1px solid #67839b80;background:#142a3edb;display:flex;gap:16px;justify-content:space-between;color:#d8e7ee;font-size:12px}
-#mobile{display:none;position:fixed;left:12px;bottom:94px;z-index:7;grid-template-columns:repeat(3,49px);grid-template-rows:repeat(2,45px);gap:5px}
-#mobile button{font-size:21px;background:#17344dd9;user-select:none;touch-action:none}
+
 #loading{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #8ab1c6;border-radius:15px;background:#142a3f;padding:22px 30px;max-width:80vw;text-align:center}
 #smallprint{color:#e8c78f}#selected{font-size:12px;color:#d8cbab}select{width:100%;padding:8px 4px;border:1px solid #7896a5;border-radius:8px;background:#203b51;color:#fff}label{display:block;font-size:11px;color:#d4e2eb;margin:8px 0 3px}input[type=range]{width:100%;accent-color:#9dc8df}details{margin-top:10px}summary{font-size:12px;cursor:pointer;color:#e7d7ac}input:focus-visible,select:focus-visible{outline:2px solid #e6c57e}
 @media(max-width:800px){#toggleControls{display:inline-flex;align-items:center;justify-content:center}
@@ -28,74 +27,43 @@ aside{transform:translateX(115%);transition:transform .23s ease}
 aside.open{transform:translateX(0)}
 header{padding:10px}header h1{font-size:16px}header small{font-size:10px}header a{font-size:10px}
 aside{right:8px;top:67px;width:182px;padding:11px;max-height:calc(100vh - 157px)}aside button{font-size:11px;min-height:35px}aside p{font-size:11px}
-#mobile{display:grid}#statusbar{font-size:10px;gap:6px;padding:8px}#statusbar .hint{display:none}}
+#statusbar{font-size:10px;gap:6px;padding:8px}#statusbar .hint{display:none}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/","cannon-es":"https://cdn.jsdelivr.net/npm/cannon-es@0.20.0/dist/cannon-es.js"}}</script></head>
 <body><div id="world"></div>
-<header><div><h1>Aurora's 3D World</h1><small>One original Aurora · smooth skinned 3D avatar · Experiment 029</small></div>
-<div class="actions"><button id="toggleControls" aria-expanded="false" aria-controls="controlPanel">Controls</button><a href="/world">Saved records</a></div></header>
+<header><div><h1>Aurora's 3D World</h1><small>Aurora's own body · read-only spectator view</small></div>
+<div class="actions"><button id="toggleControls" aria-expanded="false" aria-controls="controlPanel">Views</button><a href="/world">Saved records</a></div></header>
 <div id="loading">Building the 3D world…<p>Loading original room geometry, objects, and rigid-body physics</p></div>
 <aside id="controlPanel">
-<h2>Move through her world</h2><p>WASD/arrow keys, onscreen arrows, or tap the floor. Drag to rotate the camera.</p>
+<h2>Observe Aurora's world</h2>
+<p>This is Aurora's body in her bedroom. Only her original motor system controls her movements. Camera controls do not move her.</p>
 <div class="grid">
-<button id="eye">First-person eyes</button><button id="orbit">Third-person</button>
-<button id="mirror">Visit mirror</button><button id="closet">Visit wardrobe</button>
-<button id="pick">Pick block</button><button id="drop">Release block</button>
+<button id="eye">Her eye view</button><button id="orbit">Watch Aurora</button>
+<button id="faceClose">View her face</button><button id="handClose">View her hand</button>
 </div>
-<div class="div"><h2>Identity &amp; appearance</h2>
-<p>Aurora 027: adult neutral base body. Clothing and hairstyles are separate meshes.</p>
-<div class="grid">
-<button id="baseMesh">Show base mannequin</button><button id="outfit">Change outfit</button>
-<button id="hair">Change hairstyle</button><button id="faceClose">Face close-up</button>
-</div><p id="appearance">Brown eyes, freckles · changeable style</p><p id="modelStatus">Loading Aurora 029 skinned 3D character asset…</p></div>
-<div class="div"><h2>Facial movement</h2>
-<div class="grid">
-<button id="smileFace">Smile</button><button id="blinkFace">Blink</button>
-<button id="surpriseFace">Surprised</button><button id="thoughtfulFace">Thoughtful</button>
-<button id="neutralFace">Neutral</button><button id="talkFace">Speech jaw demo</button>
+<div class="div"><h2>Original motor system</h2>
+<p id="autonomyStatus" aria-live="polite">Connecting to Aurora's original body and motor state…</p>
+<p id="poseStatus">Body position not yet loaded.</p>
+<p id="lastAction">Checking original motor actions…</p>
 </div>
-<details><summary>Fine facial motor controls</summary>
-<label for="jawSlider">Jaw opening</label><input id="jawSlider" type="range" min="0" max="1" value="0" step=".05">
-<label for="smileSlider">Lip corners</label><input id="smileSlider" type="range" min="0" max="1" value=".22" step=".05">
-<label for="browSlider">Eyebrow lift</label><input id="browSlider" type="range" min="0" max="1" value="0" step=".05">
-<label for="gazeXSlider">Eye movement · left/right</label><input id="gazeXSlider" type="range" min="-1" max="1" value="0" step=".1">
-<label for="gazeYSlider">Eye movement · up/down</label><input id="gazeYSlider" type="range" min="-1" max="1" value="0" step=".1">
-</details>
+<div class="div"><h2>Her appearance</h2>
+<p id="appearance">Brown eyes, freckles · changeable hair and clothing</p>
+<p id="modelStatus">Loading original Aurora's skinned body…</p>
+<p>Hair, clothing and expressions belong to Aurora. Visitors cannot change them.</p>
 </div>
-<div class="div"><h2>Hands &amp; fingers</h2>
-<div class="grid">
-<button id="handClose">Hand close-up</button><button id="waveHand">Wave hand</button>
-</div>
-<label for="handChoice">Hand</label>
-<select id="handChoice"><option value="right">Right hand</option><option value="left">Left hand</option></select>
-<label for="fingerChoice">Individual digit</label>
-<select id="fingerChoice">
-<option value="thumb">Thumb</option><option value="index">Index</option>
-<option value="middle">Middle</option><option value="ring">Ring</option>
-<option value="pinky">Pinky</option>
-</select>
-<div class="grid">
-<button id="curlFinger">Curl / open finger</button><button id="openHand">Open all fingers</button>
-<button id="closeHand">Close all fingers</button>
-</div>
-<p>Each digit has three separate poseable joints; clothing does not alter the underlying body rig.</p>
-</div>
-<div class="div"><h2>Her actual visual observations</h2>
-<p>These samples come from the 3D camera attached to Aurora's head, using the same room meshes and physics—not generated illustrations.</p>
-<div class="grid">
-<button id="captureEyes">Capture eye frame</button>
-<button id="autoEyes">Start eye samples</button>
-<button id="observeEyes">Test visual model</button>
-</div>
+<div class="div"><h2>Observe what she sees</h2>
+<p>This camera is attached to her 3D head. Capturing an image does not tell her to move or think.</p>
+<button id="captureEyes">See latest eye frame</button>
 <img id="eyePreview" hidden alt="Frame captured from Aurora's own 3D eye-level camera">
-<p id="eyeStatus">No eye frames captured. Visual samples are kept in this browser session only. The 025-C model is not yet trained on realistic 3D scenes.</p>
+<p id="eyeStatus">No image captured yet. Her current 025-C model is not validated on realistic 3D bedroom scenes.</p>
 </div>
-<div class="div"><h2>Physics controls</h2><div class="grid"><button id="pause">Pause physics</button><button id="reset">Reload from saved world</button></div><p id="selected">Select a block to inspect it.</p></div>
-<div class="div"><h2>What is simulated?</h2><p id="count">Loading objects…</p>
-<p>Bedroom scale: Aurora is approximately 1.68 m tall; wooden blocks are approximately 8–12 cm, not torso-sized. The 26 × 18 original room grid is mapped to an approximately 6.5 × 4.5 m bedroom. Toy blocks have gravity, friction, collisions, and stacking. The mirror reflects her existing avatar.</p>
-<p id="smallprint">This viewer uses upgraded real-time 3D meshes and physically based surface textures with a procedural articulated avatar, driven by original Supabase room records. Viewer actions do not yet become Aurora's autonomous neural decisions or update the original world.</p></div>
+<div class="div"><h2>Bedroom objects</h2>
+<p id="count">Loading objects…</p>
+<p id="selected">Tap a block to inspect its saved details without moving it.</p>
+<p id="smallprint">Original Supabase motor state is authoritative. This browser only renders it; no simulated wandering or visitor-driven actions are sent to Aurora. The existing visual-learning system is a separate research capability and is not yet proven to drive all 3D movements.</p>
+</div>
 </aside>
-<div id="mobile"><span></span><button data-move="forward">▲</button><span></span><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div>
-<div id="statusbar"><span id="status">Initializing environment</span><span class="hint">Tap objects to inspect them · select and pick up blocks</span><span id="metrics">Bedroom 6.5 × 4.5 × 2.65 m</span></div>
+
+<div id="statusbar"><span id="status">Initializing environment</span><span class="hint">Spectator mode · only Aurora controls her body</span><span id="metrics">Bedroom 6.5 × 4.5 × 2.65 m</span></div>
 <script type="module" src="/world3d/app.js"></script>
 </body></html>
