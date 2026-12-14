@@ -41,7 +41,7 @@ class Question(BaseModel):
 @app.get("/api/health")
 def health():
     e = engine()
-    return {"status": "running", "model": "experiment-020" if e.language else "experiment-017",
+    return {"status": "running", "model": e.language.model_id if e.language else "experiment-017",
             "model_loaded": bool(e.sha256), "sha256": e.sha256,
             "mode": "synthetic visual-memory research", "general_chat": False,
             "database_access": False, "shared_token_required": False,
