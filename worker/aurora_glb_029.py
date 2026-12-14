@@ -428,6 +428,21 @@ def make_avatar_glb():
         m.mesh(side+"_SweaterSleeve_Navy",*sg,
             mat=mats["navy"],weights=m.limb_weights(sg[0],
             [side+"UpperArm",side+"LowerArm",side+"Hand"],[1.052,.817]))
+        # Rounded cloth shoulder blends into sweater body. Two-bone weights
+        # soften the hard detached cylinder seam shown in the mobile capture.
+        shoulder_v,shoulder_f,shoulder_uv=ball(
+           (sgn*.220,1.296,0),(.083,.080,.097),18,32)
+        n=len(shoulder_v)
+        shoulder_ids=np.zeros((n,4),np.uint16)
+        shoulder_weights=np.zeros((n,4),np.float32)
+        shoulder_ids[:,0]=m.bone_index["Chest"]
+        shoulder_ids[:,1]=m.bone_index[side+"UpperArm"]
+        shoulder_weights[:,0]=.68
+        shoulder_weights[:,1]=.32
+        m.mesh(side+"_SweaterShoulder",shoulder_v,shoulder_f,
+            mat=mats["navy"],uv=shoulder_uv,
+            weights=(shoulder_ids,shoulder_weights))
+
     # Body of the knitted sweater: gently tapered lower hem, round neckline.
     sweater=[
        (0,.806,0,.190,.139),(0,.823,0,.202,.143),
