@@ -1,0 +1,138 @@
+/* Aurora 028: camera at the articulated avatar's eyes, observing the REAL
+ * currently rendered bedroom meshes/physics states. No pretend screenshot,
+ * no fabricated labels, and no database write.
+ *
+ * The pre-existing 025-C vision checkpoint can encode the real pixels,
+ * but was trained on synthetic lesson panels: interpretation on natural 3D
+ * scenes is NOT validated. That scope is shown prominently in the viewer.
+ */
+export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
+  const W=320,H=240;
+  const camera=new T.PerspectiveCamera(67,W/H,.035,23);
+  const target=new T.WebGLRenderTarget(W,H,{
+    minFilter:T.LinearFilter,magFilter:T.LinearFilter,
+    format:T.RGBAFormat,depthBuffer:true
+  });
+  const rgba=new Uint8Array(W*H*4);
+  const canvas=document.createElement('canvas');
+  canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+  const image=ctx.createImageData(W,H);
+  const history=[];
+  let latest=null,previous=null,auto=false,last=0,observing=false;
+  const preview=document.getElementById('eyePreview');
+  const display=document.getElementById('eyeStatus');
+  function status(text) {
+    display.textContent=text;
+    if(onStatus)onStatus(text);
+  }
+  function setPose(){
+    const eye=avatarRig.head.localToWorld(new T.Vector3(0,.115,-.192));
+    const orientation=new T.Quaternion();
+    avatarRig.head.getWorldQuaternion(orientation);
+    const forward=new T.Vector3(0,0,-1).applyQuaternion(orientation);
+    camera.position.copy(eye);
+    camera.up.set(0,1,0).applyQuaternion(orientation);
+    camera.lookAt(eye.clone().add(forward));
+    camera.updateMatrixWorld(true);
+  }
+  function capture(){
+    if(!renderer.getContext())return null;
+    setPose();
+    avatarRig.root.updateMatrixWorld(true);
+    // Render to a dedicated target rather than screen/backbuffer. Screenshot
+    // is not dependent on mobile preserveDrawingBuffer or UI overlays.
+    const previousTarget=renderer.getRenderTarget();
+    try{
+      renderer.setRenderTarget(target);
+      renderer.clear(true,true,true);
+      renderer.render(scene,camera);
+      renderer.readRenderTargetPixels(target,0,0,W,H,rgba);
+    }finally{
+      renderer.setRenderTarget(previousTarget);
+    }
+    // WebGL readback starts at bottom row; browser canvas starts at top row.
+    for(let y=0;y<H;y++){
+      const src=(H-y-1)*W*4,dst=y*W*4;
+      image.data.set(rgba.subarray(src,src+W*4),dst);
+    }
+    ctx.putImageData(image,0,0);
+    const jpeg=canvas.toDataURL('image/jpeg',.79);
+    const pose={
+      x:Number(avatarRig.root.position.x.toFixed(3)),
+      z:Number(avatarRig.root.position.z.toFixed(3)),
+      yaw:Number(avatarRig.root.rotation.y.toFixed(3))
+    };
+    previous=latest;latest={jpeg,pose,createdAt:new Date().toISOString(),encoded:null};
+    history.push(latest);
+    if(history.length>12)history.shift();
+    preview.src=jpeg;preview.hidden=false;
+    display.textContent='Live 3D eye frame captured ('+W+'×'+H+
+      '). '+history.length+' samples held only in this browser session.';
+    return latest;
+  }
+  function toggleAuto(){
+    auto=!auto;last=0;
+    const b=document.getElementById('autoEyes');
+    b.textContent=auto?'Stop live eye samples':'Start eye samples';
+    status(auto?'Eye-level 3D sampling enabled, every 8 seconds. No database writes.'
+      :'Eye sampling stopped.');
+    return auto;
+  }
+  function update(now){
+    if(auto && now-last>=8000){
+      last=now;
+      capture();
+    }
+  }
+  async function observe(){
+    if(observing)return;
+    const frame=capture();
+    if(!frame)return;
+    observing=true;
+    const button=document.getElementById('observeEyes');
+    button.disabled=true;
+    status('Encoding the latest true 3D eye frame with Aurora 025-C visual checkpoint…');
+    try{
+      const controller=new AbortController();
+      const timeout=setTimeout(()=>controller.abort(),16000);
+      let response;
+      try{
+        response=await fetch('/api/visual/observe',{
+          method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({
+            image_b64:frame.jpeg.split(',')[1],
+            question:'What color is the object?'
+          }),signal:controller.signal
+        });
+      }finally{clearTimeout(timeout);}
+      if(!response.ok)throw new Error('Visual model HTTP '+response.status);
+      const result=await response.json();
+      const code=result.mental_image;
+      if(code && code.basis==='aurora-025c-visual-lessons'){
+        frame.encoded=code;
+      }
+      const answer=typeof result.answer==='string'?result.answer:'No reliable object answer.';
+      display.textContent=(
+        'Real in-world pixels submitted to visual checkpoint. '+
+        (frame.encoded?'025-C latent produced (session only). ':'No latent returned. ')+
+        'Model response: '+answer+
+        ' · Caveat: its existing training is on simplified lesson panels, NOT realistic bedroom scenes.');
+      if(result.supported===false)display.textContent+=' This frame is outside validated perception scope.';
+    }catch(e){
+      display.textContent='Eye frame captured. Neural test did not complete: '+
+       (e instanceof Error?e.message:'unknown error')+
+       '. This does not affect Aurora’s existing memory.';
+    }finally{
+      observing=false;button.disabled=false;
+    }
+  }
+  function summary(){
+    return {frames:history.length,latestPose:latest?.pose||null,
+      encodedSamples:history.filter(f=>f.encoded).length,
+      storage:'browser session only',
+      source:'actual rendered 3D Aurora bedroom',
+      learning_claim:'none: additional scene-specific training and persistence are required'};
+  }
+  return {capture,toggleAuto,update,observe,summary};
+}
