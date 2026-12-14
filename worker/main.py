@@ -14,6 +14,7 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 
 from .aurora_engine import AuroraEngine
+from .world_observation import observe_original_object
 
 app = FastAPI(title="Aurora Visual Memory Research Worker", docs_url=None,
               redoc_url=None, openapi_url=None)
@@ -50,6 +51,11 @@ class VisualCode025(BaseModel):
     shape: list[int] = Field(min_length=2, max_length=2)
     codec: Literal["float16"]
     basis: Literal["aurora-025c-visual-lessons"]
+
+
+class WorldObjectQuestion(BaseModel):
+    object_id: str = Field(min_length=36, max_length=36)
+    question: str = Field(min_length=1, max_length=350)
 
 
 class ImageLessonQuestion(BaseModel):
@@ -156,6 +162,19 @@ def chat(request: DialogueQuestion):
             except ValueError as exc:
                 raise HTTPException(422,str(exc)) from exc
         return e.chat_answer(code,request.question,[t.model_dump() for t in request.context])
+
+
+@app.post("/api/world/observe")
+def original_world_observe(request: WorldObjectQuestion):
+    """Render a real saved original-room block into 025-C imagery, without DB writes."""
+    e=engine()
+    try:
+        with app.state.lock:
+            return observe_original_object(e,request.object_id,request.question)
+    except ValueError as exc:
+        raise HTTPException(422,str(exc)) from exc
+    except Exception:
+        raise HTTPException(503,"Original room is temporarily unavailable")
 
 
 @app.post("/api/visual/observe")
