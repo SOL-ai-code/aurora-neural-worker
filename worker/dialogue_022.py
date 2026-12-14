@@ -39,12 +39,35 @@ class DialogueInference022:
         clean_question=str(question).strip()[:900]
         if not clean_question:
             return {"answer":"","supported":False,"model":self.version}
+
+        # Unknown words are not grounded in 022's tiny closed vocabulary.
+        # Do not generate unrelated fluent text and mark it as supported.
+        unseen=sorted(set(t for t in d.tokenize(clean_question)
+                          if t.isalpha() and t not in d.W2I))
+        if unseen:
+            return {"answer":"I haven't learned that question yet.",
+                    "supported":False,"model":self.version,
+                    "reason":"unrecognized_question_vocabulary",
+                    "unrecognized_words":unseen[:6]}
+
         turns=[]
         for turn in context[-8:]:
             if not isinstance(turn,dict):continue
             role="aurora" if turn.get("role")=="aurora" else "user"
             text=str(turn.get("body",""))[:500]
             turns.append({"role":role,"body":text})
+
+        # Personal facts require actual user-provided context, not an invented
+        # biography, another visitor's memory, or Aurora's name in its place.
+        q=" ".join(d.tokenize(clean_question))
+        personal={" ".join(d.tokenize(x))
+                  for slot in d.SLOTS.values()
+                  for x in slot["queries"]+slot["blind"]}
+        if q in personal and not any(t["role"]=="user" for t in turns):
+            return {"answer":"I don't have that information in this conversation.",
+                    "supported":False,"model":self.version,
+                    "reason":"missing_user_grounding"}
+
         inp=d.encode_prompt(turns,clean_question)
         with torch.no_grad():
             tokens,probs=self.model.generate(inp)
