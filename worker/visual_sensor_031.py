@@ -59,6 +59,9 @@ def _capture() -> dict:
                      && body?.textContent?.startsWith('Original Aurora')
                      && objects?.textContent?.includes('saved objects represented in 3D');
                 }""", timeout=60000)
+            page.wait_for_function(
+                "() => document.getElementById('modelStatus')?.textContent?.includes('skinned GLB body active')",
+                timeout=60000)
             frame = page.evaluate(
                 "() => window.__aurora_visual_lab_030.captureEye()")
             scene = page.evaluate("""() => ({
