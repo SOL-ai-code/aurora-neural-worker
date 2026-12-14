@@ -1,0 +1,48 @@
+name: Aurora Dialogue Novelty and Grounding Live Test
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/aurora-dialogue-grounding-test.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Live neural dialogue test with unsupported-question controls
+        run: |
+          python - <<'PY'
+          import json,urllib.request
+          BASE="https://aurora-neural-worker-production.up.railway.app/api/"
+          def post(route,data):
+              req=urllib.request.Request(BASE+route,data=json.dumps(data).encode(),headers={"Content-Type":"application/json"},method="POST")
+              with urllib.request.urlopen(req,timeout=25) as res:return json.load(res)
+          exp=post("experience",{})
+          assert exp.get("encoded",{}).get("shape")==[16,96]
+          mem=exp["encoded"]
+          cases=[
+            ("name_with_context","what is my name ?",[{"role":"user","body":"my name is maya ."}],"maya",True),
+            ("name_without_context","what is my name ?",[],"",False),
+            ("corrected_name","what is my name ?",[{"role":"user","body":"my name is maya ."},{"role":"user","body":"actually my name is nora ."}],"nora",True),
+            ("own_name","what is your name ?",[],"aurora",True),
+            ("unknown_science","why does rain fall ?",[],"",False),
+            ("unknown_physics","explain quantum entanglement ?",[],"",False),
+          ]
+          output=[]
+          for category,question,ctx,value,expected_supported in cases:
+              v=post("chat",{"question":question,"memory":mem,"context":ctx})
+              output.append({"case":category,"question":question,"answer":v.get("answer"),"supported":v.get("supported"),"reason":v.get("reason")})
+              assert v.get("supported") is expected_supported,(category,v)
+              if value:assert value in str(v.get("answer","")).lower(),(category,v)
+          print("AURORA_DIALOGUE_GROUNDING_RESULTS",json.dumps(output),flush=True)
+          open("aurora-dialogue-grounding.json","w").write(json.dumps(output,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aurora-dialogue-grounding
+          path: aurora-dialogue-grounding.json
+          if-no-files-found: warn
