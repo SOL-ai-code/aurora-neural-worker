@@ -1,0 +1,94 @@
+name: Verify One Aurora With Real 025-C Memory, Old 017 and Conversation 022
+on:
+  push:
+    branches: [fix/aurora-unified-visual-025c]
+    paths:
+      - "worker/**"
+      - "model/lesson_net_025.py"
+      - "model/checkpoints/visual_lessons_025c.pt"
+      - "Dockerfile"
+      - ".github/workflows/verify-unified-025c.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned Aurora CPU inference requirements
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install -r requirements.txt
+      - name: Restore EXACT original 017 visual encoder
+        run: |
+          python -m zipfile -e model_weights.zip model/
+      - name: Test actual trained 025-C visual memory with 017 and 022 preserved
+        run: |
+          python - <<'PY'
+          import base64, hashlib, io, json
+          from pathlib import Path
+          from PIL import Image,ImageDraw
+          import torch
+          from pydantic import ValidationError
+          from worker.main import engine,health,experience,chat,visual_observe,visual_recall,ImageLessonQuestion,ImageRecallQuestion,VisualCode025,DialogueQuestion,MemoryCode
+          from worker.vision_025 import TRAINED_SHA256, BASIS
+          file=Path('model/checkpoints/visual_lessons_025c.pt')
+          assert hashlib.sha256(file.read_bytes()).hexdigest()==TRAINED_SHA256
+          e=engine()
+          assert e.vision025 is not None, e.vision025_error
+          assert e.dialogue is not None,e.dialogue_error
+          assert e.language is not None,e.language_error
+          h=health()
+          assert h['vision_025c_loaded'] and h['vision_025c_sha256']==TRAINED_SHA256
+          assert h['visual_memory_mixing_allowed'] is False
+          old=experience()['encoded']
+          assert old['shape']==[16,96] and 'basis' not in old
+          z=e.decode_memory(old)
+          assert list(z.shape)==[16,96]
+          image=Image.new('RGB',(320,224),'#f3f5f1')
+          draw=ImageDraw.Draw(image)
+          draw.ellipse((145,80,195,130),fill='#d94848')
+          out=io.BytesIO();image.save(out,format='PNG')
+          encoded=base64.b64encode(out.getvalue()).decode('ascii')
+          seen=visual_observe(ImageLessonQuestion(image_b64=encoded,question='What color is the ball?'))
+          assert seen['model']=='aurora-025c-visual-lessons'
+          assert seen['mental_image']['shape']==[16,96]
+          assert seen['mental_image']['basis']==BASIS
+          assert len(seen['mental_image']['latent_b64'])==4096
+          stored=seen['mental_image']
+          recalled=visual_recall(ImageRecallQuestion(visual_memory=VisualCode025(**stored),
+                               question='What color is the ball?'))
+          assert recalled['answer']==seen['answer']
+          # 017 memories do not type-check as 025 memories and vice versa.
+          try:
+              VisualCode025(**old)
+          except ValidationError:
+              pass
+          else:
+              raise AssertionError('017 legacy memory improperly accepted as 025')
+          try:
+              e.vision025.decode_latent({**stored,'basis':'aurora-017'})
+          except ValueError:
+              pass
+          else:
+              raise AssertionError('Feature-space mixing was accepted')
+          legacy=MemoryCode(**old)
+          focused=chat(DialogueQuestion(question='What color is the ball?',memory=legacy,
+                            visual_memory=VisualCode025(**stored),visual_focus=True))
+          assert focused['answer']==recalled['answer']
+          ordinary=chat(DialogueQuestion(question='Hello Aurora.',memory=legacy,
+                            context=[],visual_focus=False))
+          assert ordinary.get('model') in ('experiment-022','experiment-021','experiment-020')
+          print('AURORA_UNIFIED_025C_PASS',json.dumps({
+             '025c_sha256':TRAINED_SHA256,'vision_answer':seen['answer'],
+             'memory_recall':recalled['answer'],'chat_model':ordinary.get('model'),
+             'legacy_visual_sha256':e.sha256,'all_models_inside_one_worker':True}))
+          PY
