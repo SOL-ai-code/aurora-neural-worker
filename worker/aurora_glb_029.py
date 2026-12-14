@@ -666,12 +666,36 @@ def make_avatar_glb():
     # Sculpted chestnut hair. The old GLB had a bald sphere with upright
     # spikes. Every strand below follows a curved surface with tapered ends:
     # a soft messy bun + actual wavy tendrils framing her cheeks.
-    put("HairBase_Replaceable",
-        ball((0,1.632,.023),(.130,.083,.118),24,40),
-        mats["hair"],"Head")
+    # Sculpt only an upper scalp surface; a whole brown sphere previously
+    # covered her forehead and created the unnaturally straight helmet line.
+    capv=[];capf=[];capuv=[]
+    C=64;R=20
+    for j in range(R+1):
+        t=(j/R)*(math.pi*.52)
+        for i in range(C):
+            a=i*2*math.pi/C
+            x=.131*math.sin(t)*math.sin(a)
+            z=.020+.120*math.sin(t)*math.cos(a)
+            fringe=.016*max(0,-math.cos(a))*(1-.22*math.sin(3*a)**2)
+            y=1.636+.085*math.cos(t)+fringe*math.sin(t)
+            capv.append((x,y,z))
+            capuv.append((i/(C-1),j/R))
+    for j in range(R):
+        for i in range(C):
+            a=j*C+i;b=j*C+(i+1)%C;c=(j+1)*C+i;d=(j+1)*C+(i+1)%C
+            capf.extend(((a,c,b),(b,c,d)))
+    m.mesh("HairBase_Replaceable",capv,capf,mats["hair"],one_bone="Head",uv=capuv)
     put("MessyBun_Changeable",
-        ball((.014,1.714,.072),(.078,.065,.075),20,32),
+        ball((.014,1.717,.072),(.067,.056,.065),20,32),
         mats["hair"],"Head")
+    for k in range(11):
+        a=k*2*math.pi/11
+        x=.014+.046*math.cos(a)
+        y=1.717+.022*math.sin(2*a)
+        z=.072+.039*math.sin(a)
+        put("MessyBun_Clump"+str(k),
+            ball((x,y,z),(.027,.029,.026),12,20),
+            mats["hairhilite" if k%4==0 else "hair"],"Head")
     hair_main=[];hair_highlight=[]
 
     # Chestnut swept fringe follows the scalp; there are no linear upright
