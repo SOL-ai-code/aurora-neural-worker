@@ -11,10 +11,10 @@ begin
   -- Absolute Qwen / external-renderer exclusion for the ONE active Aurora.
   -- No neural latent or language queue may be exported to a former renderer.
   if exists(
-      select 1 from aurora_v2.cognitive_frames f
-      join aurora_v2.runs r on r.id=f.run_id
-      where f.id=p_frame and r.id='bd873088-c812-4392-9098-ba608f3a338a'::uuid
-        and coalesce((r.settings->>'no_external_language_model')::boolean,false)
+      select 1 from aurora_v2.cognitive_frames as proof_frame
+      join aurora_v2.runs as proof_run on proof_run.id=proof_frame.run_id
+      where proof_frame.id=p_frame and proof_run.id='bd873088-c812-4392-9098-ba608f3a338a'::uuid
+        and coalesce((proof_run.settings->>'no_external_language_model')::boolean,false)
   ) then
       update aurora_v2.cognitive_frames set status='closed',
          decision=decision || jsonb_build_object(
@@ -71,10 +71,10 @@ begin
   -- Absolute Qwen / external-renderer exclusion for the ONE active Aurora.
   -- No neural latent or language queue may be exported to a former renderer.
   if exists(
-      select 1 from aurora_v2.cognitive_frames f
-      join aurora_v2.runs r on r.id=f.run_id
-      where f.id=p_frame and r.id='bd873088-c812-4392-9098-ba608f3a338a'::uuid
-        and coalesce((r.settings->>'no_external_language_model')::boolean,false)
+      select 1 from aurora_v2.cognitive_frames as proof_frame
+      join aurora_v2.runs as proof_run on proof_run.id=proof_frame.run_id
+      where proof_frame.id=p_frame and proof_run.id='bd873088-c812-4392-9098-ba608f3a338a'::uuid
+        and coalesce((proof_run.settings->>'no_external_language_model')::boolean,false)
   ) then
       update aurora_v2.cognitive_frames set status='closed',
          decision=decision || jsonb_build_object(
