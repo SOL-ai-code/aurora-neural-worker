@@ -1,0 +1,121 @@
+{
+  "experiment": "023-B-vision",
+  "baseline": {
+    "accuracy": 0.7514,
+    "by_task": {
+      "highest": 0.1933,
+      "lowest": 0.7,
+      "red_value": 1.0,
+      "blue_value": 0.96,
+      "comparison": 0.42,
+      "difference": 0.9867,
+      "fraction": 1.0
+    },
+    "n": 1050
+  },
+  "candidate": {
+    "accuracy": 0.94,
+    "by_task": {
+      "highest": 0.9733,
+      "lowest": 0.9933,
+      "red_value": 1.0,
+      "blue_value": 1.0,
+      "comparison": 0.6267,
+      "difference": 1.0,
+      "fraction": 0.9867
+    },
+    "n": 1050
+  },
+  "blank": {
+    "accuracy": 0.2057,
+    "by_task": {
+      "highest": 0.2933,
+      "lowest": 0.32,
+      "red_value": 0.1333,
+      "blue_value": 0.0,
+      "comparison": 0.4667,
+      "difference": 0.0667,
+      "fraction": 0.16
+    },
+    "n": 1050
+  },
+  "shuffled": {
+    "accuracy": 0.241,
+    "by_task": {
+      "highest": 0.3533,
+      "lowest": 0.32,
+      "red_value": 0.12,
+      "blue_value": 0.1267,
+      "comparison": 0.28,
+      "difference": 0.08,
+      "fraction": 0.4067
+    },
+    "n": 1050
+  },
+  "worst_other_task_regression": 0.0133,
+  "new_blind_phrasing_not_trained": true,
+  "limitation": "Height triples use the original reserved test partition. New question sentences are withheld; the original 023 test was inspected for error analysis.",
+  "gate_passed": true,
+  "selected_epoch": 2,
+  "source_sha256": "86158a728b55426cc207f01861c812d35779794d1efcfe8bc66555796ac24864",
+  "checkpoint_sha256": "a57e755068cd9eeead1bbb28f6167da9ffaef8020fc047de555233d6bf780c32",
+  "curve": [
+    {
+      "epoch": 1,
+      "loss": 0.2729,
+      "validation": 0.9981,
+      "highest": 0.9867,
+      "difference": 1.0,
+      "selection": 0.9948
+    },
+    {
+      "epoch": 2,
+      "loss": 0.0186,
+      "validation": 1.0,
+      "highest": 1.0,
+      "difference": 1.0,
+      "selection": 1.0
+    },
+    {
+      "epoch": 3,
+      "loss": 0.0105,
+      "validation": 1.0,
+      "highest": 1.0,
+      "difference": 1.0,
+      "selection": 1.0
+    },
+    {
+      "epoch": 4,
+      "loss": 0.0068,
+      "validation": 1.0,
+      "highest": 1.0,
+      "difference": 1.0,
+      "selection": 1.0
+    },
+    {
+      "epoch": 5,
+      "loss": 0.005,
+      "validation": 1.0,
+      "highest": 1.0,
+      "difference": 1.0,
+      "selection": 1.0
+    },
+    {
+      "epoch": 6,
+      "loss": 0.0039,
+      "validation": 1.0,
+      "highest": 1.0,
+      "difference": 1.0,
+      "selection": 1.0
+    },
+    {
+      "epoch": 7,
+      "loss": 0.0031,
+      "validation": 1.0,
+      "highest": 1.0,
+      "difference": 1.0,
+      "selection": 1.0
+    }
+  ],
+  "seconds": 66.0
+}
