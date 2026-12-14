@@ -73,14 +73,14 @@ jobs:
         run: |
           set -eu
           python - <<'PY'
-          import hashlib,json
+          import hashlib,json,torch
           from pathlib import Path
           root=Path('model/results_024_bridge')
           m=json.loads((root/'metrics_024_bridge.json').read_text())
           active=Path('model/checkpoints/mental_language_024_bridge.pt')
           candidate=root/'mental_language_024_bridge.pt'
           sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
-          assert m['parent_sha256']==sha(active)
+          assert torch.load(candidate,map_location='cpu',weights_only=True)['parent_sha256']==sha(active)
           assert m['checksum']==sha(candidate)
           assert m['external_pretrained_LLM_used'] is False
           before=m['baseline_spoken_memory']['nonconstant_accuracy']
