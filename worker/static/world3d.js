@@ -325,7 +325,7 @@ if(new URLSearchParams(window.location.search).get('visual_lab')==='030'){
         o.mesh.position.copy(moved);
         o.mesh.updateMatrixWorld(true);
         const observer=moved.clone().add(new THREE.Vector3(
-          Math.cos(angle)*.33,.28,Math.sin(angle)*.33));
+          Math.cos(angle)*.30,.48,Math.sin(angle)*.30));
         observer.x=clamp(observer.x,.15,ROOM_W-.15);
         observer.z=clamp(observer.z,.15,ROOM_D-.15);
         observer.y=clamp(observer.y,.2,ROOM_H-.16);
@@ -338,7 +338,7 @@ if(new URLSearchParams(window.location.search).get('visual_lab')==='030'){
         o.mesh.updateMatrixWorld(true);
       }
     },
-    captureLab:(id,angle,radius=.31,height=.26)=>{
+    captureLab:(id,angle,radius=.30,height=.48)=>{
       const o=objects.find(o=>o.id===id && o.kind==='block');
       if(!o)throw new Error('Original world block not found');
       if(![angle,radius,height].every(Number.isFinite)||radius<.24||
