@@ -26,7 +26,9 @@ class Language020:
         self.model.load_state_dict(payload["model"], strict=True)
         self.model.eval()
         self.checkpoint_sha256 = hashlib.sha256(checkpoint_path.read_bytes()).hexdigest()
-        self.version = "Experiment 020 visual-grounded neural language"
+        self.model_id = "experiment-021" if str(payload.get("experiment_label","")).startswith("experiment-021") else "experiment-020"
+        self.version = ("Experiment 021 supervised visual-language research" if self.model_id == "experiment-021"
+                        else "Experiment 020 visual-grounded neural language")
         self.question_examples = [group[0] for group in e20.TRAIN]
 
     def answer(self, code: np.ndarray, question: str):
@@ -47,7 +49,7 @@ class Language020:
                                        "person", "story", "object", "item"))
         ):
             return {"answer": "I can answer questions about the scenes I have learned, but I have not learned open conversation yet.",
-                    "supported": False, "confidence": None, "model": "experiment020"}
+                    "supported": False, "confidence": None, "model": self.model_id}
         memory = torch.from_numpy(np.ascontiguousarray(code, dtype=np.float32))[None]
         inp = e20.qbatch([sentence])
         with torch.no_grad():
