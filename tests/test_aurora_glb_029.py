@@ -31,8 +31,12 @@ jointnames={g["nodes"][i]["name"] for i in sk["joints"]}
 for n in ["Head","LeftHand","RightHand","LeftIndex1","RightPinky3"]:
     assert n in jointnames,n
 names={m["name"] for m in g["meshes"]}
-for n in ["Aurora_Face_Skinned","Sweater_Navy_Changeable","MessyBun_Changeable"]:
+for n in ["Aurora_Face_Skinned","Sweater_Navy_Changeable",
+          "MessyBun_Changeable","MessyBun_Clump0",
+          "HairBase_Replaceable","Blush_Left","Blush_Right",
+          "Sweater_KangarooPocket","Left_SoleTrim","Right_ToeCap"]:
     assert n in names,n
+assert any(m.get("alphaMode")=="BLEND" for m in g["materials"]), "Missing soft cheek material"
 count_morph=0
 for mesh in g["meshes"]:
     for p in mesh["primitives"]:
