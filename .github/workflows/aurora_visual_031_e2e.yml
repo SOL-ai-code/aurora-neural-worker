@@ -1,0 +1,22 @@
+name: Aurora 031 - original eye end-to-end verification
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tests/test_visual_031_live.py'
+      - '.github/workflows/aurora_visual_031_e2e.yml'
+permissions:
+  contents: read
+jobs:
+  verify-real-original-aurora:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Confirm real server-eye pixels and persistent visual record
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python tests/test_visual_031_live.py
