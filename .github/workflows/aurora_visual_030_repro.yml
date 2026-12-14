@@ -1,0 +1,42 @@
+name: Aurora Experiment 030 - multi-seed learning validation
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tests/visual_030_repeat.py'
+      - '.github/workflows/aurora_visual_030_repro.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  cross-seed-validation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download immutable real 3D observation evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-experiment-030-evidence
+          run-id: 49420793261
+          repository: SOL-ai-code/aurora-neural-worker
+          github-token: ${{ github.token }}
+          path: visual-lab-030
+      - name: Install pinned CPU neural trainer
+        run: |
+          python -m pip install --no-cache-dir "numpy==2.2.6" "Pillow==11.2.1"
+          python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.6.0"
+      - name: Repeat true-view image learning from five different initial neural weights
+        env:
+          PYTHONUNBUFFERED: "1"
+          OMP_NUM_THREADS: "2"
+        run: python tests/visual_030_repeat.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aurora-030-multiseed-evidence
+          path: visual-lab-030/
+          retention-days: 30
