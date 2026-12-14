@@ -1,0 +1,88 @@
+name: Aurora 025-C Live End-to-End Verification
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/verify-live-025c.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  live-verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install image-only test dependency
+        run: python -m pip install Pillow==11.2.1
+      - name: Verify actual Railway checkpoint and Supabase status, then image observe and visitor-scoped recall
+        run: |
+          python - <<'PY'
+          import base64,io,json,urllib.request,urllib.error
+          from PIL import Image,ImageDraw
+          base="https://aurora-neural-worker-production.up.railway.app/api/"
+          edge="https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-v2-public"
+          sha="d35d79b544727efac54ec1a713a767788a52bf5c67b6be00b82a966ddd35a304"
+          def get(url):
+              with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"Aurora-025C-Live-Safety-Test"}),timeout=25) as r:
+                  return json.load(r)
+          def post(url,body):
+              data=json.dumps(body).encode()
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(url,data=data,method="POST",headers={"Content-Type":"application/json","User-Agent":"Aurora-025C-Live-Safety-Test"}),timeout=55) as r:
+                      return json.load(r)
+              except urllib.error.HTTPError as e:
+                  raise RuntimeError(f"POST failed {e.code}: {e.read(1300)!r}") from e
+          health=get(base+"health")
+          assert health["vision_025c_loaded"] is True,health
+          assert health["vision_025c_sha256"]==sha
+          assert health["dialogue_model_loaded"] is True
+          assert health["model_loaded"] is True
+          assert health["visual_memory_mixing_allowed"] is False
+          status=get(edge+"?action=status")
+          assert status["visual_model_connected"] is True,status
+          assert status["visual_checkpoint_sha256"]==sha
+          im=Image.new("RGB",(320,224),(243,245,240))
+          dr=ImageDraw.Draw(im)
+          # A basic illustrated lesson scene with a consistent dark Aurora
+          # silhouette, red ball and a pale ground. This is not an accuracy
+          # certification for arbitrary camera photos.
+          dr.ellipse((69,30,116,77),fill=(35,45,53))
+          dr.rounded_rectangle((76,74,109,167),8,fill=(35,45,53))
+          dr.line((78,106,52,139),fill=(35,45,53),width=11)
+          dr.line((107,106,146,126),fill=(35,45,53),width=11)
+          dr.ellipse((179,122,239,182),fill=(220,45,52))
+          dr.line((0,198,320,198),fill=(156,165,158),width=2)
+          buffer=io.BytesIO();im.save(buffer,format="PNG")
+          encoded=base64.b64encode(buffer.getvalue()).decode("ascii")
+          ask="What color is the ball?"
+          visual=post(base+"visual/observe",{"image_b64":encoded,"question":ask})
+          assert visual["model"]=="aurora-025c-visual-lessons"
+          assert visual["checkpoint_sha256"]==sha
+          assert visual["mental_image"]["basis"]=="aurora-025c-visual-lessons"
+          assert visual["mental_image"]["shape"]==[16,96]
+          recalled=post(base+"visual/recall",{"visual_memory":visual["mental_image"],"question":ask})
+          assert recalled["answer"]==visual["answer"]
+          visitor="aurora-e2e-test-025c-20261214"
+          observed=post(edge+"?action=observe",{"image_b64":encoded,"message":ask,"visitor_id":visitor})
+          assert observed["model_connected"] is True, observed
+          assert observed["mental_image_saved"] is True, observed
+          assert observed["visual_basis"]=="aurora-025c-visual-lessons"
+          follow=post(edge+"?action=chat",{"visitor_id":visitor,"message":ask,"visual_focus":True})
+          assert follow["model"]=="aurora-025c-visual-lessons", follow
+          assert follow["visual_memory_basis"]=="aurora-025c-visual-lessons", follow
+          assert follow["answer"]==observed["answer"],follow
+          print("AURORA025C_LIVE_E2E_PASS",json.dumps({
+              "worker_visual_checksum":sha,
+              "017_preserved":health["model_loaded"],
+              "022_preserved":health["dialogue_model_loaded"],
+              "visual_observe":visual["answer"],
+              "visual_recall":recalled["answer"],
+              "supabase_saved_run":observed["run_id"],
+              "supabase_follow_up_answer":follow["answer"],
+              "test_visitor_id":visitor,
+              "no_raw_image_persisted":observed["image_stored"] is False
+          }))
+          PY
