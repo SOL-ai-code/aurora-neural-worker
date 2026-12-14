@@ -7,11 +7,20 @@ const API='https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-room-phy
 const byId=id=>document.getElementById(id);
 const msg=s=>{byId('status').textContent=s};
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+// The Supabase room is measured in grid units, not metres.
+// Keep the original run untouched; convert at rendering/physics boundary.
+const GRID_METRES=.25, BLOCK_METRES=.085;
+const ROOM_W=26*GRID_METRES, ROOM_D=18*GRID_METRES, ROOM_H=2.65;
+const collisionFootprint=[];
+function canStand(x,z){
+ if(x<.22||z<.22||x>ROOM_W-.22||z>ROOM_D-.22)return false;
+ return !collisionFootprint.some(b=>Math.abs(x-b.x)<b.w/2+.19&&Math.abs(z-b.z)<b.d/2+.19);
+}
 const scene=new THREE.Scene();
 scene.background=new THREE.Color(0xb6c4cc);
-scene.fog=new THREE.Fog(0xb6c4cc,32,60);
-const camera=new THREE.PerspectiveCamera(56,window.innerWidth/window.innerHeight,.08,100);
-camera.position.set(18,13,25);
+scene.fog=new THREE.Fog(0xb6c4cc,9,20);
+const camera=new THREE.PerspectiveCamera(56,window.innerWidth/window.innerHeight,.025,35);
+camera.position.set(5.3,3.5,6.1);
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.setSize(window.innerWidth,window.innerHeight);
@@ -22,14 +31,14 @@ renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 byId('world').appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);
-controls.target.set(12,1,8);controls.maxPolarAngle=Math.PI*.49;
-controls.minDistance=2.2;controls.maxDistance=45;
+controls.target.set(ROOM_W/2,.9,ROOM_D/2);controls.maxPolarAngle=Math.PI*.49;
+controls.minDistance=.65;controls.maxDistance=15;
 controls.enableDamping=true;controls.dampingFactor=.08;controls.update();
 scene.add(new THREE.HemisphereLight(0xf7f1e6,0x8e9faa,1.9));
 const sun=new THREE.DirectionalLight(0xffedcb,2.6);
-sun.position.set(4,15,11);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
-sun.shadow.camera.left=-26;sun.shadow.camera.right=26;
-sun.shadow.camera.top=23;sun.shadow.camera.bottom=-23;sun.shadow.bias=-.0006;scene.add(sun);
+sun.position.set(2.6,7,5.1);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+sun.shadow.camera.left=-8;sun.shadow.camera.right=8;
+sun.shadow.camera.top=8;sun.shadow.camera.bottom=-8;sun.shadow.bias=-.00025;scene.add(sun);
 const world=new CANNON.World({gravity:new CANNON.Vec3(0,-9.81,0)});
 world.broadphase=new CANNON.SAPBroadphase(world);
 world.solver.iterations=12;world.allowSleep=true;
@@ -49,81 +58,99 @@ function makeSphere(radius,material,x,y,z,parent=scene) {
 }
 function obstacle(x,y,z,w,h,d) {
  const b=new CANNON.Body({mass:0,shape:new CANNON.Box(new CANNON.Vec3(w/2,h/2,d/2))});
- b.position.set(x,y,z);world.addBody(b);return b;
+ b.position.set(x,y,z);world.addBody(b);collisionFootprint.push({x,z,w,d});return b;
 }
-const floor=makeBox(26,.2,18,mat(0xc9b9a7),13,-.14,9);
+const floor=makeBox(ROOM_W,.08,ROOM_D,mat(0xc9b9a7),ROOM_W/2,-.08,ROOM_D/2);
 floor.castShadow=false;
 const ground=new CANNON.Body({mass:0,shape:new CANNON.Plane()});
 ground.quaternion.setFromEuler(-Math.PI/2,0,0);world.addBody(ground);
-for(const [x,z,w,d] of [[13,0,26,.16],[13,18,26,.16],[0,9,.16,18],[26,9,.16,18]]) {
- if(w===26){makeBox(w,4,d,cream,x,2,z);obstacle(x,2,z,w,4,d);}
- else{makeBox(w,4,d,cream,x,2,z);obstacle(x,2,z,w,4,d);}
+for(const [x,z,w,d] of [
+ [ROOM_W/2,0,ROOM_W,.09],[ROOM_W/2,ROOM_D,ROOM_W,.09],
+ [0,ROOM_D/2,.09,ROOM_D],[ROOM_W,ROOM_D/2,.09,ROOM_D]]) {
+ makeBox(w,ROOM_H,d,cream,x,ROOM_H/2,z);
+ obstacle(x,ROOM_H/2,z,w,ROOM_H,d);
 }
-const ceiling=makeBox(26,.08,18,mat(0xf5f1e9),13,4.04,9);
+const ceiling=makeBox(ROOM_W,.07,ROOM_D,mat(0xf5f1e9),
+ ROOM_W/2,ROOM_H+.04,ROOM_D/2);
 ceiling.visible=false;
 function rug(x,z,w,d,color) {
  const o=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(color));
  o.rotation.x=-Math.PI/2;o.position.set(x,.014,z);scene.add(o);o.receiveShadow=true;
 }
-rug(6,12,7,5,0x9db6a7);rug(19,4,5,4,0xdfbfa2);rug(22,10,5,4,0xb7acbf);
-function station(name,x,z){
+rug(1.5,3.05,1.65,1.10,0x9db6a7);
+rug(4.5,1.0,1.3,.95,0xdfbfa2);
+rug(5.65,2.5,.92,.88,0xb7acbf);
+function station(name,x,z) {
  if(name==='art_table'){
-  makeBox(2.9,.13,1.6,lightWood,x,.77,z);
-  for(const a of [-1.2,1.2])for(const b of [-.57,.57])makeBox(.13,.7,.13,wood,x+a,.39,z+b);
-  obstacle(x,.4,z,2.8,.75,1.6);
+  makeBox(1.1,.05,.62,lightWood,x,.73,z);
+  for(const a of [-.46,.46])for(const b of [-.24,.24])
+    makeBox(.045,.66,.045,wood,x+a,.37,z+b);
+  obstacle(x,.4,z,1.1,.8,.62);
  }else if(name==='low_shelf'){
-  makeBox(3.4,2.2,.55,wood,x,1.1,z);
-  for(const yy of [.3,.85,1.45])makeBox(3.4,.09,.7,lightWood,x,yy,z-.06);
-  obstacle(x,1.1,z,3.4,2.2,.7);
+  makeBox(1.04,1.4,.34,wood,x,.70,z);
+  for(const y of [.3,.7,1.1])makeBox(1.02,.045,.34,lightWood,x,y,z);
+  obstacle(x,.7,z,1.04,1.4,.34);
  }else if(name==='music_corner'){
-  makeBox(2.5,.13,.8,navy,x,.85,z);
-  for(let i=0;i<17;i++)makeBox(.12,.028,.38,mat(i%7<5?0xf7f7f0:0x343946),x-1.08+i*.13,.93,z-.04);
-  for(const a of [-1,1])makeBox(.12,.77,.12,wood,x+a,.42,z);
+  makeBox(.9,.05,.39,navy,x,.73,z);
+  for(let i=0;i<14;i++)makeBox(.047,.02,.20,mat(i%7<5?0xf7f7f0:0x343946),
+     x-.40+i*.061,.77,z);
+  for(const a of [-.37,.37])makeBox(.05,.67,.05,wood,x+a,.37,z);
  }else if(name==='reading_nook'){
-  makeBox(2,.35,1.5,mat(0x8f9fa8),x,.35,z);
-  makeBox(2,1.15,.23,mat(0x8f9fa8),x,.78,z+.68);
+  makeBox(.83,.25,.58,mat(0x8f9fa8),x,.25,z);
+  makeBox(.83,.63,.09,mat(0x8f9fa8),x,.43,z+.26);
+  obstacle(x,.36,z,.83,.72,.58);
  }else if(name==='drawing_easel'){
-  const panel=makeBox(1.4,1.7,.06,mat(0xede1c5),x,1.4,z);
-  panel.rotation.x=-.16;makeBox(.13,2,.13,wood,x-.5,1,z+.15);
-  makeBox(.13,2,.13,wood,x+.5,1,z+.15);
+  const board=makeBox(.63,.74,.03,mat(0xede1c5),x,1.01,z);
+  board.rotation.x=-.12;
+  for(const a of [-.25,.25])makeBox(.045,1.22,.045,wood,x+a,.61,z+.1);
  }
 }
 function decor(){
- // Windows face garden, shown as 3D glass panes in the existing wall.
- for(const x of [6.2,20.4]){
-   makeBox(3,1.55,.05,mat(0xffffff),x,2.55,17.87);
-   makeBox(2.75,1.35,.057,glass,x,2.55,17.82);
-   makeBox(.06,1.35,.12,wood,x,2.55,17.72);
-   makeBox(2.75,.06,.12,wood,x,2.55,17.72);
+ for(const x of [1.55,4.95]){
+  makeBox(1.1,.86,.04,mat(0xf5f4ed),x,1.64,ROOM_D-.07);
+  makeBox(1.01,.77,.05,glass,x,1.64,ROOM_D-.10);
+  makeBox(.035,.77,.06,wood,x,1.64,ROOM_D-.13);
+  makeBox(1.01,.035,.06,wood,x,1.64,ROOM_D-.13);
  }
- // Bed and its collision volume.
- makeBox(3.1,.42,2.15,wood,4,.4,4);
- makeBox(2.93,.28,1.95,mat(0xb7c1c4),4,.73,4);
- makeBox(2.9,.07,1.2,mat(0xb5a5c6),4,.89,4.38);
- obstacle(4,.5,4,3.1,1,2.15);
- // Art supplies and furniture from saved room feature coordinates.
- station('art_table',18,4);station('low_shelf',22,3);
- station('music_corner',18,12);station('reading_nook',23,10);
- station('drawing_easel',22,6);
+ // Human-size bed, not toy-block-size.
+ makeBox(1.86,.30,.95,wood,1.1,.30,.89);
+ makeBox(1.78,.19,.89,mat(0xb7c1c4),1.1,.52,.89);
+ makeBox(1.70,.04,.60,mat(0xb5a5c6),1.1,.64,1.04);
+ obstacle(1.1,.38,.89,1.86,.76,.95);
+ station('art_table',4.5,1.0);
+ station('low_shelf',5.5,.76);
+ station('music_corner',4.5,3.0);
+ station('reading_nook',5.8,2.5);
+ station('drawing_easel',5.5,1.5);
 }
 decor();
 
-// One actual reflector: no fake mirrored avatar clone.
-const mirrorFrame=makeBox(2.8,3,.11,wood,8.5,1.68,.18);
-const mirror=new Reflector(new THREE.PlaneGeometry(2.52,2.72),{
+// Actual reflector for the one physical Aurora avatar.
+makeBox(1.13,2.03,.07,wood,2.08,1.24,.13);
+const mirror=new Reflector(new THREE.PlaneGeometry(1.02,1.91),{
  textureWidth:512,textureHeight:512,clipBias:.003,color:0x8f9295
 });
-mirror.position.set(8.5,1.68,.27);scene.add(mirror);
-// Wardrobe is a spatial item, independent of her physical identity.
-const wardrobe=makeBox(2.5,2.9,.85,wood,12,1.45,1.0);
-makeBox(1.14,2.5,.07,lightWood,11.4,1.5,1.48);
-makeBox(1.14,2.5,.07,lightWood,12.6,1.5,1.48);
-makeSphere(.07,gold,11.86,1.5,1.53);makeSphere(.07,gold,12.14,1.5,1.53);
-obstacle(12,1.45,1,2.5,2.9,.85);
+mirror.position.set(2.08,1.24,.18);scene.add(mirror);
+// Wardrobe is adult-sized and separated from the core face identity.
+makeBox(1.05,2.05,.48,wood,3.33,1.03,.40);
+makeBox(.46,1.84,.045,lightWood,3.08,1.02,.65);
+makeBox(.46,1.84,.045,lightWood,3.58,1.02,.65);
+makeSphere(.026,gold,3.26,1.04,.67);
+makeSphere(.026,gold,3.40,1.04,.67);
+obstacle(3.33,1.03,.40,1.05,2.05,.48);
 
 // Procedural 3D avatar: inspired by portrait, not a generated rigged scan.
 const avatar=new THREE.Group();
-avatar.position.set(5,0,10);scene.add(avatar);
+avatar.position.set(5*GRID_METRES,0,10*GRID_METRES);
+avatar.scale.setScalar(.76); // ~1.68m tall, rather than 2.2 grid metres.
+scene.add(avatar);
+// Physical kinematic body for interactions with small rigid blocks.
+const playerBody=new CANNON.Body({
+ mass:0,type:CANNON.Body.KINEMATIC,
+ shape:new CANNON.Cylinder(.19,.19,1.52,12)
+});
+playerBody.position.set(avatar.position.x,.76,avatar.position.z);
+world.addBody(playerBody);
 const leftLeg=new THREE.Group(),rightLeg=new THREE.Group();
 leftLeg.position.set(-.17,.66,0);rightLeg.position.set(.17,.66,0);
 avatar.add(leftLeg,rightLeg);
