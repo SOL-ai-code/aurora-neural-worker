@@ -1,0 +1,133 @@
+name: Archive Aurora 024 Original Mental Imagery Neural Learning
+on:
+  push:
+    branches:
+      - research/experiment-024-mental-imagery-language
+    paths:
+      - .github/workflows/archive-024.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  preserve:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Retrieve tiny visual-memory language network (024-A)
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-experiment-024-native-imagery-speech
+          run-id: 49215130527
+          github-token: ${{ github.token }}
+          path: model/archived_024/base
+      - name: Retrieve word-to-original-visual-neural-image association (024-B)
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-experiment-024-word-to-visual-imagery
+          run-id: 49215254727
+          github-token: ${{ github.token }}
+          path: model/archived_024/words
+      - name: Retrieve temporal-event neural repair (024-C)
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-024-temporal-imagery-language
+          run-id: 49215372290
+          github-token: ${{ github.token }}
+          path: model/archived_024/temporal
+      - name: Retrieve initial visual-verbal shared language network (024-D)
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-024-visual-verbal-unified-learning
+          run-id: 49215492925
+          github-token: ${{ github.token }}
+          path: model/archived_024/bridge
+      - name: Retrieve visual scene transition imagination (024-E)
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-024-evolving-visual-mental-state
+          run-id: 49215781363
+          github-token: ${{ github.token }}
+          path: model/archived_024/state
+      - name: Retrieve full mental-imagery speaking re-train (024-F)
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-024-full-imagery-to-speech
+          run-id: 49215968202
+          github-token: ${{ github.token }}
+          path: model/archived_024/full
+      - name: Verify training provenance and preserve every success and failure
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import hashlib, json, shutil
+          root=Path('model/archived_024')
+          dest=Path('model/checkpoints')
+          reports=Path('model/reports')
+          dest.mkdir(parents=True,exist_ok=True)
+          reports.mkdir(parents=True,exist_ok=True)
+          items=[
+            ('base','mental_language_024.pt','metrics_024.json','model_checkpoint_sha256','mental_language_024.pt','metrics_024.json'),
+            ('words','imagination_024.pt','metrics_imagination_024.json','checkpoint_sha256','imagination_024.pt','metrics_imagination_024.json'),
+            ('temporal','mental_language_024_temporal.pt','metrics_024_temporal.json','checkpoint_sha256','mental_language_024_temporal.pt','metrics_024_temporal.json'),
+            ('bridge','mental_language_024_bridge.pt','metrics_024_bridge.json','checksum','mental_language_024_bridge.pt','metrics_024_bridge.json'),
+            ('state','mental_state_024.pt','metrics_024_state.json','checkpoint_sha256','mental_state_024.pt','metrics_024_state.json'),
+            ('full','mental_language_024_bridge.pt','metrics_024_bridge.json','checksum','mental_language_024_full_trial.pt','metrics_024_full_trial.json')
+          ]
+          metadata={}
+          def sha(file):return hashlib.sha256(file.read_bytes()).hexdigest()
+          for folder,model,metric,field,final_model,final_metric in items:
+              source=root/folder/model
+              report=root/folder/metric
+              assert source.is_file() and report.is_file(),(folder,source,report)
+              record=json.loads(report.read_text())
+              digest=sha(source)
+              assert record[field]==digest,(folder,record.get(field),digest)
+              assert record.get('external_pretrained_LLM_used',record.get('external_llm_used',False)) is False
+              shutil.copy2(source,dest/final_model)
+              shutil.copy2(report,reports/final_metric)
+              metadata[folder]=record
+              print('AURORA024_ARCHIVE_SOURCE_VERIFIED',folder,digest,flush=True)
+          a=metadata['base'];b=metadata['words'];c=metadata['temporal']
+          d=metadata['bridge'];e=metadata['state'];f=metadata['full']
+          assert a['trainable_weights']==90146
+          assert b['trainable_weights']==19408 and b['gate_passed']
+          assert e['state_model_weights']==16512
+          assert a['frozen_visual_checkpoint_sha256']==b['frozen_original_visual_encoder_sha256']==e['frozen_visual_encoder_sha256']
+          assert c['parent_sha256']==a['model_checkpoint_sha256']
+          assert d['baseline_spoken_memory']['nonconstant_accuracy']<d['trained_spoken_imagery']['nonconstant_accuracy'] or not d['research_gate_passed']
+          assert f['baseline_spoken_memory']['nonconstant_accuracy']>f['trained_spoken_imagery']['nonconstant_accuracy']
+          assert f['state_predictor_sha256']==e['checkpoint_sha256']
+          assert f['test_novel_spoken_event_word_order']
+          assert f['external_pretrained_LLM_used'] is False
+          selection={
+            'experiment':'024',
+            'authoritative_architecture':'spoken words -> 024-B visual imagery -> 024-E learned visual state -> 024-D small visual memory language',
+            'no_other_LLM_used':True,
+            'visual_encoder_sha256':a['frozen_visual_checkpoint_sha256'],
+            'trainable_module_weights':90146+19408+16512,
+            'retained_research_language':'model/checkpoints/mental_language_024_bridge.pt',
+            'retained_words_to_image':'model/checkpoints/imagination_024.pt',
+            'retained_state_imagination':'model/checkpoints/mental_state_024.pt',
+            'full_candidate_rejected':True,
+            'full_eval_unchanged_speech':f['baseline_spoken_memory']['nonconstant_accuracy'],
+            'full_eval_retrained_speech':f['trained_spoken_imagery']['nonconstant_accuracy'],
+            'memory_blank_ablation_candidate':f['blank_mental_memory']['nonconstant_accuracy'],
+            'research_only':True,
+            'production_model_unchanged':True,
+            'limitations':'Synthetic small-world image and language only, not open-conversation or middle-school equivalence.'
+          }
+          (reports/'selection_024.json').write_text(json.dumps(selection,indent=2)+'\n')
+          print('AURORA024_ALL_WEIGHTS_ARCHIVED',json.dumps(selection),flush=True)
+          PY
+      - name: Commit stable, independently verified experiment checkpoints
+        run: |
+          git config user.name "Aurora Mental Imagery Research"
+          git config user.email "actions@users.noreply.github.com"
+          git add model/checkpoints/mental_language_024.pt model/checkpoints/imagination_024.pt
+          git add model/checkpoints/mental_language_024_temporal.pt model/checkpoints/mental_language_024_bridge.pt
+          git add model/checkpoints/mental_state_024.pt model/checkpoints/mental_language_024_full_trial.pt
+          git add model/reports/metrics_024*.json model/reports/metrics_imagination_024.json model/reports/selection_024.json
+          git commit -m "Archive Aurora 024 original visual mental-language weights and fully disclosed blind tests [skip ci]"
+          git push origin HEAD:research/experiment-024-mental-imagery-language
