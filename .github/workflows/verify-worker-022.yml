@@ -1,0 +1,74 @@
+name: Aurora 022 - Verify Dialogue Worker and Memory Continuity
+on:
+  push:
+    branches:
+      - research/experiment-022-conversation
+    paths:
+      - worker/dialogue_022.py
+      - worker/aurora_engine.py
+      - worker/main.py
+      - .github/workflows/verify-worker-022.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU model runtime
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install -r requirements.txt
+      - name: Restore unchanged visual memory encoder
+        run: python -m zipfile -e model_weights.zip model/
+      - name: Smoke test neural decoder route and safe checkpoint hot swapping
+        run: |
+          python - <<'PY'
+          import hashlib
+          import io
+          from unittest.mock import patch
+          import torch
+          from model import dialogue_022 as d
+          from worker import main
+          from worker.dialogue_022 import DialogueInference022
+          buf=io.BytesIO()
+          torch.save({'model':d.Dialogue022().state_dict(),'experiment':'022',
+                     'vocabulary':d.VOC},buf)
+          blob=buf.getvalue()
+          class Data:
+              headers={'ETag':'"experiment-022-test"'}
+              def __enter__(self):return self
+              def __exit__(self,*args):return False
+              def read(self,amount):return blob[:amount]
+          e=main.engine()
+          visual_sha=e.sha256
+          with patch('urllib.request.urlopen',return_value=Data()):
+              loaded=e.refresh_dialogue_if_available(force=True)
+          assert loaded and e.dialogue is not None
+          assert e.dialogue.checkpoint_sha256==hashlib.sha256(blob).hexdigest()
+          memory=e.new_episode(1234567)[0]
+          assert memory.shape==(16,96)
+          answer=e.chat_answer(memory,"hello aurora",[])
+          assert answer['model']=="experiment-022"
+          serialized=e.encode_memory(memory)
+          payload=main.DialogueQuestion(question="hello aurora",
+              memory=main.MemoryCode(**serialized),
+              context=[main.ChatTurn(role="user",body="my name is maya .")])
+          route=main.chat(payload)
+          assert route['model']=="experiment-022"
+          visual=e.chat_answer(memory,"who has the ball at the end?",[])
+          assert visual['model']!="experiment-022"
+          assert e.sha256==visual_sha
+          # A malformed checkpoint must not overwrite a working neural model.
+          class Corrupt(Data):
+              def read(self,amount):return b'broken'
+          with patch('urllib.request.urlopen',return_value=Corrupt()):
+              assert not e.refresh_dialogue_if_available(force=True)
+          assert e.dialogue.checkpoint_sha256==hashlib.sha256(blob).hexdigest()
+          print('AURORA_022_WORKER_SMOKE_PASS')
+          PY
