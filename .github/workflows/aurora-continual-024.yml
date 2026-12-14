@@ -1,7 +1,5 @@
 name: Aurora 024 - Continual Mental Imagery Learning Only
 on:
-  schedule:
-    - cron: "6,21,36,51 * * * *"
   push:
     branches: [main]
     paths: [".github/workflows/aurora-continual-024.yml"]
