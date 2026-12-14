@@ -1,0 +1,60 @@
+name: Aurora Experiment 022 - Train Conversational Neural Memory
+on:
+  push:
+    branches:
+      - research/experiment-022-conversation
+    paths:
+      - model/dialogue_022.py
+      - model/train_dialogue_022.py
+      - .github/workflows/experiment-022.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU neural dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6 pillow==11.2.1
+      - name: Verify source and neural conversation tensor compatibility
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import torch
+          import dialogue_022 as d
+          samples=d.examples(9022,20,"train")
+          test=d.examples(9023,20,"blind")
+          assert len(d.VOC)>70 and len(d.TASKS)==10
+          assert len(samples)==len(test)==20
+          assert set(samples[i]["task"] for i in range(10))==set(d.TASKS)
+          assert any(x["corrected"] for x in d.examples(45,120))
+          x,y=d.batch(samples[:3])
+          m=d.Dialogue022()
+          with torch.no_grad():
+              pred=m(x,y)
+              generated,_=m.generate(x[:1])
+          assert pred.shape==(3,d.MAX_TGT-1,len(d.VOC))
+          assert generated.ndim==2
+          assert all(set(d.SLOTS[k]["queries"]).isdisjoint(d.SLOTS[k]["blind"]) for k in d.SLOTS)
+          print("AURORA_022_SMOKE_PASS",len(d.VOC))
+          PY
+      - name: Train and blind-test conversational neural model
+        run: |
+          PYTHONPATH=model:. python -u model/train_dialogue_022.py --train 4500 --validation 700 --test 1000 --epochs 8 --steps 145 --batch 64
+      - name: Upload complete independent checkpoint and blind metrics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-experiment-022-dialogue
+          path: model/results_022/
+          retention-days: 30
+          if-no-files-found: warn
