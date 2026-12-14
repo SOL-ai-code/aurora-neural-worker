@@ -1,0 +1,119 @@
+name: Aurora 024 - Continual Mental Imagery Learning Only
+on:
+  schedule:
+    - cron: "6,21,36,51 * * * *"
+  push:
+    branches: [main]
+    paths: [".github/workflows/aurora-continual-024.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: aurora-single-imagery-brain-024
+  cancel-in-progress: false
+jobs:
+  learn:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: research/experiment-024-mental-imagery-language
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install original Aurora CPU neural and visual dependencies only
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6 pillow==11.2.1
+      - name: Restore frozen original Aurora 017 imagery encoder
+        run: |
+          python -m zipfile -e model_weights.zip model/
+          test -s model/qa_continued_017.pt
+      - name: Assert three learned modules are all Aurora, not other LLMs
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import torch,json
+          from pathlib import Path
+          import mental_language_024 as l
+          import imagination_024 as w
+          import mental_state_024 as s
+          from worker.aurora_engine import AuroraEngine
+          report=json.loads(Path('model/reports/selection_024.json').read_text())
+          original=AuroraEngine()
+          assert report['no_other_LLM_used'] and original.sha256==report['visual_encoder_sha256']
+          a=torch.load('model/checkpoints/mental_language_024_bridge.pt',weights_only=True,map_location='cpu')
+          b=torch.load('model/checkpoints/imagination_024.pt',weights_only=True,map_location='cpu')
+          c=torch.load('model/checkpoints/mental_state_024.pt',weights_only=True,map_location='cpu')
+          assert a['experiment']=='024-visual-verbal-bridge'
+          assert b['experiment']=='024-image-language-alignment'
+          assert c['experiment']=='024-mental-state-transitions'
+          assert a['pretrained_external_llm'] is False and b['external_LLM_weights_used'] is False and c['external_pretrained_LLM_used'] is False
+          assert l.trainable_parameters(l.MentalImageryLanguage024())+w.parameter_count(w.VisualImagination024())+s.weight_count(s.MentalStateTransition024())==126066
+          print('AURORA024_SCHEDULE_SAFE_IMAGE_BRAIN',flush=True)
+          PY
+      - name: Learn from new image episodes through word-evoked visual memories
+        run: |
+          PYTHONPATH=model:. python -u model/train_bridge_024.py --language model/checkpoints/mental_language_024_bridge.pt --imagination model/checkpoints/imagination_024.pt --state model/checkpoints/mental_state_024.pt --run-id "$GITHUB_RUN_ID" --blind-set second --train-worlds 180 --val-worlds 45 --test-worlds 60 --epochs 4 --updates 100 --batch 48
+      - name: Save all positive and negative blind-image test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-024-cycle-${{ github.run_id }}
+          path: model/results_024_bridge/
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Accept only better IMAGE-GROUNDED research weights
+        if: success()
+        run: |
+          set -eu
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          root=Path('model/results_024_bridge')
+          m=json.loads((root/'metrics_024_bridge.json').read_text())
+          active=Path('model/checkpoints/mental_language_024_bridge.pt')
+          candidate=root/'mental_language_024_bridge.pt'
+          sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
+          assert m['parent_sha256']==sha(active)
+          assert m['checksum']==sha(candidate)
+          assert m['external_pretrained_LLM_used'] is False
+          before=m['baseline_spoken_memory']['nonconstant_accuracy']
+          after=m['trained_spoken_imagery']['nonconstant_accuracy']
+          visual_before=m['baseline_visual']['nonconstant_accuracy']
+          visual_after=m['trained_visual']['nonconstant_accuracy']
+          allow=bool(after>=before+.015 and after>=.46
+            and visual_after>=visual_before-.045
+            and m['imagery_vs_blank_gap']>=.10
+            and m['imagery_vs_wrong_episode_gap']>=.08
+            and m['neural_word_generation']['sentence_matches_predicted_class']>=.75)
+          (root/'promotion.json').write_text(json.dumps({
+             'accepted':allow,'source_sha256':sha(active),
+             'before':before,'after':after},indent=2)+'\n')
+          if allow:
+              active.write_bytes(candidate.read_bytes())
+              print('AURORA024_SCHEDULE_BETTER_RESEARCH',before,after,flush=True)
+          else:print('AURORA024_SCHEDULE_REJECTED',before,after,flush=True)
+          PY
+          if git diff --quiet -- model/checkpoints/mental_language_024_bridge.pt; then
+            echo "Existing Aurora mental-image language remains strongest."
+            exit 0
+          fi
+          git config user.name "Aurora Mental Imagery Research"
+          git config user.email "actions@users.noreply.github.com"
+          git add model/checkpoints/mental_language_024_bridge.pt
+          git commit -m "Improve single Aurora's mental-image speech checkpoint [skip ci]"
+          git fetch origin research/experiment-024-mental-imagery-language
+          REMOTE_SHA="$(git show origin/research/experiment-024-mental-imagery-language:model/checkpoints/mental_language_024_bridge.pt | sha256sum | cut -d' ' -f1)"
+          SOURCE_SHA="$(python -c 'import json;print(json.load(open("model/results_024_bridge/promotion.json"))["source_sha256"])')"
+          if [ "$REMOTE_SHA" != "$SOURCE_SHA" ]; then
+            echo "Another newer checkpoint exists; refusing stale update."
+            exit 0
+          fi
+          git pull --rebase origin research/experiment-024-mental-imagery-language
+          git push origin HEAD:research/experiment-024-mental-imagery-language
