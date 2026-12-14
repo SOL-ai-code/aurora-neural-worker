@@ -8,8 +8,12 @@ SENSOR="https://aurora-original-eye-sensor-031-production.up.railway.app"
 INGEST="https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-visual-memory-031"
 RUN="bd873088-c812-4392-9098-ba608f3a338a"
 def get(url):
- with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"Aurora-Original-Eye-031-QA"}),timeout=110) as response:
-  return response.status,json.load(response)
+ try:
+  with urllib.request.urlopen(urllib.request.Request(url,headers={"User-Agent":"Aurora-Original-Eye-031-QA"}),timeout=110) as response:
+   return response.status,json.load(response)
+ except urllib.error.HTTPError as err:
+  print("ORIGINAL_EYE_HTTP_ERROR",url,err.code,err.read(4000).decode("utf-8","replace"),flush=True)
+  raise
 def run():
  status,health=get(SENSOR+"/health")
  assert status==200 and health["run_id"]==RUN and health["can_act"] is False,health
