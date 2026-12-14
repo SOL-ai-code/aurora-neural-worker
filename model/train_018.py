@@ -40,7 +40,8 @@ def main():
     if min(opts.train_worlds,opts.val_worlds,opts.test_worlds,opts.epochs,opts.updates_per_epoch,opts.batch_size)<1:
         raise ValueError("Training settings must be positive")
     torch.set_num_threads(2)
-    np.random.seed(opts.seed);random.seed(opts.seed);torch.manual_seed(opts.seed)
+    # Legacy NumPy MT19937 requires a 32-bit seed; keep the full seed elsewhere.
+    np.random.seed(opts.seed % (2**32));random.seed(opts.seed);torch.manual_seed(opts.seed)
     out=Path(opts.out);out.mkdir(parents=True,exist_ok=True)
     model017=AuroraEngine()
     rng=np.random.default_rng(opts.seed)
