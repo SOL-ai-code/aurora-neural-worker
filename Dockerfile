@@ -6,6 +6,7 @@ RUN pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 
 COPY worker /app/worker
 COPY model/*.py /app/model/
 COPY model/checkpoints/language_020.pt /app/model/checkpoints/language_020.pt
+COPY model/checkpoints/dialogue_022.pt /app/model/checkpoints/dialogue_022.pt
 COPY model_weights.zip /app/model_weights.zip
 RUN python -m zipfile -e /app/model_weights.zip /app/model && rm /app/model_weights.zip
 ENV PYTHONUNBUFFERED=1
