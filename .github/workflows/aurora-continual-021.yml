@@ -1,4 +1,4 @@
-Aurora 021 - Archived Manual Visual Research
+name: Aurora 021 - Archived Manual Visual Research
 on:
   workflow_dispatch:
 permissions:
