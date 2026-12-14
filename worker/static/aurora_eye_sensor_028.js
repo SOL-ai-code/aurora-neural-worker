@@ -27,7 +27,7 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
     if(onStatus)onStatus(text);
   }
   function setPose(){
-    const eye=avatarRig.head.localToWorld(new T.Vector3(0,.115,-.192));
+    const eye=avatarRig.head.localToWorld((avatarRig.eyeOffset || new T.Vector3(0,.115,-.192)).clone());
     const orientation=new T.Quaternion();
     avatarRig.head.getWorldQuaternion(orientation);
     const forward=new T.Vector3(0,0,-1).applyQuaternion(orientation);
