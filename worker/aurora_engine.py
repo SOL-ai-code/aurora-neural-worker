@@ -19,6 +19,7 @@ import experiment_016 as ex
 import base_015 as b
 from .language_020 import Language020
 from .dialogue_022 import DialogueInference022
+from .vision_025 import VisualMemory025
 
 class AuroraEngine:
     def __init__(self):
@@ -65,6 +66,16 @@ class AuroraEngine:
                 self.dialogue = DialogueInference022(saved)
             except Exception as exc:
                 self.dialogue_error = type(exc).__name__ + ": " + str(exc)[:100]
+        # One Aurora gains a new versioned image-understanding pathway.
+        # NEVER feed its learned feature axes to the original 017 encoder.
+        self.vision025 = None
+        self.vision025_error = None
+        try:
+            self.vision025 = VisualMemory025(
+                BASE / "model" / "checkpoints" / "visual_lessons_025c.pt"
+            )
+        except Exception as exc:
+            self.vision025_error = type(exc).__name__ + ": " + str(exc)[:140]
 
 
     def refresh_language_if_available(self, force=False):
@@ -202,6 +213,18 @@ class AuroraEngine:
         # Until trained conversational weights exist, retain the validated 021
         # visual branch and its honest unsupported-question behavior.
         return self.answer(code,question)
+
+    def observe_visual(self, image_b64: str, question: str):
+        if self.vision025 is None:
+            return {"model": "aurora-025c-unavailable", "supported": False,
+                    "answer": "My visual learning network is temporarily unavailable."}
+        return self.vision025.observe(image_b64, question)
+
+    def recall_visual(self, memory, question: str):
+        if self.vision025 is None:
+            return {"model": "aurora-025c-unavailable", "supported": False,
+                    "answer": "My visual learning network is temporarily unavailable."}
+        return self.vision025.recall(memory, question)
 
     def questions(self):
         if self.language is not None:
