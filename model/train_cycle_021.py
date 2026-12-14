@@ -59,19 +59,16 @@ def draw_seeds(rng,count):
     from experiment_019 import paired_dataset  # noqa: F401 (seed lineage)
     ids20,_=train20.distinct_seeds(np.random.default_rng(20261216020),1630)
     prev=set(map(int,ids20))
-    # distinct_seeds from 020 already excludes 018/019 internally;
-    # explicitly include 018/019 for all 021 generated episode splits.
-    prev018=np.random.default_rng(20261214018).choice(
-        1900000000-1000000,size=590,replace=False).astype(np.int64)+1000000
-    prev.update(map(int,prev018))
-    from train_020 import distinct_seeds
-    # Reconstruct 019's 1280 seeds without also instantiating any model.
+    # Reconstruct 018 and 019 exactly as originally sampled. Do not
+    # accidentally skip 020 seeds while reproducing the older 019 sequence.
+    prev018=set(map(int,np.random.default_rng(20261214018).choice(
+        1900000000-1000000,size=590,replace=False).astype(np.int64)+1000000))
     oldrng=np.random.default_rng(20261215019)
     oldset=set()
     while len(oldset)<1280:
         x=int(oldrng.integers(1000000,1900000000))
-        if x not in prev and x not in oldset:oldset.add(x)
-    prev.update(oldset)
+        if x not in prev018 and x not in oldset:oldset.add(x)
+    prev.update(prev018|oldset)
     ids=[]
     while len(ids)<count:
         x=int(rng.integers(1000000,1900000000))
