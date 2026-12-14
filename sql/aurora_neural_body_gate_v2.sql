@@ -137,9 +137,20 @@ BEGIN
   END IF;
   SELECT max(created_at) INTO v_previous
     FROM aurora_v2.motor_goals
-    WHERE run_id=v_id AND outcome->>'controller_version'='neural_body_gate_v2';
+    WHERE run_id=v_id AND outcome->>'controller_version'='neural_body_gate_v2'
+      AND status IN ('active','completed');
   IF v_previous > clock_timestamp()-interval '10 minutes' THEN
     RETURN jsonb_build_object('status','neural_motor_refractory_window',
+       'no_action_forced',true);
+  END IF;
+  -- Do not let a transient physics/IK error trap her motor intent for
+  -- ten minutes; retain a short failure backoff instead of forcing a retry.
+  SELECT max(created_at) INTO v_previous
+    FROM aurora_v2.motor_goals
+    WHERE run_id=v_id AND outcome->>'controller_version'='neural_body_gate_v2'
+      AND status='failed';
+  IF v_previous > clock_timestamp()-interval '90 seconds' THEN
+    RETURN jsonb_build_object('status','recent_motor_failure_backoff',
        'no_action_forced',true);
   END IF;
 
