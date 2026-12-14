@@ -211,3 +211,12 @@ def world_self_view():
         return self_view(capture_room_state())
     except (ValueError, OSError, TimeoutError):
         raise HTTPException(503, "Original room self-view unavailable")
+
+@app.get("/api/world/self-learning-experiment")
+def self_learning_experiment():
+    """Runs a repeatable laboratory episode; never changes original world."""
+    from .self_model_026 import run_experiment
+    try:
+        return run_experiment()
+    except (ValueError, OSError, TimeoutError):
+        raise HTTPException(503, "Original body sensor unavailable")
