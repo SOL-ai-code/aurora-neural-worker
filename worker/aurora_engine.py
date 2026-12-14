@@ -18,6 +18,7 @@ sys.path.insert(0, str(BASE / 'model'))
 import experiment_016 as ex
 import base_015 as b
 from .language_020 import Language020
+from .dialogue_022 import DialogueInference022
 
 class AuroraEngine:
     def __init__(self):
@@ -48,6 +49,23 @@ class AuroraEngine:
             "https://raw.githubusercontent.com/SOL-ai-code/"
             "aurora-neural-worker/main/model/checkpoints/language_020.pt"
         )
+        # Experiment 022 adds a trainable dialogue subsystem inside this same
+        # Aurora process. The visual encoder and existing history are untouched.
+        self.dialogue = None
+        self.dialogue_error = None
+        self._dialogue_etag = None
+        self._dialogue_last_poll = time.monotonic()-290
+        self._dialogue_remote_url = (
+            "https://raw.githubusercontent.com/SOL-ai-code/"
+            "aurora-neural-worker/main/model/checkpoints/dialogue_022.pt"
+        )
+        saved = BASE / "model" / "checkpoints" / "dialogue_022.pt"
+        if saved.exists():
+            try:
+                self.dialogue = DialogueInference022(saved)
+            except Exception as exc:
+                self.dialogue_error = type(exc).__name__ + ": " + str(exc)[:100]
+
 
     def refresh_language_if_available(self, force=False):
         """Check the public GitHub approved checkpoint, without creating a second Aurora.
@@ -94,6 +112,36 @@ class AuroraEngine:
         return False
 
 
+    def refresh_dialogue_if_available(self, force=False):
+        """Load only a complete 022 neural dialogue checkpoint and swap atomically."""
+        now=time.monotonic()
+        if not force and now-self._dialogue_last_poll<300:
+            return False
+        self._dialogue_last_poll=now
+        headers={"User-Agent":"Aurora-Dialogue-Research/1.0","Cache-Control":"no-cache"}
+        if self._dialogue_etag: headers["If-None-Match"]=self._dialogue_etag
+        try:
+            request=urllib.request.Request(self._dialogue_remote_url,headers=headers)
+            with urllib.request.urlopen(request,timeout=5) as response:
+                data=response.read(5_000_001)
+                etag=response.headers.get("ETag")
+            if len(data)>5_000_000:raise ValueError("Dialogue checkpoint exceeds size limit")
+            if self.dialogue and hashlib.sha256(data).hexdigest()==self.dialogue.checkpoint_sha256:
+                self._dialogue_etag=etag
+                return False
+            loaded=DialogueInference022.from_bytes(data)
+            self.dialogue=loaded
+            self.dialogue_error=None
+            self._dialogue_etag=etag
+            return True
+        except urllib.error.HTTPError as exc:
+            if exc.code==304:return False
+            self.dialogue_error="GitHub HTTP "+str(exc.code)
+        except Exception as exc:
+            self.dialogue_error=type(exc).__name__+": "+str(exc)[:110]
+        return False
+
+
     def new_episode(self, seed: int):
         # Separate Aurora history. Nothing is sampled from Sol or old Aurora states.
         events = b.event_sequence(seed, 73, 16)
@@ -137,6 +185,19 @@ class AuroraEngine:
         with torch.no_grad():
             _, words = self.model.speak(torch.from_numpy(code.astype(np.float32))[None],torch.from_numpy(q)[None])
         return {'answer': ex.decode(words[0].numpy()), 'supported': True, 'question_type': task, 'confidence': None}
+
+    def chat_answer(self, code: np.ndarray, question: str, context):
+        # Routing selects the neural sub-network; neither branch retrieves
+        # an answer template from source code at inference time.
+        self.refresh_dialogue_if_available()
+        tokens=set(__import__("re").findall(r"[a-z]+",str(question).lower()))
+        if tokens.intersection({"ada","ben","cara","ball","book"}):
+            return self.answer(code,question)
+        if self.dialogue is not None:
+            return self.dialogue.answer(question,context)
+        # Until trained conversational weights exist, retain the validated 021
+        # visual branch and its honest unsupported-question behavior.
+        return self.answer(code,question)
 
     def questions(self):
         if self.language is not None:
