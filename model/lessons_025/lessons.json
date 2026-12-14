@@ -1,0 +1,2510 @@
+{
+  "project": "Aurora image grounded language lessons",
+  "experiment": "025",
+  "count": 50,
+  "identity": "consistent gender-neutral solid-black preteen silhouette, hoodie, jeans, rounded hair",
+  "no_pretrained_llm": true,
+  "no_captions_inside_images": true,
+  "split": "canonical plus 4 training variants and 2 held-out variants per lesson",
+  "lessons": [
+    {
+      "id": "01",
+      "goal": "Red ball",
+      "teach": [
+        "This is a red ball.",
+        "Aurora sees the red ball."
+      ],
+      "questions": [
+        {
+          "question": "What color is the ball?",
+          "answer": "red"
+        },
+        {
+          "question": "What object does Aurora see?",
+          "answer": "ball"
+        }
+      ],
+      "focus": "object, red",
+      "images": [
+        {
+          "file": "images/aurora_01_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_01_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_01_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_01_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_01_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_01_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_01_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "goal": "Yellow cup",
+      "teach": [
+        "This is a yellow cup.",
+        "Aurora sees the yellow cup."
+      ],
+      "questions": [
+        {
+          "question": "What color is the cup?",
+          "answer": "yellow"
+        },
+        {
+          "question": "What object does Aurora see?",
+          "answer": "cup"
+        }
+      ],
+      "focus": "object, yellow",
+      "images": [
+        {
+          "file": "images/aurora_02_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_02_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_02_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_02_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_02_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_02_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_02_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "goal": "Blue book",
+      "teach": [
+        "This is a blue book.",
+        "Aurora sees a book."
+      ],
+      "questions": [
+        {
+          "question": "What color is the book?",
+          "answer": "blue"
+        },
+        {
+          "question": "Which object is blue?",
+          "answer": "book"
+        }
+      ],
+      "focus": "object, blue",
+      "images": [
+        {
+          "file": "images/aurora_03_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_03_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_03_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_03_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_03_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_03_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_03_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "goal": "Green block",
+      "teach": [
+        "This is a green block.",
+        "Aurora sees a block."
+      ],
+      "questions": [
+        {
+          "question": "What color is the block?",
+          "answer": "green"
+        },
+        {
+          "question": "What is the object?",
+          "answer": "block"
+        }
+      ],
+      "focus": "object, green",
+      "images": [
+        {
+          "file": "images/aurora_04_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_04_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_04_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_04_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_04_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_04_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_04_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "goal": "Red apple",
+      "teach": [
+        "This is a red apple.",
+        "It is fruit."
+      ],
+      "questions": [
+        {
+          "question": "What color is the apple?",
+          "answer": "red"
+        },
+        {
+          "question": "Which fruit does Aurora see?",
+          "answer": "apple"
+        }
+      ],
+      "focus": "apple, red",
+      "images": [
+        {
+          "file": "images/aurora_05_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_05_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_05_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_05_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_05_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_05_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_05_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "goal": "Yellow banana",
+      "teach": [
+        "This is a yellow banana.",
+        "It is fruit."
+      ],
+      "questions": [
+        {
+          "question": "What color is the banana?",
+          "answer": "yellow"
+        },
+        {
+          "question": "Which fruit does Aurora see?",
+          "answer": "banana"
+        }
+      ],
+      "focus": "banana, yellow",
+      "images": [
+        {
+          "file": "images/aurora_06_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_06_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_06_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_06_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_06_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_06_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_06_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "goal": "Blue toy car",
+      "teach": [
+        "This is a blue toy car.",
+        "Aurora sees the car."
+      ],
+      "questions": [
+        {
+          "question": "What color is the car?",
+          "answer": "blue"
+        },
+        {
+          "question": "Which toy has wheels?",
+          "answer": "car"
+        }
+      ],
+      "focus": "car, blue",
+      "images": [
+        {
+          "file": "images/aurora_07_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_07_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_07_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_07_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_07_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_07_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_07_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "goal": "Green leaf",
+      "teach": [
+        "This is a green leaf.",
+        "Aurora sees a leaf."
+      ],
+      "questions": [
+        {
+          "question": "What color is the leaf?",
+          "answer": "green"
+        },
+        {
+          "question": "Which object is green?",
+          "answer": "leaf"
+        }
+      ],
+      "focus": "leaf, green",
+      "images": [
+        {
+          "file": "images/aurora_08_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_08_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_08_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_08_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_08_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_08_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_08_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "goal": "Red shirt",
+      "teach": [
+        "Aurora is wearing a red shirt.",
+        "The shirt is red."
+      ],
+      "questions": [
+        {
+          "question": "What is Aurora wearing?",
+          "answer": "shirt"
+        },
+        {
+          "question": "What color is Aurora's shirt?",
+          "answer": "red"
+        }
+      ],
+      "focus": "self, clothing, red",
+      "shirt": "red",
+      "images": [
+        {
+          "file": "images/aurora_09_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_09_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_09_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_09_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_09_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_09_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_09_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "goal": "Yellow hat",
+      "teach": [
+        "Aurora is wearing a yellow hat.",
+        "The hat is yellow."
+      ],
+      "questions": [
+        {
+          "question": "What is on Aurora's head?",
+          "answer": "hat"
+        },
+        {
+          "question": "What color is Aurora's hat?",
+          "answer": "yellow"
+        }
+      ],
+      "focus": "self, clothing, yellow",
+      "hat": "yellow",
+      "images": [
+        {
+          "file": "images/aurora_10_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_10_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_10_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_10_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_10_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_10_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_10_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "goal": "Red ball and yellow cup",
+      "teach": [
+        "The ball is red.",
+        "The cup is yellow."
+      ],
+      "questions": [
+        {
+          "question": "Which object is red?",
+          "answer": "ball"
+        },
+        {
+          "question": "Which object is yellow?",
+          "answer": "cup"
+        },
+        {
+          "question": "What color is the ball?",
+          "answer": "red"
+        }
+      ],
+      "focus": "color contrast",
+      "images": [
+        {
+          "file": "images/aurora_11_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_11_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_11_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_11_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_11_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_11_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_11_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "goal": "Blue book and green block",
+      "teach": [
+        "The book is blue.",
+        "The block is green."
+      ],
+      "questions": [
+        {
+          "question": "What is blue?",
+          "answer": "book"
+        },
+        {
+          "question": "What is green?",
+          "answer": "block"
+        },
+        {
+          "question": "What color is the book?",
+          "answer": "blue"
+        }
+      ],
+      "focus": "two items",
+      "images": [
+        {
+          "file": "images/aurora_12_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_12_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_12_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_12_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_12_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_12_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_12_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "13",
+      "goal": "Red apple and yellow banana",
+      "teach": [
+        "The apple is red.",
+        "The banana is yellow."
+      ],
+      "questions": [
+        {
+          "question": "Which one is a banana?",
+          "answer": "banana"
+        },
+        {
+          "question": "What color is the apple?",
+          "answer": "red"
+        },
+        {
+          "question": "What color is the banana?",
+          "answer": "yellow"
+        }
+      ],
+      "focus": "fruit contrast",
+      "images": [
+        {
+          "file": "images/aurora_13_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_13_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_13_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_13_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_13_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_13_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_13_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "14",
+      "goal": "Ball left and car right",
+      "teach": [
+        "The red ball is on the left.",
+        "The blue car is on the right."
+      ],
+      "questions": [
+        {
+          "question": "What is on the left?",
+          "answer": "ball"
+        },
+        {
+          "question": "What is on the right?",
+          "answer": "car"
+        }
+      ],
+      "focus": "left/right",
+      "avatar_x": 195,
+      "images": [
+        {
+          "file": "images/aurora_14_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_14_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_14_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_14_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_14_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_14_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_14_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "15",
+      "goal": "Cup on a block",
+      "teach": [
+        "The yellow cup is on the green block.",
+        "The block supports the cup."
+      ],
+      "questions": [
+        {
+          "question": "What is on top?",
+          "answer": "cup"
+        },
+        {
+          "question": "What is under the cup?",
+          "answer": "block"
+        }
+      ],
+      "focus": "on/under",
+      "stack": true,
+      "images": [
+        {
+          "file": "images/aurora_15_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_15_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_15_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_15_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_15_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_15_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_15_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "16",
+      "goal": "Two balls",
+      "teach": [
+        "There are two balls.",
+        "One ball is red.",
+        "One ball is yellow."
+      ],
+      "questions": [
+        {
+          "question": "How many balls are there?",
+          "answer": "two"
+        },
+        {
+          "question": "What color is the left ball?",
+          "answer": "red"
+        },
+        {
+          "question": "What color is the right ball?",
+          "answer": "yellow"
+        }
+      ],
+      "focus": "count 2",
+      "images": [
+        {
+          "file": "images/aurora_16_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_16_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_16_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_16_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_16_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_16_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_16_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "17",
+      "goal": "Two cups",
+      "teach": [
+        "There are two cups.",
+        "One cup is blue and one is green."
+      ],
+      "questions": [
+        {
+          "question": "How many cups are there?",
+          "answer": "two"
+        },
+        {
+          "question": "Are the cups the same color?",
+          "answer": "no"
+        },
+        {
+          "question": "What color is the left cup?",
+          "answer": "blue"
+        }
+      ],
+      "focus": "comparison",
+      "images": [
+        {
+          "file": "images/aurora_17_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_17_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_17_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_17_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_17_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_17_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_17_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "18",
+      "goal": "Big and small balls",
+      "teach": [
+        "This is a big ball.",
+        "This is a small ball."
+      ],
+      "questions": [
+        {
+          "question": "Which ball is big?",
+          "answer": "red"
+        },
+        {
+          "question": "Which ball is small?",
+          "answer": "blue"
+        }
+      ],
+      "focus": "size difference",
+      "images": [
+        {
+          "file": "images/aurora_18_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_18_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_18_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_18_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_18_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_18_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_18_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "19",
+      "goal": "Big and small books",
+      "teach": [
+        "The blue book is big.",
+        "The red book is small."
+      ],
+      "questions": [
+        {
+          "question": "Which book is big?",
+          "answer": "blue"
+        },
+        {
+          "question": "Which book is small?",
+          "answer": "red"
+        }
+      ],
+      "focus": "size and color",
+      "images": [
+        {
+          "file": "images/aurora_19_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_19_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_19_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_19_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_19_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_19_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_19_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "20",
+      "goal": "Apple and book on table",
+      "teach": [
+        "The apple and the book are on the table."
+      ],
+      "questions": [
+        {
+          "question": "What fruit is on the table?",
+          "answer": "apple"
+        },
+        {
+          "question": "What else is on the table?",
+          "answer": "book"
+        }
+      ],
+      "focus": "on the table",
+      "table": true,
+      "images": [
+        {
+          "file": "images/aurora_20_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_20_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_20_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_20_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_20_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_20_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_20_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "21",
+      "goal": "One red ball",
+      "teach": [
+        "There is one red ball."
+      ],
+      "questions": [
+        {
+          "question": "How many balls are there?",
+          "answer": "one"
+        },
+        {
+          "question": "What color is the ball?",
+          "answer": "red"
+        }
+      ],
+      "focus": "count 1",
+      "images": [
+        {
+          "file": "images/aurora_21_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_21_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_21_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_21_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_21_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_21_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_21_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "22",
+      "goal": "Two yellow cups",
+      "teach": [
+        "There are two yellow cups."
+      ],
+      "questions": [
+        {
+          "question": "How many cups are there?",
+          "answer": "two"
+        },
+        {
+          "question": "What color are the cups?",
+          "answer": "yellow"
+        }
+      ],
+      "focus": "count 2",
+      "images": [
+        {
+          "file": "images/aurora_22_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_22_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_22_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_22_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_22_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_22_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_22_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "23",
+      "goal": "Three blue books",
+      "teach": [
+        "There are three blue books."
+      ],
+      "questions": [
+        {
+          "question": "How many books are there?",
+          "answer": "three"
+        },
+        {
+          "question": "What color are the books?",
+          "answer": "blue"
+        }
+      ],
+      "focus": "count 3",
+      "images": [
+        {
+          "file": "images/aurora_23_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_23_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_23_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_23_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_23_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_23_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_23_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "24",
+      "goal": "Four green blocks",
+      "teach": [
+        "There are four green blocks."
+      ],
+      "questions": [
+        {
+          "question": "How many blocks are there?",
+          "answer": "four"
+        },
+        {
+          "question": "What color are the blocks?",
+          "answer": "green"
+        }
+      ],
+      "focus": "count 4",
+      "images": [
+        {
+          "file": "images/aurora_24_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_24_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_24_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_24_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_24_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_24_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_24_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "25",
+      "goal": "Two balls and a cup",
+      "teach": [
+        "There are two balls and one cup."
+      ],
+      "questions": [
+        {
+          "question": "How many balls are there?",
+          "answer": "two"
+        },
+        {
+          "question": "How many cups are there?",
+          "answer": "one"
+        },
+        {
+          "question": "What color is the cup?",
+          "answer": "yellow"
+        }
+      ],
+      "focus": "category count",
+      "images": [
+        {
+          "file": "images/aurora_25_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_25_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_25_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_25_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_25_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_25_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_25_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "26",
+      "goal": "Two red and two yellow",
+      "teach": [
+        "There are two red objects and two yellow objects."
+      ],
+      "questions": [
+        {
+          "question": "How many red objects?",
+          "answer": "two"
+        },
+        {
+          "question": "How many yellow objects?",
+          "answer": "two"
+        }
+      ],
+      "focus": "color count",
+      "images": [
+        {
+          "file": "images/aurora_26_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_26_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_26_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_26_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_26_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_26_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_26_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "27",
+      "goal": "Three bananas and one apple",
+      "teach": [
+        "There are three bananas and one apple."
+      ],
+      "questions": [
+        {
+          "question": "How many bananas are there?",
+          "answer": "three"
+        },
+        {
+          "question": "How many apples are there?",
+          "answer": "one"
+        },
+        {
+          "question": "Which fruit is more common?",
+          "answer": "banana"
+        }
+      ],
+      "focus": "fruit grouping",
+      "images": [
+        {
+          "file": "images/aurora_27_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_27_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_27_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_27_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_27_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_27_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_27_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "28",
+      "goal": "Three objects near Aurora",
+      "teach": [
+        "Aurora is near three objects."
+      ],
+      "questions": [
+        {
+          "question": "How many objects are near Aurora?",
+          "answer": "three"
+        },
+        {
+          "question": "Which object is red?",
+          "answer": "ball"
+        }
+      ],
+      "focus": "near and counting",
+      "images": [
+        {
+          "file": "images/aurora_28_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_28_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_28_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_28_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_28_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_28_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_28_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "29",
+      "goal": "Two on table and two on floor",
+      "teach": [
+        "Two objects are on the table.",
+        "Two objects are on the floor."
+      ],
+      "questions": [
+        {
+          "question": "How many objects are on the table?",
+          "answer": "two"
+        },
+        {
+          "question": "How many objects are on the floor?",
+          "answer": "two"
+        }
+      ],
+      "focus": "location groups",
+      "table": true,
+      "images": [
+        {
+          "file": "images/aurora_29_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_29_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_29_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_29_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_29_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_29_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_29_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "30",
+      "goal": "Blocks of four colors",
+      "teach": [
+        "There are red, yellow, blue, and green blocks."
+      ],
+      "questions": [
+        {
+          "question": "How many blocks are there?",
+          "answer": "four"
+        },
+        {
+          "question": "What color is the first block?",
+          "answer": "red"
+        },
+        {
+          "question": "What color is the last block?",
+          "answer": "green"
+        }
+      ],
+      "focus": "color inventory",
+      "images": [
+        {
+          "file": "images/aurora_30_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_30_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_30_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_30_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_30_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_30_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_30_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "31",
+      "goal": "Left and right of Aurora",
+      "teach": [
+        "The ball is to the left of Aurora.",
+        "The cup is to her right."
+      ],
+      "questions": [
+        {
+          "question": "What is on Aurora's left?",
+          "answer": "ball"
+        },
+        {
+          "question": "What is on Aurora's right?",
+          "answer": "cup"
+        }
+      ],
+      "focus": "self/spatial",
+      "avatar_x": 192,
+      "images": [
+        {
+          "file": "images/aurora_31_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_31_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_31_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_31_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_31_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_31_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_31_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "32",
+      "goal": "In front and behind",
+      "teach": [
+        "The book is in front of Aurora.",
+        "The block is behind Aurora."
+      ],
+      "questions": [
+        {
+          "question": "What is behind Aurora?",
+          "answer": "block"
+        },
+        {
+          "question": "What is in front of Aurora?",
+          "answer": "book"
+        }
+      ],
+      "focus": "depth",
+      "avatar_x": 199,
+      "images": [
+        {
+          "file": "images/aurora_32_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_32_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_32_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_32_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_32_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_32_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_32_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "33",
+      "goal": "Cup on table, ball under",
+      "teach": [
+        "The cup is on the table.",
+        "The ball is under the table."
+      ],
+      "questions": [
+        {
+          "question": "What is under the table?",
+          "answer": "ball"
+        },
+        {
+          "question": "What is on the table?",
+          "answer": "cup"
+        }
+      ],
+      "focus": "on/under",
+      "table": true,
+      "images": [
+        {
+          "file": "images/aurora_33_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_33_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_33_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_33_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_33_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_33_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_33_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "34",
+      "goal": "Apple next to banana",
+      "teach": [
+        "The apple is next to the banana."
+      ],
+      "questions": [
+        {
+          "question": "What is next to the banana?",
+          "answer": "apple"
+        },
+        {
+          "question": "What color is the apple?",
+          "answer": "red"
+        }
+      ],
+      "focus": "next to",
+      "images": [
+        {
+          "file": "images/aurora_34_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_34_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_34_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_34_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_34_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_34_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_34_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "35",
+      "goal": "Cup between ball and book",
+      "teach": [
+        "The cup is between the ball and the book."
+      ],
+      "questions": [
+        {
+          "question": "What is between the ball and the book?",
+          "answer": "cup"
+        },
+        {
+          "question": "What object is on the right?",
+          "answer": "book"
+        }
+      ],
+      "focus": "between",
+      "images": [
+        {
+          "file": "images/aurora_35_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_35_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_35_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_35_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_35_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_35_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_35_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "36",
+      "goal": "Near ball and far car",
+      "teach": [
+        "The red ball is near Aurora.",
+        "The blue car is far away."
+      ],
+      "questions": [
+        {
+          "question": "Which object is far away?",
+          "answer": "car"
+        },
+        {
+          "question": "Which object is near Aurora?",
+          "answer": "ball"
+        }
+      ],
+      "focus": "distance",
+      "images": [
+        {
+          "file": "images/aurora_36_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_36_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_36_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_36_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_36_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_36_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_36_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "37",
+      "goal": "Block in the corner",
+      "teach": [
+        "The green block is in the corner."
+      ],
+      "questions": [
+        {
+          "question": "Which object is in the corner?",
+          "answer": "block"
+        },
+        {
+          "question": "What color is the block?",
+          "answer": "green"
+        }
+      ],
+      "focus": "corner",
+      "images": [
+        {
+          "file": "images/aurora_37_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_37_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_37_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_37_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_37_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_37_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_37_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "38",
+      "goal": "Star top, ball bottom",
+      "teach": [
+        "The yellow star is at the top.",
+        "The red ball is at the bottom."
+      ],
+      "questions": [
+        {
+          "question": "What is at the top?",
+          "answer": "star"
+        },
+        {
+          "question": "What is at the bottom?",
+          "answer": "ball"
+        }
+      ],
+      "focus": "top/bottom",
+      "images": [
+        {
+          "file": "images/aurora_38_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_38_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_38_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_38_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_38_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_38_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_38_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "39",
+      "goal": "First, second, third",
+      "teach": [
+        "The ball is first.",
+        "The cup is second.",
+        "The book is third."
+      ],
+      "questions": [
+        {
+          "question": "Which object is second?",
+          "answer": "cup"
+        },
+        {
+          "question": "Which object is third?",
+          "answer": "book"
+        },
+        {
+          "question": "Which object is first?",
+          "answer": "ball"
+        }
+      ],
+      "focus": "ordinal position",
+      "images": [
+        {
+          "file": "images/aurora_39_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_39_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_39_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_39_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_39_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_39_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_39_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "40",
+      "goal": "Red objects on left, yellow on right",
+      "teach": [
+        "Red objects are on the left.",
+        "Yellow objects are on the right."
+      ],
+      "questions": [
+        {
+          "question": "Which side has the red objects?",
+          "answer": "left"
+        },
+        {
+          "question": "Which side has the yellow objects?",
+          "answer": "right"
+        }
+      ],
+      "focus": "sorting",
+      "images": [
+        {
+          "file": "images/aurora_40_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_40_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_40_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_40_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_40_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_40_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_40_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "41",
+      "goal": "Aurora holding a red ball",
+      "teach": [
+        "Aurora is holding a red ball."
+      ],
+      "questions": [
+        {
+          "question": "What is Aurora holding?",
+          "answer": "ball"
+        },
+        {
+          "question": "What color is the ball?",
+          "answer": "red"
+        }
+      ],
+      "focus": "self/holding",
+      "pose": "hold",
+      "images": [
+        {
+          "file": "images/aurora_41_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_41_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_41_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_41_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_41_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_41_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_41_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "42",
+      "goal": "Aurora touching a yellow cup",
+      "teach": [
+        "Aurora is touching the yellow cup."
+      ],
+      "questions": [
+        {
+          "question": "What is Aurora touching?",
+          "answer": "cup"
+        },
+        {
+          "question": "What color is the cup?",
+          "answer": "yellow"
+        }
+      ],
+      "focus": "self/touching",
+      "pose": "point",
+      "images": [
+        {
+          "file": "images/aurora_42_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_42_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_42_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_42_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_42_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_42_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_42_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "43",
+      "goal": "Aurora looking at a blue book",
+      "teach": [
+        "Aurora is looking at the blue book."
+      ],
+      "questions": [
+        {
+          "question": "What is Aurora looking at?",
+          "answer": "book"
+        },
+        {
+          "question": "What color is the book?",
+          "answer": "blue"
+        }
+      ],
+      "focus": "self/looking",
+      "pose": "look",
+      "images": [
+        {
+          "file": "images/aurora_43_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_43_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_43_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_43_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_43_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_43_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_43_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "44",
+      "goal": "Aurora picking up green block",
+      "teach": [
+        "Aurora is picking up the green block."
+      ],
+      "questions": [
+        {
+          "question": "What is Aurora picking up?",
+          "answer": "block"
+        },
+        {
+          "question": "What color is the block?",
+          "answer": "green"
+        }
+      ],
+      "focus": "self/picking up",
+      "pose": "hold",
+      "images": [
+        {
+          "file": "images/aurora_44_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_44_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_44_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_44_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_44_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_44_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_44_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "45",
+      "goal": "Aurora puts ball on table",
+      "teach": [
+        "Aurora puts the red ball on the table."
+      ],
+      "questions": [
+        {
+          "question": "Where did Aurora put the ball?",
+          "answer": "table"
+        },
+        {
+          "question": "What color is the ball?",
+          "answer": "red"
+        }
+      ],
+      "focus": "action/result",
+      "table": true,
+      "pose": "point",
+      "images": [
+        {
+          "file": "images/aurora_45_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_45_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_45_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_45_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_45_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_45_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_45_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "46",
+      "goal": "Aurora carries two objects",
+      "teach": [
+        "Aurora carries a yellow cup and a blue book."
+      ],
+      "questions": [
+        {
+          "question": "How many objects is Aurora carrying?",
+          "answer": "two"
+        },
+        {
+          "question": "What color is the cup?",
+          "answer": "yellow"
+        },
+        {
+          "question": "What color is the book?",
+          "answer": "blue"
+        }
+      ],
+      "focus": "self/multiple",
+      "pose": "hold",
+      "images": [
+        {
+          "file": "images/aurora_46_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_46_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_46_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_46_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_46_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_46_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_46_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "47",
+      "goal": "Aurora points to banana",
+      "teach": [
+        "Aurora is pointing to the banana."
+      ],
+      "questions": [
+        {
+          "question": "What is Aurora pointing to?",
+          "answer": "banana"
+        },
+        {
+          "question": "What color is the banana?",
+          "answer": "yellow"
+        }
+      ],
+      "focus": "gesture",
+      "pose": "point",
+      "images": [
+        {
+          "file": "images/aurora_47_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_47_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_47_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_47_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_47_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_47_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_47_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "48",
+      "goal": "Aurora chooses red apple",
+      "teach": [
+        "Aurora chooses the red apple, not the yellow banana."
+      ],
+      "questions": [
+        {
+          "question": "What does Aurora choose?",
+          "answer": "apple"
+        },
+        {
+          "question": "What color is the chosen fruit?",
+          "answer": "red"
+        }
+      ],
+      "focus": "selection/contrast",
+      "pose": "point",
+      "images": [
+        {
+          "file": "images/aurora_48_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_48_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_48_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_48_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_48_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_48_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_48_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "49",
+      "goal": "Aurora before and after",
+      "teach": [
+        "Before, Aurora has nothing.",
+        "Now she is holding a ball."
+      ],
+      "questions": [
+        {
+          "question": "What did Aurora pick up?",
+          "answer": "ball"
+        },
+        {
+          "question": "What changed?",
+          "answer": "holding"
+        }
+      ],
+      "focus": "change over time",
+      "layout": "before_after",
+      "images": [
+        {
+          "file": "images/aurora_49_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_49_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_49_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_49_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_49_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_49_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_49_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    },
+    {
+      "id": "50",
+      "goal": "Integrated scene",
+      "teach": [
+        "Aurora sees a red ball, a yellow cup, a blue book and a green block.",
+        "Aurora is holding the ball."
+      ],
+      "questions": [
+        {
+          "question": "What is Aurora holding?",
+          "answer": "ball"
+        },
+        {
+          "question": "How many objects are there?",
+          "answer": "four"
+        },
+        {
+          "question": "Which object is blue?",
+          "answer": "book"
+        },
+        {
+          "question": "Which object is green?",
+          "answer": "block"
+        }
+      ],
+      "focus": "integration",
+      "pose": "hold",
+      "images": [
+        {
+          "file": "images/aurora_50_canonical_00.png",
+          "split": "canonical"
+        },
+        {
+          "file": "images/aurora_50_train_01.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_50_train_02.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_50_train_03.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_50_train_04.png",
+          "split": "train"
+        },
+        {
+          "file": "images/aurora_50_holdout_05.png",
+          "split": "holdout"
+        },
+        {
+          "file": "images/aurora_50_holdout_06.png",
+          "split": "holdout"
+        }
+      ]
+    }
+  ]
+}
