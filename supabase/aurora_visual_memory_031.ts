@@ -31,7 +31,7 @@ Deno.serve(async(req:Request)=>{
  try{
   // The caller does NOT provide a frame. A fixed server-only sensor obtains
   // the actual image, and an insertion can occur at most every four minutes.
-  const latest=await sql.unsafe('select captured_at from aurora_v2.visual_observations_031 where run_id=$1::uuid order by stored_at desc limit 1',[RUN]);
+  const latest=await sql.unsafe('select captured_at,scene_sha256,image_phash_64,eye_pose from aurora_v2.visual_observations_031 where run_id=$1::uuid order by stored_at desc limit 1',[RUN]);
   if(latest.length&&Date.now()-new Date(latest[0].captured_at).getTime()<240000)
    return reply(200,{status:'rate_limited',no_new_memory:true});
   const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),55000);
@@ -51,6 +51,7 @@ Deno.serve(async(req:Request)=>{
    return reply(409,{error:'original_eye_provenance_failed'});
   if(!/^[a-f0-9]{64}$/.test(v.rgb_jpeg_sha256)
    ||!/^[a-f0-9]{64}$/.test(v.scene_state_digest)
+   ||!/^[0-9a-f]{16}$/.test(v.rgb_perceptual_hash_64||'')
    ||typeof v.rgb_jpeg_b64!=='string'||typeof v.rgb48_png_b64!=='string'
    ||!v.eye_pose||!Number.isFinite(v.eye_pose.x)
    ||!Number.isFinite(v.eye_pose.z)||!Number.isFinite(v.eye_pose.yaw))
@@ -64,9 +65,25 @@ Deno.serve(async(req:Request)=>{
   const at=Date.parse(v.captured_at);
   if(!Number.isFinite(at)||Math.abs(Date.now()-at)>180000)
    return reply(422,{error:'eye_frame_not_fresh'});
-  const insert='insert into aurora_v2.visual_observations_031 (run_id,basis,captured_at,source,eye_pose,scene_sha256,rgb_jpeg_sha256,rgb48_png_base64,block_count) select $1::uuid,$2::text,$3::timestamptz,$4::text,$5::jsonb,$6::text,$7::text,$8::text,$9::int where not exists(select 1 from aurora_v2.visual_observations_031 where run_id=$1::uuid and stored_at>now()-interval \'4 minutes\') on conflict(run_id,rgb_jpeg_sha256) do nothing returning id,captured_at';
+  // Avoid filling Aurora's provisional memory with near-identical frames.
+  // Scene hash confirms whether the original saved object positions changed;
+  // optical hash and pose detect meaningful visual differences.
+  if(latest.length && latest[0].image_phash_64){
+   const last=latest[0];
+   const xor=BigInt('0x'+last.image_phash_64)^BigInt('0x'+v.rgb_perceptual_hash_64);
+   let bits=0,remain=xor;
+   while(remain>0n){bits+=Number(remain&1n);remain>>=1n;}
+   const prior=typeof last.eye_pose==='string'?JSON.parse(last.eye_pose):last.eye_pose;
+   const poseDelta=Math.hypot((prior?.x??0)-v.eye_pose.x,(prior?.z??0)-v.eye_pose.z);
+   const angleDelta=Math.abs((prior?.yaw??0)-v.eye_pose.yaw);
+   if(last.scene_sha256===v.scene_state_digest && bits<=4 && poseDelta<0.08 && angleDelta<0.08){
+     return reply(200,{status:'unchanged_visual_scene',perceptual_bit_changes:bits,
+       new_memory_created:false,original_neural_weights_changed:false});
+   }
+  }
+  const insert='insert into aurora_v2.visual_observations_031 (run_id,basis,captured_at,source,eye_pose,scene_sha256,rgb_jpeg_sha256,rgb48_png_base64,block_count,image_phash_64) select $1::uuid,$2::text,$3::timestamptz,$4::text,$5::jsonb,$6::text,$7::text,$8::text,$9::int,$10::char(16) where not exists(select 1 from aurora_v2.visual_observations_031 where run_id=$1::uuid and stored_at>now()-interval \'4 minutes\') on conflict(run_id,rgb_jpeg_sha256) do nothing returning id,captured_at';
   const saved=await sql.unsafe(insert,[RUN,v.visual_basis,v.captured_at,v.source,
-   JSON.stringify(v.eye_pose),v.scene_state_digest,v.rgb_jpeg_sha256,v.rgb48_png_b64,v.block_count]);
+   JSON.stringify(v.eye_pose),v.scene_state_digest,v.rgb_jpeg_sha256,v.rgb48_png_b64,v.block_count,v.rgb_perceptual_hash_64]);
   if(!saved.length)return reply(200,{status:'duplicate_or_rate_limited',no_new_memory:true});
   return reply(200,{status:'provisional_original_eye_saved',
    observation_id:String(saved[0].id),captured_at:saved[0].captured_at,
