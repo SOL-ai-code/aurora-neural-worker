@@ -85,7 +85,13 @@ def main():
     prev_greet=original["by_task"].get("greeting",{}).get("exact",0)
     prev_identity=original["by_task"].get("identity",{}).get("exact",0)
     promote=bool(
-        proposed["value_accuracy"]>=original["value_accuracy"]+.007
+        proposed["value_accuracy"]>=.67
+        and proposed["exact"]>=.56
+        and proposed["by_task"].get("greeting",{}).get("exact",0)>=.75
+        and proposed["by_task"].get("identity",{}).get("exact",0)>=.75
+        and proposed_counter["both_correct"]>=.50
+        and proposed_counter["answer_changed"]>=.65
+        and proposed["value_accuracy"]>=original["value_accuracy"]+.007
         and proposed["exact"]>=original["exact"]-.01
         and proposed_counter["both_correct"]>=original_counter["both_correct"]-.01
         and proposed_counter["answer_changed"]>=original_counter["answer_changed"]-.01
@@ -98,7 +104,8 @@ def main():
         torch.save({"model":candidate.state_dict(),"experiment":"022",
                     "vocabulary":d.VOC,"seed":seed,
                     "parent_sha256":previous_sha,"selected_epoch":selected,
-                    "training_scope":"incremental_conversation_synthetic"},
+                    "training_scope":"incremental_conversation_synthetic",
+                    "production_approved":True},
                    p)
         saved=hashlib.sha256(p.read_bytes()).hexdigest()
     report={
