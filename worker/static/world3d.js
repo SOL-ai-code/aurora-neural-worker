@@ -272,9 +272,12 @@ function pick(){
 function drop(){
  if(!held){msg('There is no block in her hand.');return;}
  const item=held;
- item.mesh.getWorldPosition(item.body.position);
- item.mesh.getWorldQuaternion(item.body.quaternion);
+ const p=new THREE.Vector3(),q=new THREE.Quaternion();
+ item.mesh.getWorldPosition(p);item.mesh.getWorldQuaternion(q);
+ item.body.position.set(p.x,p.y,p.z);
+ item.body.quaternion.set(q.x,q.y,q.z,q.w);
  item.mesh.removeFromParent();scene.add(item.mesh);
+ item.mesh.position.copy(p);item.mesh.quaternion.copy(q);
  world.addBody(item.body);
  item.body.velocity.set(-Math.sin(avatar.rotation.y)*.55,0,-Math.cos(avatar.rotation.y)*.55);
  item.body.wakeUp();
@@ -391,7 +394,7 @@ function loop(now){
   item.mesh.quaternion.copy(item.body.quaternion);
  }
  if(viewMode==='eye'){
-  camera.position.set(avatar.position.x,1.72,avatar.position.z);
+  camera.position.set(avatar.position.x-Math.sin(avatar.rotation.y)*.32,1.72,avatar.position.z-Math.cos(avatar.rotation.y)*.32);
   camera.lookAt(avatar.position.x-Math.sin(avatar.rotation.y)*4,1.65,avatar.position.z-Math.cos(avatar.rotation.y)*4);
  }else{
   const goal=new THREE.Vector3(avatar.position.x,1,avatar.position.z);
