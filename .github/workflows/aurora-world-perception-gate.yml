@@ -1,0 +1,72 @@
+name: Aurora World-Perception Gate (existing blocks, no writes)
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/aurora-world-perception-gate.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install image generator only
+        run: python -m pip install pillow==11.2.1
+      - name: Test live 025-C on objects from ORIGINAL persistent Aurora bedroom
+        run: |
+          python - <<'PY'
+          from PIL import Image,ImageDraw
+          import io,base64,json,urllib.request,collections
+          URL="https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-original-room-v1?action=state"
+          WORKER="https://aurora-neural-worker-production.up.railway.app/api/visual/observe"
+          with urllib.request.urlopen(URL,timeout=20) as r: state=json.load(r)
+          assert state["room_run_id"]=="bd873088-c812-4392-9098-ba608f3a338a"
+          assert state["run"]["phase"]=="paused"
+          palette={"red":(231,45,43),"green":(39,177,63),"blue":(41,97,222),"yellow":(248,214,40)}
+          candidates=collections.defaultdict(list)
+          for obj in state["objects"]:
+              if obj["kind"]=="block" and obj.get("properties",{}).get("color") in palette and obj.get("properties",{}).get("shape") in ("cube","rectangular_prism"):
+                  candidates[obj["properties"]["color"]].append(obj)
+          selected=[b for color in palette for b in candidates[color][:3]]
+          assert len(selected)>=10
+          trials=[];wrong_basis=False
+          for j,o in enumerate(selected):
+              color=o["properties"]["color"]
+              # Render a visual scene from the *actual Supabase object*, not a label
+              # included in model inference. Same Aurora silhouette and neutral room.
+              im=Image.new("RGB",(320,224),(247,244,231))
+              d=ImageDraw.Draw(im)
+              d.rectangle((0,174,319,223),fill=(222,216,204))
+              d.ellipse((56,35,99,79),fill=(38,40,45))
+              d.rounded_rectangle((58,76,96,164),radius=8,fill=(38,40,45))
+              d.line([(66,145),(53,195)],fill=(38,40,45),width=9)
+              d.line([(86,145),(108,195)],fill=(38,40,45),width=9)
+              d.line([(60,95),(30,132)],fill=(38,40,45),width=9)
+              d.line([(93,95),(131,128)],fill=(38,40,45),width=9)
+              d.rounded_rectangle((165,102,247,172),radius=5,fill=palette[color],outline=(34,36,43),width=4)
+              d.polygon([(165,102),(188,84),(267,84),(247,102)],fill=tuple(min(255,x+18) for x in palette[color]),outline=(34,36,43))
+              buf=io.BytesIO();im.save(buf,format="PNG")
+              body={"image_b64":base64.b64encode(buf.getvalue()).decode(),"question":"what color is the block ?"}
+              req=urllib.request.Request(WORKER,data=json.dumps(body).encode(),method="POST",headers={"Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=25) as resp: ans=json.load(resp)
+              trials.append({"room_object_id":o["id"],"color":color,"shape":o["properties"]["shape"],"answer":ans.get("answer"),"supported":ans.get("supported"),"correct":color==str(ans.get("answer","")).lower().strip(" .?!"),"checkpoint_sha256":ans.get("checkpoint_sha256")})
+          score=sum(x["correct"] for x in trials)/len(trials)
+          result={"tested":len(trials),"accuracy":round(score,4),"passed":score>=.75,
+                  "source_run":state["room_run_id"],"research_only":True,
+                  "no_model_update":True,"no_database_writes":True,"trials":trials}
+          open("aurora-world-image-gate.json","w").write(json.dumps(result,indent=2))
+          print("AURORA_WORLD_PERCEPTION_GATE",json.dumps(result),flush=True)
+          if not result["passed"]: print("NOT APPROVED for automatic original-room perception",flush=True)
+          PY
+      - name: Preserve object-attributed real-model answers
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-world-perception-gate
+          path: aurora-world-image-gate.json
+          if-no-files-found: warn
