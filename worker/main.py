@@ -1,85 +1,98 @@
-import os,secrets,threading,random
-from fastapi import FastAPI, Header, HTTPException
+"""Aurora Experiment 017 compute-only worker.
+
+No inter-service authentication or database access. The public Supabase Edge
+Function owns storage and sends an already-selected compact visual memory for
+inference. The Railway worker cannot read, write, or delete the database.
+"""
+import random
+import threading
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
+
 from .aurora_engine import AuroraEngine
-from .store import Store
 
-app=FastAPI(title='Aurora V2 - Research Backend',docs_url=None,redoc_url=None,openapi_url=None)
-app.state.engine=None
-app.state.store=None
-app.state.lock=threading.Lock()
+app = FastAPI(title="Aurora Visual Memory Research Worker", docs_url=None,
+              redoc_url=None, openapi_url=None)
+app.state.engine = None
+app.state.lock = threading.Lock()
 
-def verify(x_aurora_token:str|None):
-    expected=os.getenv('AURORA_WORKER_TOKEN','')
-    if not expected or not x_aurora_token or not secrets.compare_digest(x_aurora_token,expected):
-        raise HTTPException(401,'Unauthorized')
 
-def services():
-    if app.state.engine is None: app.state.engine=AuroraEngine()
-    if app.state.store is None: app.state.store=Store()
-    return app.state.engine,app.state.store
+def engine():
+    if app.state.engine is None:
+        with app.state.lock:
+            if app.state.engine is None:
+                app.state.engine = AuroraEngine()
+    return app.state.engine
 
-def start_own_episode(e,s):
-    seed=random.SystemRandom().randrange(1000000,2000000000)
-    z,_,summaries=e.new_episode(seed)
-    rid=s.create_run(seed,e.sha256)
-    s.save_episode(rid,e.encode_memory(z),summaries,e.sha256)
-    return rid,z,len(summaries)
+
+class MemoryCode(BaseModel):
+    latent_b64: str = Field(min_length=4096, max_length=4096)
+    shape: list[int] = Field(min_length=2, max_length=2)
+    codec: Literal["float16"]
+
 
 class Question(BaseModel):
-    question:str=Field(min_length=1,max_length=1000)
+    question: str = Field(min_length=1, max_length=1000)
+    memory: MemoryCode
 
-@app.get('/api/health')
+
+@app.get("/api/health")
 def health():
-    # Probe process and PyTorch checkpoint without invoking Supabase.
-    e,_ = services()
-    return {'status':'running','model':'experiment-017','model_loaded':bool(e.sha256),
-            'sha256':e.sha256,'mode':'synthetic visual-memory research','general_chat':False}
+    e = engine()
+    return {"status": "running", "model": "experiment-017",
+            "model_loaded": bool(e.sha256), "sha256": e.sha256,
+            "mode": "synthetic visual-memory research", "general_chat": False,
+            "database_access": False, "shared_token_required": False}
 
-@app.get('/api/status')
-def status(x_aurora_token:str|None=Header(None)):
-    verify(x_aurora_token)
-    e,s=services()
-    return {'model':e.version,'sha256':e.sha256,'recent':s.recent(),'supported_questions':e.questions(),'memory_mode':'Supabase persistent compact visual codes','limits':'Restricted synthetic environment, not open-ended chat'}
 
-@app.post('/api/experience')
-def experience(x_aurora_token:str|None=Header(None)):
-    verify(x_aurora_token)
+@app.get("/api/status")
+def status():
+    e = engine()
+    return {"model": e.version, "sha256": e.sha256,
+            "supported_questions": e.questions(),
+            "memory_mode": "Supabase Edge Function owns persistent visual memories",
+            "limits": "Restricted synthetic environment; no open-ended chat"}
+
+
+@app.post("/api/experience")
+def experience():
+    e = engine()
+    seed = random.SystemRandom().randrange(1000000, 2000000000)
     with app.state.lock:
-        e,s=services()
-        rid,z,steps=start_own_episode(e,s)
-        return {'run_id':rid,'steps':steps,'memory_bytes':z.nbytes,'message':'New synthetic visual experience stored in Aurora Supabase history. Model weights are unchanged.'}
+        visual_code, _, summaries = e.new_episode(seed)
+    return {"seed": seed, "sha256": e.sha256,
+            "encoded": e.encode_memory(visual_code), "summaries": summaries,
+            "steps": len(summaries), "memory_bytes": int(visual_code.nbytes),
+            "message": "Synthetic visual experience generated for Supabase storage."}
 
-@app.post('/api/ask')
-def ask(request:Question,x_aurora_token:str|None=Header(None)):
-    verify(x_aurora_token)
+
+def _respond(request: Question):
+    e = engine()
+    memory = request.memory
+    if memory.shape != [16, 96]:
+        raise HTTPException(422, "Only 16 x 96 Experiment 017 memories are accepted")
+    try:
+        code = e.decode_memory(memory.model_dump())
+    except (ValueError, KeyError, TypeError) as exc:
+        raise HTTPException(422, "Invalid visual memory payload") from exc
     with app.state.lock:
-        e,s=services()
-        latest=s.fetch_latest()
-        if latest is None:
-            rid,z,_=start_own_episode(e,s)
-            latest=({'run_id':rid},e.encode_memory(z))
-        run,memory=latest
-        result=e.answer(e.decode_memory(memory),request.question)
-        s.log_question(run['run_id'],request.question,result['answer'],result['supported'])
-        return dict(run_id=run['run_id'],**result)
+        result = e.answer(code, request.question)
+    return {"model": "experiment017", **result}
 
-@app.post('/api/chat')
-def chat(request:Question, x_aurora_token:str|None=Header(None)):
-    """Restricted experimental-model response; unsupported questions never masquerade as learned speech."""
-    verify(x_aurora_token)
-    with app.state.lock:
-        e,s=services()
-        latest=s.fetch_latest()
-        if latest is None:
-            rid,z,_=start_own_episode(e,s)
-            latest=({'run_id':rid},e.encode_memory(z))
-        run,memory=latest
-        result=e.answer(e.decode_memory(memory), request.question)
-        s.log_question(run['run_id'],request.question,result['answer'],result['supported'])
-        return {'model':'experiment017',**result}
 
-@app.post('/api/frame')
-def frame(request:dict, x_aurora_token:str|None=Header(None)):
-    verify(x_aurora_token)
-    return {'analyzed':False,'answer':'I received a shared frame, but my current visual model was trained on synthetic panels and cannot understand ordinary webcam frames reliably.'}
+@app.post("/api/ask")
+def ask(request: Question):
+    return _respond(request)
+
+
+@app.post("/api/chat")
+def chat(request: Question):
+    return _respond(request)
+
+
+@app.post("/api/frame")
+def frame(request: dict):
+    return {"analyzed": False,
+            "answer": "I received a shared frame, but my current visual model was trained on synthetic panels and cannot understand ordinary webcam frames reliably."}
