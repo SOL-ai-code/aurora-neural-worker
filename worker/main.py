@@ -300,3 +300,12 @@ def aurora_skinned_model_controller():
     file = Path(__file__).resolve().parent / "static" / "aurora_gltf_controller_029.js"
     return Response(file.read_text(encoding="utf-8"), media_type="application/javascript",
                     headers={"Cache-Control":"no-store", "X-Content-Type-Options":"nosniff"})
+
+
+@app.get("/world3d/spectator.js")
+def aurora_read_only_embodiment():
+    """Read-only viewer connector; original Aurora's motor system owns movement."""
+    file = Path(__file__).resolve().parent / "static" / "aurora_spectator_030.js"
+    return Response(file.read_text(encoding="utf-8"),
+                    media_type="application/javascript",
+                    headers={"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"})
