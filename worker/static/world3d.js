@@ -5,6 +5,7 @@ import {Reflector} from 'three/addons/objects/Reflector.js';
 import {createAuroraRig} from '/world3d/avatar.js';
 import {createFidelityMaterials,enhanceAuroraAppearance} from '/world3d/fidelity.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
+import {installAuroraEyeSensor} from '/world3d/eyes.js';
 
 const API='https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-room-physics-v1';
 const byId=id=>document.getElementById(id);
@@ -117,7 +118,7 @@ function decor(){
   makeBox(1.1,.86,.04,mat(0xf5f4ed),x,1.64,ROOM_D-.07);
   const gardenView=new THREE.Mesh(new THREE.PlaneGeometry(1.015,.78),
     new THREE.MeshBasicMaterial({map:fidelity.garden,side:THREE.DoubleSide}));
-  gardenView.position.set(x,1.64,ROOM_D-.083);scene.add(gardenView);
+  gardenView.position.set(x,1.64,ROOM_D-.103);scene.add(gardenView);
   makeBox(1.01,.77,.05,glass,x,1.64,ROOM_D-.10);
   makeBox(.035,.77,.06,wood,x,1.64,ROOM_D-.13);
   makeBox(1.01,.035,.06,wood,x,1.64,ROOM_D-.13);
@@ -153,6 +154,7 @@ obstacle(3.33,1.03,.40,1.05,2.05,.48);
 // individually articulated fingers and responsive face controls.
 const avatarRig=createAuroraRig(THREE);
 const fidelityReport=enhanceAuroraAppearance(THREE,avatarRig,fidelity);
+const eyeSensor=installAuroraEyeSensor(THREE,renderer,scene,avatarRig,()=>{});
 const avatar=avatarRig.root;
 avatar.position.set(5*GRID_METRES,0,10*GRID_METRES);
 scene.add(avatar);
@@ -449,6 +451,16 @@ byId('handClose').onclick=()=>{
  camera.position.copy(hand).add(new THREE.Vector3(.27,.18,-.5));
  controls.update();msg('Close-up of individually articulated fingers.');
 };
+byId('toggleControls').onclick=()=>{
+ const panel=byId('controlPanel');const open=panel.classList.toggle('open');
+ byId('toggleControls').setAttribute('aria-expanded',String(open));
+ byId('toggleControls').textContent=open?'Close controls':'Controls';
+};
+byId('captureEyes').onclick=()=>{
+ try{eyeSensor.capture();}catch(e){byId('eyeStatus').textContent='Visual sensor error: '+e.message;}
+};
+byId('autoEyes').onclick=()=>eyeSensor.toggleAuto();
+byId('observeEyes').onclick=()=>eyeSensor.observe();
 byId('pause').onclick=()=>{paused=!paused;byId('pause').textContent=paused?'Resume physics':'Pause physics';msg(paused?'Local physics paused':'Local physics resumed');};
 byId('reset').onclick=()=>{loadSavedWorld().catch(e=>msg('Reload failed: '+e.message));};
 setThird();
@@ -474,6 +486,7 @@ function loop(now){
   controls.update();
  }
  renderer.render(scene,camera);
+ eyeSensor.update(now);
 }
 requestAnimationFrame(loop);
 window.addEventListener('resize',()=>{
