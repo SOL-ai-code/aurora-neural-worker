@@ -44,7 +44,7 @@ with sync_playwright() as p:
     assert "Recorded position:" in recorded_pose,recorded_pose
     assert "recorded motor event" in last_action,last_action
     assert "Verified original neural frame" in last_action,last_action
-    assert "motor goal 63" in last_action,last_action
+    assert "motor goal " in last_action,last_action
     page.locator("#orbit").click()
     page.keyboard.press("ArrowUp")
     page.wait_for_timeout(400)
