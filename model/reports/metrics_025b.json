@@ -1,0 +1,1301 @@
+{
+  "experiment": "025-B",
+  "goal": "Balanced changes of COLOR OBJECT COUNT POSITION and HOLDING without another LLM",
+  "trainable_parameters": 153144,
+  "parent_sha256": "1bd9f282981562bde1e8a3ffc330bcf6427608898282059b08df15c66bcc7e27",
+  "checkpoint_sha256": "4b981e5472a137374ada6cb0dc6bd1bc5584016b40b89b83883bf5ce20a74df1",
+  "balanced_train_scenes": 2200,
+  "balanced_heldout_scenes": 600,
+  "blind_answer_diversity": {
+    "What color is the leaf?": 4,
+    "What is the object?": 8,
+    "How many balls are there?": 4,
+    "What is on Aurora's left?": 8,
+    "What is Aurora holding?": 5,
+    "What color is the block?": 4,
+    "How many blocks are there?": 4,
+    "What is on Aurora's right?": 8,
+    "What color is the cup?": 4,
+    "How many cups are there?": 4,
+    "How many books are there?": 4,
+    "What color is the car?": 3,
+    "What color is the apple?": 4,
+    "What color is the banana?": 4,
+    "What color is the book?": 4,
+    "What color is the ball?": 4
+  },
+  "before_balanced": {
+    "exact": 0.275,
+    "n": 600,
+    "by_phase": {
+      "1": 0.5583,
+      "2": 0.1417,
+      "3": 0.275,
+      "4": 0.1083,
+      "5": 0.2917
+    },
+    "samples": [
+      {
+        "lesson": 0,
+        "question": "What color is the leaf?",
+        "expected": "yellow",
+        "generated_class": "yellow",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "block",
+        "generated_class": "block",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "How many balls are there?",
+        "expected": "three",
+        "generated_class": "two",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's left?",
+        "expected": "cup",
+        "generated_class": "ball",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is Aurora holding?",
+        "expected": "ball",
+        "generated_class": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What color is the block?",
+        "expected": "red",
+        "generated_class": "green",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "ball",
+        "generated_class": "block",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "How many blocks are there?",
+        "expected": "three",
+        "generated_class": "four",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's right?",
+        "expected": "car",
+        "generated_class": "cup",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is Aurora holding?",
+        "expected": "ball",
+        "generated_class": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What color is the cup?",
+        "expected": "blue",
+        "generated_class": "blue",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "block",
+        "generated_class": "block",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "How many cups are there?",
+        "expected": "four",
+        "generated_class": "two",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's left?",
+        "expected": "ball",
+        "generated_class": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is Aurora holding?",
+        "expected": "ball",
+        "generated_class": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What color is the block?",
+        "expected": "yellow",
+        "generated_class": "yellow",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "leaf",
+        "generated_class": "block",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "How many cups are there?",
+        "expected": "three",
+        "generated_class": "two",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's left?",
+        "expected": "book",
+        "generated_class": "ball",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is Aurora holding?",
+        "expected": "ball",
+        "generated_class": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What color is the cup?",
+        "expected": "blue",
+        "generated_class": "blue",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "ball",
+        "generated_class": "block",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "How many books are there?",
+        "expected": "four",
+        "generated_class": "three",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's right?",
+        "expected": "banana",
+        "generated_class": "cup",
+        "correct": false
+      }
+    ]
+  },
+  "after_balanced": {
+    "exact": 0.52,
+    "n": 600,
+    "by_phase": {
+      "1": 0.95,
+      "2": 0.2167,
+      "3": 0.9833,
+      "4": 0.225,
+      "5": 0.225
+    },
+    "samples": [
+      {
+        "lesson": 0,
+        "question": "What color is the leaf?",
+        "expected": "yellow",
+        "generated_class": "yellow",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "block",
+        "generated_class": "apple",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "How many balls are there?",
+        "expected": "three",
+        "generated_class": "three",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's left?",
+        "expected": "cup",
+        "generated_class": "apple",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is Aurora holding?",
+        "expected": "ball",
+        "generated_class": "apple",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What color is the block?",
+        "expected": "red",
+        "generated_class": "red",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "ball",
+        "generated_class": "apple",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "How many blocks are there?",
+        "expected": "three",
+        "generated_class": "three",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's right?",
+        "expected": "car",
+        "generated_class": "leaf",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is Aurora holding?",
+        "expected": "ball",
+        "generated_class": "apple",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What color is the cup?",
+        "expected": "blue",
+        "generated_class": "blue",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "block",
+        "generated_class": "block",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "How many cups are there?",
+        "expected": "four",
+        "generated_class": "four",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's left?",
+        "expected": "ball",
+        "generated_class": "apple",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is Aurora holding?",
+        "expected": "ball",
+        "generated_class": "book",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What color is the block?",
+        "expected": "yellow",
+        "generated_class": "yellow",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "leaf",
+        "generated_class": "book",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "How many cups are there?",
+        "expected": "three",
+        "generated_class": "three",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's left?",
+        "expected": "book",
+        "generated_class": "apple",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is Aurora holding?",
+        "expected": "ball",
+        "generated_class": "book",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What color is the cup?",
+        "expected": "blue",
+        "generated_class": "blue",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "ball",
+        "generated_class": "apple",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "How many books are there?",
+        "expected": "four",
+        "generated_class": "four",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's right?",
+        "expected": "banana",
+        "generated_class": "car",
+        "correct": false
+      }
+    ]
+  },
+  "blank_image": {
+    "exact": 0.2233,
+    "n": 600,
+    "by_phase": {
+      "1": 0.25,
+      "2": 0.1083,
+      "3": 0.3417,
+      "4": 0.125,
+      "5": 0.2917
+    },
+    "samples": [
+      {
+        "lesson": 0,
+        "question": "What color is the leaf?",
+        "expected": "yellow",
+        "generated_class": "blue",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "block",
+        "generated_class": "car",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "How many balls are there?",
+        "expected": "three",
+        "generated_class": "one",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's left?",
+        "expected": "cup",
+        "generated_class": "banana",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is Aurora holding?",
+        "expected": "ball",
+        "generated_class": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What color is the block?",
+        "expected": "red",
+        "generated_class": "blue",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "ball",
+        "generated_class": "car",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "How many blocks are there?",
+        "expected": "three",
+        "generated_class": "one",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's right?",
+        "expected": "car",
+        "generated_class": "cup",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is Aurora holding?",
+        "expected": "ball",
+        "generated_class": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What color is the cup?",
+        "expected": "blue",
+        "generated_class": "blue",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "block",
+        "generated_class": "car",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "How many cups are there?",
+        "expected": "four",
+        "generated_class": "one",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's left?",
+        "expected": "ball",
+        "generated_class": "banana",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is Aurora holding?",
+        "expected": "ball",
+        "generated_class": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What color is the block?",
+        "expected": "yellow",
+        "generated_class": "blue",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "leaf",
+        "generated_class": "car",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "How many cups are there?",
+        "expected": "three",
+        "generated_class": "one",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's left?",
+        "expected": "book",
+        "generated_class": "banana",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is Aurora holding?",
+        "expected": "ball",
+        "generated_class": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What color is the cup?",
+        "expected": "blue",
+        "generated_class": "blue",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "ball",
+        "generated_class": "car",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "How many books are there?",
+        "expected": "four",
+        "generated_class": "one",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's right?",
+        "expected": "banana",
+        "generated_class": "cup",
+        "correct": false
+      }
+    ]
+  },
+  "shuffled_image": {
+    "exact": 0.215,
+    "n": 600,
+    "by_phase": {
+      "1": 0.25,
+      "2": 0.15,
+      "3": 0.25,
+      "4": 0.1667,
+      "5": 0.2583
+    },
+    "samples": [
+      {
+        "lesson": 0,
+        "question": "What color is the leaf?",
+        "expected": "yellow",
+        "generated_class": "red",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "block",
+        "generated_class": "car",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "How many balls are there?",
+        "expected": "three",
+        "generated_class": "two",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's left?",
+        "expected": "cup",
+        "generated_class": "apple",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is Aurora holding?",
+        "expected": "ball",
+        "generated_class": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What color is the block?",
+        "expected": "red",
+        "generated_class": "red",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "ball",
+        "generated_class": "apple",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "How many blocks are there?",
+        "expected": "three",
+        "generated_class": "two",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's right?",
+        "expected": "car",
+        "generated_class": "leaf",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is Aurora holding?",
+        "expected": "ball",
+        "generated_class": "book",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What color is the cup?",
+        "expected": "blue",
+        "generated_class": "red",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "block",
+        "generated_class": "block",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "How many cups are there?",
+        "expected": "four",
+        "generated_class": "one",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's left?",
+        "expected": "ball",
+        "generated_class": "leaf",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is Aurora holding?",
+        "expected": "ball",
+        "generated_class": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What color is the block?",
+        "expected": "yellow",
+        "generated_class": "red",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "leaf",
+        "generated_class": "block",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "How many cups are there?",
+        "expected": "three",
+        "generated_class": "two",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's left?",
+        "expected": "book",
+        "generated_class": "apple",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is Aurora holding?",
+        "expected": "ball",
+        "generated_class": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 0,
+        "question": "What color is the cup?",
+        "expected": "blue",
+        "generated_class": "red",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is the object?",
+        "expected": "ball",
+        "generated_class": "banana",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "How many books are there?",
+        "expected": "four",
+        "generated_class": "two",
+        "correct": false
+      },
+      {
+        "lesson": 0,
+        "question": "What is on Aurora's right?",
+        "expected": "banana",
+        "generated_class": "car",
+        "correct": false
+      }
+    ]
+  },
+  "original_before": {
+    "exact": 0.8854,
+    "n": 253,
+    "by_phase": {
+      "1": 0.8,
+      "2": 0.8772,
+      "3": 0.9375,
+      "4": 0.9545,
+      "5": 0.8704
+    },
+    "samples": [
+      {
+        "lesson": 1,
+        "question": "What color is the ball?",
+        "expected": "red",
+        "generated_class": "red",
+        "correct": true
+      },
+      {
+        "lesson": 1,
+        "question": "What object does Aurora see?",
+        "expected": "ball",
+        "generated_class": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 1,
+        "question": "What color is the ball?",
+        "expected": "red",
+        "generated_class": "red",
+        "correct": true
+      },
+      {
+        "lesson": 1,
+        "question": "What object does Aurora see?",
+        "expected": "ball",
+        "generated_class": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 2,
+        "question": "What color is the cup?",
+        "expected": "yellow",
+        "generated_class": "yellow",
+        "correct": true
+      },
+      {
+        "lesson": 2,
+        "question": "What object does Aurora see?",
+        "expected": "cup",
+        "generated_class": "cup",
+        "correct": true
+      },
+      {
+        "lesson": 2,
+        "question": "What color is the cup?",
+        "expected": "yellow",
+        "generated_class": "yellow",
+        "correct": true
+      },
+      {
+        "lesson": 2,
+        "question": "What object does Aurora see?",
+        "expected": "cup",
+        "generated_class": "cup",
+        "correct": true
+      },
+      {
+        "lesson": 3,
+        "question": "What color is the book?",
+        "expected": "blue",
+        "generated_class": "blue",
+        "correct": true
+      },
+      {
+        "lesson": 3,
+        "question": "Which object is blue?",
+        "expected": "book",
+        "generated_class": "book",
+        "correct": true
+      },
+      {
+        "lesson": 3,
+        "question": "What color is the book?",
+        "expected": "blue",
+        "generated_class": "blue",
+        "correct": true
+      },
+      {
+        "lesson": 3,
+        "question": "Which object is blue?",
+        "expected": "book",
+        "generated_class": "book",
+        "correct": true
+      },
+      {
+        "lesson": 4,
+        "question": "What color is the block?",
+        "expected": "green",
+        "generated_class": "green",
+        "correct": true
+      },
+      {
+        "lesson": 4,
+        "question": "What is the object?",
+        "expected": "block",
+        "generated_class": "block",
+        "correct": true
+      },
+      {
+        "lesson": 4,
+        "question": "What color is the block?",
+        "expected": "green",
+        "generated_class": "green",
+        "correct": true
+      },
+      {
+        "lesson": 4,
+        "question": "What is the object?",
+        "expected": "block",
+        "generated_class": "block",
+        "correct": true
+      },
+      {
+        "lesson": 5,
+        "question": "What color is the apple?",
+        "expected": "red",
+        "generated_class": "red",
+        "correct": true
+      },
+      {
+        "lesson": 5,
+        "question": "Which fruit does Aurora see?",
+        "expected": "apple",
+        "generated_class": "apple",
+        "correct": true
+      },
+      {
+        "lesson": 5,
+        "question": "What color is the apple?",
+        "expected": "red",
+        "generated_class": "red",
+        "correct": true
+      },
+      {
+        "lesson": 5,
+        "question": "Which fruit does Aurora see?",
+        "expected": "apple",
+        "generated_class": "apple",
+        "correct": true
+      },
+      {
+        "lesson": 6,
+        "question": "What color is the banana?",
+        "expected": "yellow",
+        "generated_class": "yellow",
+        "correct": true
+      },
+      {
+        "lesson": 6,
+        "question": "Which fruit does Aurora see?",
+        "expected": "banana",
+        "generated_class": "apple",
+        "correct": false
+      },
+      {
+        "lesson": 6,
+        "question": "What color is the banana?",
+        "expected": "yellow",
+        "generated_class": "yellow",
+        "correct": true
+      },
+      {
+        "lesson": 6,
+        "question": "Which fruit does Aurora see?",
+        "expected": "banana",
+        "generated_class": "apple",
+        "correct": false
+      }
+    ]
+  },
+  "original_after": {
+    "exact": 0.9368,
+    "n": 253,
+    "by_phase": {
+      "1": 0.94,
+      "2": 0.9474,
+      "3": 0.9583,
+      "4": 0.9545,
+      "5": 0.8889
+    },
+    "samples": [
+      {
+        "lesson": 1,
+        "question": "What color is the ball?",
+        "expected": "red",
+        "generated_class": "red",
+        "correct": true
+      },
+      {
+        "lesson": 1,
+        "question": "What object does Aurora see?",
+        "expected": "ball",
+        "generated_class": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 1,
+        "question": "What color is the ball?",
+        "expected": "red",
+        "generated_class": "red",
+        "correct": true
+      },
+      {
+        "lesson": 1,
+        "question": "What object does Aurora see?",
+        "expected": "ball",
+        "generated_class": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 2,
+        "question": "What color is the cup?",
+        "expected": "yellow",
+        "generated_class": "yellow",
+        "correct": true
+      },
+      {
+        "lesson": 2,
+        "question": "What object does Aurora see?",
+        "expected": "cup",
+        "generated_class": "cup",
+        "correct": true
+      },
+      {
+        "lesson": 2,
+        "question": "What color is the cup?",
+        "expected": "yellow",
+        "generated_class": "yellow",
+        "correct": true
+      },
+      {
+        "lesson": 2,
+        "question": "What object does Aurora see?",
+        "expected": "cup",
+        "generated_class": "cup",
+        "correct": true
+      },
+      {
+        "lesson": 3,
+        "question": "What color is the book?",
+        "expected": "blue",
+        "generated_class": "blue",
+        "correct": true
+      },
+      {
+        "lesson": 3,
+        "question": "Which object is blue?",
+        "expected": "book",
+        "generated_class": "book",
+        "correct": true
+      },
+      {
+        "lesson": 3,
+        "question": "What color is the book?",
+        "expected": "blue",
+        "generated_class": "blue",
+        "correct": true
+      },
+      {
+        "lesson": 3,
+        "question": "Which object is blue?",
+        "expected": "book",
+        "generated_class": "book",
+        "correct": true
+      },
+      {
+        "lesson": 4,
+        "question": "What color is the block?",
+        "expected": "green",
+        "generated_class": "green",
+        "correct": true
+      },
+      {
+        "lesson": 4,
+        "question": "What is the object?",
+        "expected": "block",
+        "generated_class": "block",
+        "correct": true
+      },
+      {
+        "lesson": 4,
+        "question": "What color is the block?",
+        "expected": "green",
+        "generated_class": "green",
+        "correct": true
+      },
+      {
+        "lesson": 4,
+        "question": "What is the object?",
+        "expected": "block",
+        "generated_class": "apple",
+        "correct": false
+      },
+      {
+        "lesson": 5,
+        "question": "What color is the apple?",
+        "expected": "red",
+        "generated_class": "red",
+        "correct": true
+      },
+      {
+        "lesson": 5,
+        "question": "Which fruit does Aurora see?",
+        "expected": "apple",
+        "generated_class": "apple",
+        "correct": true
+      },
+      {
+        "lesson": 5,
+        "question": "What color is the apple?",
+        "expected": "red",
+        "generated_class": "red",
+        "correct": true
+      },
+      {
+        "lesson": 5,
+        "question": "Which fruit does Aurora see?",
+        "expected": "apple",
+        "generated_class": "apple",
+        "correct": true
+      },
+      {
+        "lesson": 6,
+        "question": "What color is the banana?",
+        "expected": "yellow",
+        "generated_class": "yellow",
+        "correct": true
+      },
+      {
+        "lesson": 6,
+        "question": "Which fruit does Aurora see?",
+        "expected": "banana",
+        "generated_class": "banana",
+        "correct": true
+      },
+      {
+        "lesson": 6,
+        "question": "What color is the banana?",
+        "expected": "yellow",
+        "generated_class": "yellow",
+        "correct": true
+      },
+      {
+        "lesson": 6,
+        "question": "Which fruit does Aurora see?",
+        "expected": "banana",
+        "generated_class": "banana",
+        "correct": true
+      }
+    ]
+  },
+  "generated_words_on_original": {
+    "exact_word_generation": 0.97,
+    "n": 100,
+    "samples": [
+      {
+        "lesson": 1,
+        "question": "What color is the ball?",
+        "expected": "red",
+        "spoken": "red",
+        "correct": true
+      },
+      {
+        "lesson": 1,
+        "question": "What object does Aurora see?",
+        "expected": "ball",
+        "spoken": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 1,
+        "question": "What color is the ball?",
+        "expected": "red",
+        "spoken": "red",
+        "correct": true
+      },
+      {
+        "lesson": 1,
+        "question": "What object does Aurora see?",
+        "expected": "ball",
+        "spoken": "ball",
+        "correct": true
+      },
+      {
+        "lesson": 2,
+        "question": "What color is the cup?",
+        "expected": "yellow",
+        "spoken": "yellow",
+        "correct": true
+      },
+      {
+        "lesson": 2,
+        "question": "What object does Aurora see?",
+        "expected": "cup",
+        "spoken": "cup",
+        "correct": true
+      },
+      {
+        "lesson": 2,
+        "question": "What color is the cup?",
+        "expected": "yellow",
+        "spoken": "yellow",
+        "correct": true
+      },
+      {
+        "lesson": 2,
+        "question": "What object does Aurora see?",
+        "expected": "cup",
+        "spoken": "ball",
+        "correct": false
+      },
+      {
+        "lesson": 3,
+        "question": "What color is the book?",
+        "expected": "blue",
+        "spoken": "blue",
+        "correct": true
+      },
+      {
+        "lesson": 3,
+        "question": "Which object is blue?",
+        "expected": "book",
+        "spoken": "book",
+        "correct": true
+      },
+      {
+        "lesson": 3,
+        "question": "What color is the book?",
+        "expected": "blue",
+        "spoken": "blue",
+        "correct": true
+      },
+      {
+        "lesson": 3,
+        "question": "Which object is blue?",
+        "expected": "book",
+        "spoken": "book",
+        "correct": true
+      },
+      {
+        "lesson": 4,
+        "question": "What color is the block?",
+        "expected": "green",
+        "spoken": "green",
+        "correct": true
+      },
+      {
+        "lesson": 4,
+        "question": "What is the object?",
+        "expected": "block",
+        "spoken": "apple",
+        "correct": false
+      },
+      {
+        "lesson": 4,
+        "question": "What color is the block?",
+        "expected": "green",
+        "spoken": "green",
+        "correct": true
+      },
+      {
+        "lesson": 4,
+        "question": "What is the object?",
+        "expected": "block",
+        "spoken": "apple",
+        "correct": false
+      },
+      {
+        "lesson": 5,
+        "question": "What color is the apple?",
+        "expected": "red",
+        "spoken": "red",
+        "correct": true
+      },
+      {
+        "lesson": 5,
+        "question": "Which fruit does Aurora see?",
+        "expected": "apple",
+        "spoken": "apple",
+        "correct": true
+      }
+    ]
+  },
+  "difference_from_blank": 0.2967,
+  "difference_from_wrong_image": 0.305,
+  "research_gate_passed": false,
+  "production_approved": false,
+  "external_LLM_used": false,
+  "same_mental_image_shape": [
+    16,
+    96
+  ],
+  "selected_epoch": 6,
+  "learning_curve": [
+    {
+      "epoch": 1,
+      "loss": 1.9561,
+      "balanced_blind": 0.2933,
+      "original_50_lessons_blind": 0.8814,
+      "selection": 0.4403
+    },
+    {
+      "epoch": 2,
+      "loss": 1.5564,
+      "balanced_blind": 0.3167,
+      "original_50_lessons_blind": 0.8538,
+      "selection": 0.451
+    },
+    {
+      "epoch": 3,
+      "loss": 1.4685,
+      "balanced_blind": 0.35,
+      "original_50_lessons_blind": 0.8379,
+      "selection": 0.472
+    },
+    {
+      "epoch": 4,
+      "loss": 1.3691,
+      "balanced_blind": 0.4033,
+      "original_50_lessons_blind": 0.8656,
+      "selection": 0.5189
+    },
+    {
+      "epoch": 5,
+      "loss": 1.242,
+      "balanced_blind": 0.455,
+      "original_50_lessons_blind": 0.8498,
+      "selection": 0.5537
+    },
+    {
+      "epoch": 6,
+      "loss": 1.1683,
+      "balanced_blind": 0.52,
+      "original_50_lessons_blind": 0.9368,
+      "selection": 0.6242
+    }
+  ],
+  "elapsed_seconds": 85.3,
+  "limits": "Still simple drawn scenes; no full imagery-to-017 alignment or general conversational understanding."
+}
