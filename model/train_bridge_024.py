@@ -69,6 +69,7 @@ def config():
     p.add_argument("--language",default=str(ROOT/"baseline_024/mental_language_024.pt"))
     p.add_argument("--imagination",default=str(ROOT/"imagination_checkpoint/imagination_024.pt"))
     p.add_argument("--out",default=str(ROOT/"results_024_bridge"))
+    p.add_argument("--run-id",default="initial-024-bridge")
     p.add_argument("--train-worlds",type=int,default=330)
     p.add_argument("--val-worlds",type=int,default=75)
     p.add_argument("--test-worlds",type=int,default=110)
@@ -105,15 +106,17 @@ def short_report(data):
 def main():
     opt=config()
     torch.set_num_threads(2)
-    torch.manual_seed(SEED)
-    rng=np.random.default_rng(SEED)
+    run_seed=SEED if opt.run_id=="initial-024-bridge" else int(
+        hashlib.sha256(("aurora-024-cycle-"+opt.run_id).encode()).hexdigest()[:12],16)
+    torch.manual_seed(run_seed%(2**32))
+    rng=np.random.default_rng(run_seed)
     begin=time.monotonic()
     out=Path(opt.out);out.mkdir(parents=True,exist_ok=True)
     src=Path(opt.language)
     image=Path(opt.imagination)
     language_state=torch.load(src,weights_only=True,map_location="cpu")
     mental_state=torch.load(image,weights_only=True,map_location="cpu")
-    assert language_state["experiment"]=="024"
+    assert language_state["experiment"] in ("024","024-visual-verbal-bridge")
     assert language_state["pretrained_external_llm"] is False
     assert mental_state["external_LLM_weights_used"] is False
     assert mental_state["experiment"]=="024-image-language-alignment"
@@ -138,9 +141,9 @@ def main():
         train_visual,train_y=prior.create_worlds(engine,train_s)
         val_visual,val_y=prior.create_worlds(engine,val_s)
         test_visual,test_y=prior.create_worlds(engine,test_s)
-        train_text=verbal_imagery(imager,events_for_seeds(train_s),seed=SEED+1)
-        val_text=verbal_imagery(imager,events_for_seeds(val_s),seed=SEED+2)
-        test_text=verbal_imagery(imager,events_for_seeds(test_s),seed=SEED+3,blind=True)
+        train_text=verbal_imagery(imager,events_for_seeds(train_s),seed=run_seed+1)
+        val_text=verbal_imagery(imager,events_for_seeds(val_s),seed=run_seed+2)
+        test_text=verbal_imagery(imager,events_for_seeds(test_s),seed=run_seed+3,blind=True)
     assert train_visual.shape==train_text.shape
     baseline_visual=prior.evaluate(original,test_visual,test_y,BLIND)
     baseline_text=prior.evaluate(original,test_text,test_y,BLIND)
@@ -224,6 +227,7 @@ def main():
        "language_trainable_weights":mental.trainable_parameters(net),
        "imagination_frozen_weights":mental_state["trainable_weights"],
        "total_two_network_parameters":mental.trainable_parameters(net)+mental_state["trainable_weights"],
+       "run_id":opt.run_id,"run_seed":run_seed,
        "trained_worlds":len(train_s),"validation_worlds":len(val_s),"test_worlds":len(test_s),
        "visual_mental_shape":[16,96],
        "test_novel_visual_question_wording":True,
