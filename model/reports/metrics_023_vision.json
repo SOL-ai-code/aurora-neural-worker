@@ -1,0 +1,119 @@
+{
+  "experiment": "023",
+  "source": "Real PIL RGB pixels, not precomputed visual latents",
+  "learning_claim": "Neural visual chart comprehension on synthetic charts only",
+  "limits": "Not trained to interpret ordinary photographs, not general 6th-8th-grade conversation",
+  "seed": 20261223023,
+  "train_triplets": 354,
+  "val_triplets": 75,
+  "heldout_triplets": 75,
+  "novel_height_triplets": true,
+  "question_phrasing_heldout": true,
+  "tasks": [
+    "highest",
+    "lowest",
+    "red_value",
+    "blue_value",
+    "comparison",
+    "difference",
+    "fraction"
+  ],
+  "checkpoint_sha256": "86158a728b55426cc207f01861c812d35779794d1efcfe8bc66555796ac24864",
+  "selected_epoch": 7,
+  "parameters": 495555,
+  "vision_proof_gate_passed": true,
+  "test_heldout_phrasing": {
+    "accuracy": 0.7352,
+    "by_task": {
+      "highest": 0.16,
+      "lowest": 0.9867,
+      "red_value": 1.0,
+      "blue_value": 1.0,
+      "comparison": 1.0,
+      "difference": 0.0,
+      "fraction": 1.0
+    },
+    "correct": 772,
+    "n": 1050
+  },
+  "test_familiar_phrasing": {
+    "accuracy": 0.9962,
+    "by_task": {
+      "highest": 0.9867,
+      "lowest": 1.0,
+      "red_value": 1.0,
+      "blue_value": 1.0,
+      "comparison": 1.0,
+      "difference": 0.9867,
+      "fraction": 1.0
+    },
+    "correct": 1046,
+    "n": 1050
+  },
+  "blank_image_ablation": {
+    "accuracy": 0.1524,
+    "by_task": {
+      "highest": 0.0,
+      "lowest": 0.32,
+      "red_value": 0.12,
+      "blue_value": 0.0,
+      "comparison": 0.4667,
+      "difference": 0.0,
+      "fraction": 0.16
+    },
+    "correct": 160,
+    "n": 1050
+  },
+  "shuffled_image_ablation": {
+    "accuracy": 0.2276,
+    "by_task": {
+      "highest": 0.2667,
+      "lowest": 0.3333,
+      "red_value": 0.0933,
+      "blue_value": 0.1267,
+      "comparison": 0.4667,
+      "difference": 0.0,
+      "fraction": 0.3067
+    },
+    "correct": 239,
+    "n": 1050
+  },
+  "learning_curve": [
+    {
+      "epoch": 1,
+      "loss": 1.7561,
+      "validation_accuracy": 0.4429
+    },
+    {
+      "epoch": 2,
+      "loss": 0.9391,
+      "validation_accuracy": 0.7238
+    },
+    {
+      "epoch": 3,
+      "loss": 0.4486,
+      "validation_accuracy": 0.9257
+    },
+    {
+      "epoch": 4,
+      "loss": 0.1537,
+      "validation_accuracy": 0.981
+    },
+    {
+      "epoch": 5,
+      "loss": 0.0591,
+      "validation_accuracy": 0.9962
+    },
+    {
+      "epoch": 6,
+      "loss": 0.0307,
+      "validation_accuracy": 0.9962
+    },
+    {
+      "epoch": 7,
+      "loss": 0.0188,
+      "validation_accuracy": 1.0
+    }
+  ],
+  "elapsed_seconds": 42.7
+}
