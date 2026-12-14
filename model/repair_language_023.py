@@ -64,7 +64,7 @@ def main():
     args=parse()
     torch.set_num_threads(2)
     torch.manual_seed(20261223024)
-    np.random.seed(20261223024)
+    np.random.seed(20261223024 % (2**32))
     rng=np.random.default_rng(20261223024)
     out=Path(args.out);out.mkdir(parents=True,exist_ok=True)
     started=time.monotonic()
