@@ -159,7 +159,7 @@ Deno.serve(async request=>{
     let w,answer,source;
     try{
       w=await worker("chat",{question:message,memory:x.memory,context,
-        visual_focus:focus,visual_memory:visual?.memory||null});
+        visual_focus:focus,visual_memory:focus?(visual?.memory||null):null});
       answer=st(w.answer,2000)||"The neural model returned an empty response.";
       source=st(w.model,80)||"research_neural_model";
     }catch{
