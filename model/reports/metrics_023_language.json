@@ -1,0 +1,625 @@
+{
+  "experiment": "023-native-language",
+  "parameters": 1150782,
+  "original_vocab": 172,
+  "vocab_size": 510,
+  "parent_022_sha256": "a9aea7674d4e8ecd6d59ce730aeddf99b1e6cf3f3ef6af567b54f8fd0d65d3d8",
+  "checkpoint_sha256": "fece15dae2a60d289a43de404a266d9a7bc76a281676a157fac2da7cb88b6102",
+  "heldout_phrasing": {
+    "exact": 0.7865,
+    "value_accuracy": 0.6683,
+    "total": 960,
+    "value_cases": 600,
+    "by_task": {
+      "rate": 1.0,
+      "discount": 0.7083,
+      "addition": 0.0583,
+      "reading": 1.0,
+      "multiplication": 0.7583,
+      "science": 1.0,
+      "comparison": 0.7667,
+      "uncertainty": 1.0
+    },
+    "examples": [
+      {
+        "task": "rate",
+        "question": "project the number of collected samples over ten minutes ?",
+        "reference": "they will collect 40 samples.",
+        "generated": "they will collect 40 samples.",
+        "correct": true
+      },
+      {
+        "task": "discount",
+        "question": "find the cost after applying the discount ?",
+        "reference": "the final price was 30 dollars.",
+        "generated": "the total cost was 30 dollars.",
+        "correct": false
+      },
+      {
+        "task": "addition",
+        "question": "what is the combined number of collected samples ?",
+        "reference": "they collected 7 samples.",
+        "generated": "they collected 10 samples.",
+        "correct": false
+      },
+      {
+        "task": "discount",
+        "question": "find the cost after applying the discount ?",
+        "reference": "the final price was 10 dollars.",
+        "generated": "the final price was 10 dollars.",
+        "correct": true
+      },
+      {
+        "task": "discount",
+        "question": "find the cost after applying the discount ?",
+        "reference": "the final price was 90 dollars.",
+        "generated": "the final price was 90 dollars.",
+        "correct": true
+      },
+      {
+        "task": "reading",
+        "question": "which action probably lowered the amount of polluted runoff ?",
+        "reference": "planting trees helped reduce soil runoff.",
+        "generated": "planting trees helped reduce soil runoff.",
+        "correct": true
+      },
+      {
+        "task": "multiplication",
+        "question": "calculate the money spent on all the kits ?",
+        "reference": "the total cost was 54 dollars.",
+        "generated": "the total cost was 54 dollars.",
+        "correct": true
+      },
+      {
+        "task": "science",
+        "question": "which change led to sediment in the stream ?",
+        "reference": "soil washed into the stream.",
+        "generated": "soil washed into the stream.",
+        "correct": true
+      },
+      {
+        "task": "discount",
+        "question": "find the cost after applying the discount ?",
+        "reference": "the final price was 18 dollars.",
+        "generated": "the final price was 18 dollars.",
+        "correct": true
+      },
+      {
+        "task": "comparison",
+        "question": "identify the location whose nitrate value was greatest ?",
+        "reference": "creek b had more nitrate.",
+        "generated": "creek b had more nitrate.",
+        "correct": true
+      },
+      {
+        "task": "science",
+        "question": "which change led to sediment in the stream ?",
+        "reference": "soil washed into the stream.",
+        "generated": "soil washed into the stream.",
+        "correct": true
+      },
+      {
+        "task": "uncertainty",
+        "question": "who is my cousin if i never told you ?",
+        "reference": "i do not know.",
+        "generated": "i do not know.",
+        "correct": true
+      },
+      {
+        "task": "discount",
+        "question": "find the cost after applying the discount ?",
+        "reference": "the final price was 20 dollars.",
+        "generated": "the final price was 20 dollars.",
+        "correct": true
+      },
+      {
+        "task": "uncertainty",
+        "question": "who is my cousin if i never told you ?",
+        "reference": "i do not know.",
+        "generated": "i do not know.",
+        "correct": true
+      },
+      {
+        "task": "discount",
+        "question": "find the cost after applying the discount ?",
+        "reference": "the final price was 54 dollars.",
+        "generated": "the final price was 54 dollars.",
+        "correct": true
+      },
+      {
+        "task": "multiplication",
+        "question": "calculate the money spent on all the kits ?",
+        "reference": "the total cost was 54 dollars.",
+        "generated": "the total cost was 54 dollars.",
+        "correct": true
+      },
+      {
+        "task": "discount",
+        "question": "find the cost after applying the discount ?",
+        "reference": "the final price was 80 dollars.",
+        "generated": "the final price was 80 dollars.",
+        "correct": true
+      },
+      {
+        "task": "uncertainty",
+        "question": "who is my cousin if i never told you ?",
+        "reference": "i do not know.",
+        "generated": "i do not know.",
+        "correct": true
+      }
+    ]
+  },
+  "blank_passage": {
+    "exact": 0.0,
+    "value_accuracy": 0.0567,
+    "total": 960,
+    "value_cases": 600,
+    "by_task": {
+      "rate": 0.0,
+      "discount": 0.0,
+      "addition": 0.0,
+      "reading": 0.0,
+      "multiplication": 0.0,
+      "science": 0.0,
+      "comparison": 0.0,
+      "uncertainty": 0.0
+    },
+    "examples": [
+      {
+        "task": "rate",
+        "question": "project the number of collected samples over ten minutes ?",
+        "reference": "they will collect 40 samples.",
+        "generated": "they will collect 20 aurora.",
+        "correct": false
+      },
+      {
+        "task": "discount",
+        "question": "find the cost after applying the discount ?",
+        "reference": "the final price was 30 dollars.",
+        "generated": "the final price was 20 helped.",
+        "correct": false
+      },
+      {
+        "task": "addition",
+        "question": "what is the combined number of collected samples ?",
+        "reference": "they collected 7 samples.",
+        "generated": "they collected 25.",
+        "correct": false
+      },
+      {
+        "task": "discount",
+        "question": "find the cost after applying the discount ?",
+        "reference": "the final price was 10 dollars.",
+        "generated": "the final price was 20 helped.",
+        "correct": false
+      },
+      {
+        "task": "discount",
+        "question": "find the cost after applying the discount ?",
+        "reference": "the final price was 90 dollars.",
+        "generated": "the final price was 20 helped.",
+        "correct": false
+      },
+      {
+        "task": "reading",
+        "question": "which action probably lowered the amount of polluted runoff ?",
+        "reference": "planting trees helped reduce soil runoff.",
+        "generated": "planting trees helped 20.",
+        "correct": false
+      },
+      {
+        "task": "multiplication",
+        "question": "calculate the money spent on all the kits ?",
+        "reference": "the total cost was 54 dollars.",
+        "generated": "the total cost was 21 aurora.",
+        "correct": false
+      },
+      {
+        "task": "science",
+        "question": "which change led to sediment in the stream ?",
+        "reference": "soil washed into the stream.",
+        "generated": "planting trees helped 20 20.",
+        "correct": false
+      },
+      {
+        "task": "discount",
+        "question": "find the cost after applying the discount ?",
+        "reference": "the final price was 18 dollars.",
+        "generated": "the final price was 20 helped.",
+        "correct": false
+      },
+      {
+        "task": "comparison",
+        "question": "identify the location whose nitrate value was greatest ?",
+        "reference": "creek b had more nitrate.",
+        "generated": "planting trees helped.",
+        "correct": false
+      },
+      {
+        "task": "science",
+        "question": "which change led to sediment in the stream ?",
+        "reference": "soil washed into the stream.",
+        "generated": "planting trees helped 20 20.",
+        "correct": false
+      },
+      {
+        "task": "uncertainty",
+        "question": "who is my cousin if i never told you ?",
+        "reference": "i do not know.",
+        "generated": "your name is aurora.",
+        "correct": false
+      },
+      {
+        "task": "discount",
+        "question": "find the cost after applying the discount ?",
+        "reference": "the final price was 20 dollars.",
+        "generated": "the final price was 20 helped.",
+        "correct": false
+      },
+      {
+        "task": "uncertainty",
+        "question": "who is my cousin if i never told you ?",
+        "reference": "i do not know.",
+        "generated": "your name is aurora.",
+        "correct": false
+      },
+      {
+        "task": "discount",
+        "question": "find the cost after applying the discount ?",
+        "reference": "the final price was 54 dollars.",
+        "generated": "the final price was 20 helped.",
+        "correct": false
+      },
+      {
+        "task": "multiplication",
+        "question": "calculate the money spent on all the kits ?",
+        "reference": "the total cost was 54 dollars.",
+        "generated": "the total cost was 21 aurora.",
+        "correct": false
+      },
+      {
+        "task": "discount",
+        "question": "find the cost after applying the discount ?",
+        "reference": "the final price was 80 dollars.",
+        "generated": "the final price was 20 helped.",
+        "correct": false
+      },
+      {
+        "task": "uncertainty",
+        "question": "who is my cousin if i never told you ?",
+        "reference": "i do not know.",
+        "generated": "your name is aurora.",
+        "correct": false
+      }
+    ]
+  },
+  "baseline_022_replay": {
+    "exact": 0.7146,
+    "value_accuracy": 0.0,
+    "total": 480,
+    "value_cases": 0,
+    "by_task": {
+      "replay_name": 0.9792,
+      "replay_color": 0.5,
+      "replay_pet": 0.8125,
+      "replay_place": 0.5,
+      "replay_hobby": 0.6458,
+      "replay_creation": 1.0,
+      "replay_material": 0.4792,
+      "replay_game": 0.6667,
+      "replay_greeting": 1.0,
+      "replay_identity": 0.5625
+    },
+    "examples": [
+      {
+        "task": "replay_name",
+        "question": "which name did i tell you ?",
+        "reference": "your name is zane.",
+        "generated": "your name is zane.",
+        "correct": true
+      },
+      {
+        "task": "replay_color",
+        "question": "which color did i say i preferred ?",
+        "reference": "you like blue.",
+        "generated": "you went to the park.",
+        "correct": false
+      },
+      {
+        "task": "replay_pet",
+        "question": "please tell me the name of my pet ?",
+        "reference": "your pet is called pepper.",
+        "generated": "your pet is called pepper.",
+        "correct": true
+      },
+      {
+        "task": "replay_place",
+        "question": "which location did i tell you about ?",
+        "reference": "you went to the school.",
+        "generated": "you built a boat.",
+        "correct": false
+      },
+      {
+        "task": "replay_hobby",
+        "question": "tell me the hobby i mentioned ?",
+        "reference": "you enjoy dancing.",
+        "generated": "your name is iris.",
+        "correct": false
+      },
+      {
+        "task": "replay_creation",
+        "question": "remind me what i constructed ?",
+        "reference": "you built a boat.",
+        "generated": "you built a boat.",
+        "correct": true
+      },
+      {
+        "task": "replay_material",
+        "question": "name the material i mentioned ?",
+        "reference": "you used paper.",
+        "generated": "you enjoy building.",
+        "correct": false
+      },
+      {
+        "task": "replay_game",
+        "question": "what game did i mention earlier ?",
+        "reference": "you like playing puzzles.",
+        "generated": "you like playing puzzles.",
+        "correct": true
+      },
+      {
+        "task": "replay_greeting",
+        "question": "hey aurora .",
+        "reference": "hello.",
+        "generated": "hello.",
+        "correct": true
+      },
+      {
+        "task": "replay_identity",
+        "question": "what should i call you ?",
+        "reference": "my name is aurora.",
+        "generated": "hello.",
+        "correct": false
+      },
+      {
+        "task": "replay_name",
+        "question": "can you tell me the name i gave you ?",
+        "reference": "your name is milo.",
+        "generated": "your name is milo.",
+        "correct": true
+      },
+      {
+        "task": "replay_color",
+        "question": "remind me of my preferred color ?",
+        "reference": "you like blue.",
+        "generated": "you like green.",
+        "correct": false
+      },
+      {
+        "task": "replay_pet",
+        "question": "which name did my animal have ?",
+        "reference": "your pet is called pepper.",
+        "generated": "your name is eli.",
+        "correct": false
+      },
+      {
+        "task": "replay_place",
+        "question": "which location did i tell you about ?",
+        "reference": "you went to the beach.",
+        "generated": "your name is milo.",
+        "correct": false
+      },
+      {
+        "task": "replay_hobby",
+        "question": "tell me the hobby i mentioned ?",
+        "reference": "you enjoy dancing.",
+        "generated": "your name is ada.",
+        "correct": false
+      },
+      {
+        "task": "replay_creation",
+        "question": "remind me what i constructed ?",
+        "reference": "you built a tower.",
+        "generated": "you built a tower.",
+        "correct": true
+      },
+      {
+        "task": "replay_material",
+        "question": "name the material i mentioned ?",
+        "reference": "you used plastic.",
+        "generated": "your name is leo.",
+        "correct": false
+      },
+      {
+        "task": "replay_game",
+        "question": "tell me which game i said i enjoyed ?",
+        "reference": "you like playing puzzles.",
+        "generated": "you like playing puzzles.",
+        "correct": true
+      }
+    ]
+  },
+  "trained_023_replay": {
+    "exact": 0.6729,
+    "value_accuracy": 0.0,
+    "total": 480,
+    "value_cases": 0,
+    "by_task": {
+      "replay_name": 0.7083,
+      "replay_color": 0.5208,
+      "replay_pet": 0.7083,
+      "replay_place": 0.5208,
+      "replay_hobby": 0.75,
+      "replay_creation": 1.0,
+      "replay_material": 0.4792,
+      "replay_game": 0.4792,
+      "replay_greeting": 1.0,
+      "replay_identity": 0.5625
+    },
+    "examples": [
+      {
+        "task": "replay_name",
+        "question": "which name did i tell you ?",
+        "reference": "your name is zane.",
+        "generated": "your name is zane.",
+        "correct": true
+      },
+      {
+        "task": "replay_color",
+        "question": "which color did i say i preferred ?",
+        "reference": "you like blue.",
+        "generated": "you went to the museum.",
+        "correct": false
+      },
+      {
+        "task": "replay_pet",
+        "question": "please tell me the name of my pet ?",
+        "reference": "your pet is called pepper.",
+        "generated": "your pet is called pepper.",
+        "correct": true
+      },
+      {
+        "task": "replay_place",
+        "question": "which location did i tell you about ?",
+        "reference": "you went to the school.",
+        "generated": "you built a boat.",
+        "correct": false
+      },
+      {
+        "task": "replay_hobby",
+        "question": "tell me the hobby i mentioned ?",
+        "reference": "you enjoy dancing.",
+        "generated": "you enjoy dancing.",
+        "correct": true
+      },
+      {
+        "task": "replay_creation",
+        "question": "remind me what i constructed ?",
+        "reference": "you built a boat.",
+        "generated": "you built a boat.",
+        "correct": true
+      },
+      {
+        "task": "replay_material",
+        "question": "name the material i mentioned ?",
+        "reference": "you used paper.",
+        "generated": "they collected 25 house.",
+        "correct": false
+      },
+      {
+        "task": "replay_game",
+        "question": "what game did i mention earlier ?",
+        "reference": "you like playing puzzles.",
+        "generated": "you like playing puzzles.",
+        "correct": true
+      },
+      {
+        "task": "replay_greeting",
+        "question": "hey aurora .",
+        "reference": "hello.",
+        "generated": "hello.",
+        "correct": true
+      },
+      {
+        "task": "replay_identity",
+        "question": "what should i call you ?",
+        "reference": "my name is aurora.",
+        "generated": "they collected 20.",
+        "correct": false
+      },
+      {
+        "task": "replay_name",
+        "question": "can you tell me the name i gave you ?",
+        "reference": "your name is milo.",
+        "generated": "your name is milo.",
+        "correct": true
+      },
+      {
+        "task": "replay_color",
+        "question": "remind me of my preferred color ?",
+        "reference": "you like blue.",
+        "generated": "you like blue.",
+        "correct": true
+      },
+      {
+        "task": "replay_pet",
+        "question": "which name did my animal have ?",
+        "reference": "your pet is called pepper.",
+        "generated": "your pet is called pepper.",
+        "correct": true
+      },
+      {
+        "task": "replay_place",
+        "question": "which location did i tell you about ?",
+        "reference": "you went to the beach.",
+        "generated": "you built a bridge.",
+        "correct": false
+      },
+      {
+        "task": "replay_hobby",
+        "question": "tell me the hobby i mentioned ?",
+        "reference": "you enjoy dancing.",
+        "generated": "you enjoy dancing.",
+        "correct": true
+      },
+      {
+        "task": "replay_creation",
+        "question": "remind me what i constructed ?",
+        "reference": "you built a tower.",
+        "generated": "you built a tower.",
+        "correct": true
+      },
+      {
+        "task": "replay_material",
+        "question": "name the material i mentioned ?",
+        "reference": "you used plastic.",
+        "generated": "you enjoy building.",
+        "correct": false
+      },
+      {
+        "task": "replay_game",
+        "question": "tell me which game i said i enjoyed ?",
+        "reference": "you like playing puzzles.",
+        "generated": "you went to the park.",
+        "correct": false
+      }
+    ]
+  },
+  "narrow_research_gate_passed": true,
+  "middle_school_level_established": false,
+  "limitations": "Synthetic reading and word problems are not comprehensive school-level language tests. Real-world image understanding evaluated separately.",
+  "selected_epoch": 6,
+  "learning_curve": [
+    {
+      "epoch": 1,
+      "train_loss": 1.1093,
+      "validation_loss": 0.2503
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.2039,
+      "validation_loss": 0.1766
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.1557,
+      "validation_loss": 0.139
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.1228,
+      "validation_loss": 0.1203
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.1001,
+      "validation_loss": 0.0956
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.0831,
+      "validation_loss": 0.0815
+    }
+  ],
+  "seconds": 384.6
+}
