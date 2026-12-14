@@ -33,7 +33,7 @@ jobs:
         with:
           name: aurora-experiment-022b-paraphrase-repair
           run-id: 49209478675
-          github-token: REPLACE_GITHUB_TOKEN
+          github-token: ${{ github.token }}
           path: model/repair_022b
       - name: Verify provenance, blind gate and independently archive both learning tracks
         run: |
