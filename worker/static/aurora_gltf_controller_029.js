@@ -21,8 +21,9 @@ export async function loadAuroraGLB(T, avatarRig, report){
  avatarRig.root.add(imported);
  imported.traverse(o=>{
   if(o.isMesh){
-    o.castShadow=!o.name.startsWith('Blush_');
-    o.receiveShadow=!o.name.startsWith('Blush_');
+    const softOverlay=o.name.startsWith('Blush_')||o.name==='HairBase_Replaceable';
+    o.castShadow=!softOverlay;
+    o.receiveShadow=!softOverlay;
     if(o.material){
       o.material.side=T.FrontSide;
       if(o.material.map) o.material.map.anisotropy=8;
