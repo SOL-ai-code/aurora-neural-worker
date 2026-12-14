@@ -45,9 +45,10 @@ def main():
     out=Path(opts.out);out.mkdir(parents=True,exist_ok=True)
     model017=AuroraEngine()
     rng=np.random.default_rng(opts.seed)
-    ordered=rng.choice(np.arange(1000000,1900000000,dtype=np.int64),
+    # Sample unique seed IDs directly: creating np.arange(1.9 billion) exhausts CI RAM.
+    ordered=rng.choice(1900000000-1000000,
                        size=opts.train_worlds+opts.val_worlds+opts.test_worlds,
-                       replace=False)
+                       replace=False).astype(np.int64)+1000000
     stop=opts.train_worlds;vstop=stop+opts.val_worlds
     started=time.time()
     print("CACHE_VISUAL_CODES",flush=True)
