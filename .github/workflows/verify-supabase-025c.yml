@@ -1,0 +1,27 @@
+name: Test Aurora Supabase 025-C Visual Memory Integration
+on:
+  push:
+    branches: [fix/aurora-unified-visual-025c]
+    paths:
+      - "supabase/functions/aurora-v2-public/**"
+      - "tests/test_supabase_025c.mjs"
+      - ".github/workflows/verify-supabase-025c.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Edge Function syntax with no external dependencies
+        run: |
+          cp supabase/functions/aurora-v2-public/index.ts /tmp/aurora-025c-edge.mjs
+          node --check /tmp/aurora-025c-edge.mjs
+      - name: Mock real Supabase chat, visual memories and neural worker
+        run: |
+          node tests/test_supabase_025c.mjs
