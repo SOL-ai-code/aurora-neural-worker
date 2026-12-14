@@ -309,7 +309,7 @@ if(new URLSearchParams(window.location.search).get('visual_lab')==='030'){
       const frame=eyeSensor.capture();
       return frame?{image:frame.jpeg,pose:frame.pose,createdAt:frame.createdAt}:null;
     },
-    captureLab:(id,angle,radius=.43,height=.32)=>{
+    captureLab:(id,angle,radius=.31,height=.26)=>{
       const o=objects.find(o=>o.id===id && o.kind==='block');
       if(!o)throw new Error('Original world block not found');
       if(![angle,radius,height].every(Number.isFinite)||radius<.24||
@@ -320,7 +320,7 @@ if(new URLSearchParams(window.location.search).get('visual_lab')==='030'){
       pos.x=clamp(pos.x,.16,ROOM_W-.16);
       pos.z=clamp(pos.z,.16,ROOM_D-.16);
       pos.y=clamp(pos.y,.18,ROOM_H-.16);
-      return {image:eyeSensor.captureLaboratoryView(pos.toArray(),target.toArray(),43),
+      return {image:eyeSensor.captureLaboratoryView(pos.toArray(),target.toArray(),33),
               source:'rendered_3d_lab_view_not_autobiographical',
               pose:pos.toArray(),target:target.toArray()};
     }
