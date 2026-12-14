@@ -292,3 +292,11 @@ def aurora_gltf_build_diagnostics():
             "skins":len(gl.get("skins",[])),
             "materials":len(gl.get("materials",[])),
             "source":"Aurora original, skinned 3D body asset; no second AI"}
+
+
+@app.get("/world3d/model.js")
+def aurora_skinned_model_controller():
+    """GLB loader for Aurora's original 3D bedroom."""
+    file = Path(__file__).resolve().parent / "static" / "aurora_gltf_controller_029.js"
+    return Response(file.read_text(encoding="utf-8"), media_type="application/javascript",
+                    headers={"Cache-Control":"no-store", "X-Content-Type-Options":"nosniff"})
