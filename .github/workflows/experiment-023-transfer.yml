@@ -1,0 +1,55 @@
+name: Aurora 023 - Grade 6-8 Multimodal Transfer Baseline
+on:
+  push:
+    branches: [research/experiment-023-visual-middle-school]
+    paths:
+      - model/grade_benchmark_023.py
+      - model/probe_transfer_023.py
+      - .github/workflows/experiment-023-transfer.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      OMP_NUM_THREADS: "3"
+      OPENBLAS_NUM_THREADS: "3"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_DISABLE_XET: "1"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU neural backbone runtime
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0 torchvision==0.21.0
+          python -m pip install transformers==5.27.1 accelerate==1.12.0 numpy==2.2.6 pillow==11.2.1
+      - name: Validate reproducible real-image grade assessment
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import grade_benchmark_023 as b
+          xs=b.cases()
+          assert len(xs)==17 and sum(x.image is not None for x in xs)>=6
+          assert all(x.grade in (6,7,8) for x in xs)
+          for x in xs:
+            if x.image:
+              assert x.image.size[0]>=640 and x.image.getbbox()
+          assert b.score('15 liters', ['15','fifteen'])
+          assert not b.score('guessing', ['condensation'])
+          print('AURORA_023_GRADE_SMOKE_PASS',len(xs))
+          PY
+      - name: Test pretrained visual-language transfer against grades 6-8 sample
+        run: |
+          PYTHONPATH=model:. python -u model/probe_transfer_023.py --model Qwen/Qwen3.5-0.8B --limit 12
+      - name: Preserve image samples and complete benchmark outputs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-023-pretrained-multimodal-transfer
+          path: model/results_023_transfer/
+          retention-days: 30
+          if-no-files-found: warn
