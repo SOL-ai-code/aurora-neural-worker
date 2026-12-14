@@ -38,7 +38,7 @@ jobs:
           from worker.dialogue_022 import DialogueInference022
           buf=io.BytesIO()
           torch.save({'model':d.Dialogue022().state_dict(),'experiment':'022',
-                     'vocabulary':d.VOC},buf)
+                     'vocabulary':d.VOC,'production_approved':True},buf)
           blob=buf.getvalue()
           class Data:
               headers={'ETag':'"experiment-022-test"'}
