@@ -7,7 +7,7 @@
 <main><section class="panel"><h2>The room <span id="status" class="chip">Loading...</span></h2><p id="summary" class="muted">Reading the original room.</p><div id="filters"></div><p class="muted">Choose an existing block for a verified 025-C lesson:</p><div id="learningShelf"></div><canvas id="world" width="1040" height="720" aria-label="Aurora room showing the existing block, book, toy and art objects"></canvas><p class="muted" style="font-size:13px">Tap a room object to inspect it. This map visualizes recorded positions; it does not move Aurora or issue motor commands.</p><div id="about" class="panel">Select an object to see its saved attributes.</div>
 <p><button id="askAurora" disabled>Let Aurora observe this block</button></p>
 <p id="neuralAnswer" class="muted" aria-live="polite">Choose a colored block to form a neural visual memory.</p><div style="padding-top:12px"><button id="refresh">Refresh recorded state</button></div></section>
-<aside><section class="panel"><h2>Reading nook</h2><p class="muted" style="font-size:14px">These three books were already stored in her original world. Opening a page here lets you inspect it; Aurora has not automatically read it.</p><div class="readers" id="books">Loading books...</div><p id="booktitle"></p><div id="story" aria-live="polite">Choose a book to read its saved pages.</div><p class="muted" id="pageNumber"></p><button id="back">Previous page</button> <button id="next">Next page</button></section><section class="panel" style="margin-top:18px"><h2>Art and block practice</h2><p id="practice">Loading saved activity...</p><p class="muted" style="font-size:14px">The original motor system is paused. A drawing canvas here would only be a visitor demonstration, not proof that Aurora drew. We preserve the distinction between her actions and human teaching.</p></section><section class="panel" style="margin-top:18px"><h2>Stories from the web</h2><p class="muted" style="font-size:14px">External libraries are available to a human reader. Automatic neural reading, attribution, and learning from web text are not yet connected.</p><p><a href="https://www.gutenberg.org/ebooks/11" target="_blank" rel="noopener noreferrer">Alice's Adventures in Wonderland</a></p><p><a href="https://www.gutenberg.org/ebooks/55" target="_blank" rel="noopener noreferrer">The Wonderful Wizard of Oz</a></p><p><a href="https://en.wikisource.org/wiki/Main_Page" target="_blank" rel="noopener noreferrer">Wikisource library</a></p></section></aside></main>
+<aside><section class="panel"><h2>Neural heartbeat &amp; decisions</h2><p id="heartbeatSummary" class="muted">Checking Aurora's actual neural activity...</p><div id="heartbeatList"></div><button id="heartbeatRefresh">Refresh neural activity</button><p class="muted" style="font-size:13px">These are 128-channel neural attention and action records, not invented English thoughts. A motor candidate is not necessarily an executed action.</p></section><section class="panel" style="margin-top:18px"><h2>Reading nook</h2><p class="muted" style="font-size:14px">These three books were already stored in her original world. Opening a page here lets you inspect it; Aurora has not automatically read it.</p><div class="readers" id="books">Loading books...</div><p id="booktitle"></p><div id="story" aria-live="polite">Choose a book to read its saved pages.</div><p class="muted" id="pageNumber"></p><button id="back">Previous page</button> <button id="next">Next page</button></section><section class="panel" style="margin-top:18px"><h2>Art and block practice</h2><p id="practice">Loading saved activity...</p><p class="muted" style="font-size:14px">The original motor system is paused. A drawing canvas here would only be a visitor demonstration, not proof that Aurora drew. We preserve the distinction between her actions and human teaching.</p></section><section class="panel" style="margin-top:18px"><h2>Stories from the web</h2><p class="muted" style="font-size:14px">External libraries are available to a human reader. Automatic neural reading, attribution, and learning from web text are not yet connected.</p><p><a href="https://www.gutenberg.org/ebooks/11" target="_blank" rel="noopener noreferrer">Alice's Adventures in Wonderland</a></p><p><a href="https://www.gutenberg.org/ebooks/55" target="_blank" rel="noopener noreferrer">The Wonderful Wizard of Oz</a></p><p><a href="https://en.wikisource.org/wiki/Main_Page" target="_blank" rel="noopener noreferrer">Wikisource library</a></p></section></aside></main>
 <footer><b>Research disclosure:</b> The map is a visualization of old world records, not a live webcam or autonomous simulation. The 025-C visual model is a separate network and has not been shown to control these objects. No external LLM is used by this viewer.</footer>
 <script>
 'use strict';
@@ -77,5 +77,30 @@ async function askAuroraAboutBlock(){
 }
 document.getElementById('askAurora').onclick=askAuroraAboutBlock;
 
-document.getElementById('refresh').onclick=load;load();loadBooks();
+
+async function loadHeartbeat(){
+ const out=document.getElementById('heartbeatSummary'),list=document.getElementById('heartbeatList');
+ try{
+  const r=await api('heartbeat');const events=r.events||[];
+  out.textContent='Original Aurora: '+(r.run?.phase||'unknown')+
+    ' · tick '+(r.run?.tick||'?')+' · native motor '+(r.run?.native_motor_enabled==='true'?'enabled':'disabled')+
+    ' · '+events.length+' latest recorded cycles';
+  list.replaceChildren();
+  for(const h of events.slice(0,8)){
+    const paragraph=document.createElement('p');
+    paragraph.style.fontSize='13px';paragraph.style.margin='10px 0';
+    const stamp=new Date(h.created_at).toLocaleTimeString();
+    const object=(h.object_color?h.object_color+' ':'')+(h.object_shape?h.object_shape+' ':'')+(h.object_kind||'object');
+    const delta=Number(h.neural_change);
+    const event=h.motor_action_id?
+     ' · executed '+h.motor_candidate+' (action '+h.motor_action_id+')':
+     h.motor_candidate?' · considered '+h.motor_candidate+' (no action)':'';
+    paragraph.textContent=stamp+' · focused on '+object+
+      ' · neural Δ '+(Number.isFinite(delta)?delta.toFixed(3):'?')+event;
+    list.appendChild(paragraph);
+  }
+ }catch(e){out.textContent='Neural heartbeat records unavailable: '+String(e.message||e)}
+}
+
+document.getElementById('heartbeatRefresh').onclick=loadHeartbeat;document.getElementById('refresh').onclick=()=>{load();loadHeartbeat()};load();loadBooks();loadHeartbeat();setInterval(loadHeartbeat,60000);setInterval(load,60000);
 </script></body></html>
