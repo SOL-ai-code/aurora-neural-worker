@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - 'tests/test_visual_031_live.py'
+      - 'worker/visual_sensor_031.py'
       - '.github/workflows/aurora_visual_031_e2e.yml'
 permissions:
   contents: read
