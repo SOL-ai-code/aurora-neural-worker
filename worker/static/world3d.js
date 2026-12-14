@@ -7,6 +7,7 @@ import {loadAuroraGLB} from '/world3d/model.js';
 import {createFidelityMaterials,enhanceAuroraAppearance} from '/world3d/fidelity.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {installAuroraEyeSensor} from '/world3d/eyes.js';
+import {createAuroraSpectator} from '/world3d/spectator.js';
 
 const API='https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-room-physics-v1';
 const byId=id=>document.getElementById(id);
@@ -186,13 +187,12 @@ function changeOutfit(){avatarRig.changeOutfit();updateAppearance();}
 function changeHair(){avatarRig.changeHair();updateAppearance();}
 updateAppearance();
 
-let held=null,selected=null,objects=[],viewMode='third',focusMode='body',paused=false,target=null;
+let selected=null,objects=[],viewMode='third',focusMode='body';
 const dynamic=[],clickable=[],materials=[];
 const sourceColors=kind=>({book:0x557c9a,toy:0xc98b9a,crayon:0xe3be5b,paper:0xf4efe1,
  furniture:0x97795c,instrument:0x7874a6,puzzle:0x73a89f,communication_screen:0x4b8295})[kind]||0x8896a3;
 function disposeObjects(){
- if(held){held.mesh.removeFromParent();held=null;}
- for(const item of objects){item.mesh.removeFromParent();if(item.body)world.removeBody(item.body);}
+  for(const item of objects){item.mesh.removeFromParent();if(item.body)world.removeBody(item.body);}
  objects=[];dynamic.length=0;clickable.length=0;selected=null;
 }
 function shapeFor(info){
@@ -253,10 +253,9 @@ function renderSavedObject(info,index){
  let z=clamp((Number(p.y)||0)*GRID_METRES,.14,ROOM_D-.14);
  let base=clamp((Number(p.z)||0)*(kind==='block'?BLOCK_METRES:GRID_METRES),0,1.8);
  const heldOriginal=info.held_by==='aurora';
- // Multiple legacy entries indicate 'held'. One avatar can't hold four
- // simultaneously: physically stage them on her carpet in the viewer,
- // without modifying the recorded held_by values in Supabase.
- if(heldOriginal){x=1.65+(index%4)*.14;z=3.10;base=0;}
+ // A held flag does not authorize us to fabricate a grip or move an object.
+ // Render exactly its last recorded physical coordinate until an updated
+ // original-world record arrives.
  const centerY=base+form.vertical/2;
  mesh.position.set(x,centerY,z);mesh.userData.itemId=info.id;
  scene.add(mesh);
@@ -278,39 +277,6 @@ function renderSavedObject(info,index){
  if(item.movable)dynamic.push(item);
  if(kind==='furniture')collisionFootprint.push({x,z,w:form.w,d:form.d});
 }
-function nearestBlock(){
- const candidates=objects.filter(o=>o.kind==='block'&&o.movable&&o!==held);
- candidates.sort((a,b)=>a.mesh.position.distanceToSquared(avatar.position)-b.mesh.position.distanceToSquared(avatar.position));
- const first=candidates[0];
- return first&&Math.hypot(first.mesh.position.x-avatar.position.x,first.mesh.position.z-avatar.position.z)<.78?first:null;
-}
-function pick(){
- if(held){msg('Aurora is already holding a block in the sandbox.');return;}
- const item=selected&&selected.kind==='block'&&selected.movable&&Math.hypot(selected.mesh.position.x-avatar.position.x,selected.mesh.position.z-avatar.position.z)<.78?selected:nearestBlock();
- if(!item){msg('Move closer to a block to pick it up.');return;}
- held=item;
- world.removeBody(item.body);item.movable=false;
- item.mesh.removeFromParent();avatarRig.wrists.right.add(item.mesh);
- item.mesh.position.set(0,-.125,-.075);item.mesh.rotation.set(0,0,0);
- avatarRig.setAllFingers('right',.64);
- msg('Block held in sandbox · '+(item.source.properties?.color||'wooden')+' '+(item.source.properties?.shape||'block'));
-}
-function drop(){
- if(!held){msg('There is no block in her hand.');return;}
- const item=held;
- const p=new THREE.Vector3(),q=new THREE.Quaternion();
- item.mesh.getWorldPosition(p);item.mesh.getWorldQuaternion(q);
- item.body.position.set(p.x,p.y,p.z);
- item.body.quaternion.set(q.x,q.y,q.z,q.w);
- item.mesh.removeFromParent();scene.add(item.mesh);
- item.mesh.position.copy(p);item.mesh.quaternion.copy(q);
- world.addBody(item.body);
- item.body.velocity.set(-Math.sin(avatar.rotation.y)*.2,0,-Math.cos(avatar.rotation.y)*.2);
- item.body.wakeUp();
- item.movable=true;if(!dynamic.includes(item))dynamic.push(item);held=null;
- avatarRig.setAllFingers('right',0);
- msg('Block released · gravity and collisions are active.');
-}
 async function loadSavedWorld(){
  msg('Loading Aurora’s actual 3D objects...');
  const response=await fetch(API,{cache:'no-store'});
@@ -324,131 +290,60 @@ async function loadSavedWorld(){
  byId('count').textContent=objects.length+' saved objects represented in 3D; '+objects.filter(o=>o.kind==='block').length+' blocks. '+kinds.length+' object categories.';
  byId('metrics').textContent='Saved grid 26 × 18 × 4 · physical room '+ROOM_W.toFixed(1)+' × '+ROOM_D.toFixed(1)+' × '+ROOM_H.toFixed(2)+' m';
  byId('loading').style.display='none';
- msg('Enhanced real-time 3D bedroom + Aurora 028 rendering · original world objects preserved');
+ msg('Original Aurora bedroom loaded · read-only spectator, waiting for her recorded motor state');
 }
-let first=false;
-loadSavedWorld().then(()=>first=true).catch(e=>{
- byId('loading').style.display='none';
- msg('3D room shell loaded; saved objects unavailable ('+e.message+')');
- byId('count').textContent='The source world could not be loaded. Original objects were not invented.';
+loadSavedWorld().catch(e=>{
+  byId('loading').style.display='none';
+  msg('Original bedroom objects unavailable: '+e.message);
+  byId('count').textContent='The original room data is unavailable; no substitute objects were invented.';
 });
-const keyName={ArrowUp:'forward',ArrowDown:'back',ArrowLeft:'left',ArrowRight:'right',
- w:'forward',W:'forward',s:'back',S:'back',a:'left',A:'left',d:'right',D:'right'};
-const keys=new Set();
-window.addEventListener('keydown',e=>{const dir=keyName[e.key];if(dir){keys.add(dir);e.preventDefault();target=null;}});
-window.addEventListener('keyup',e=>{const dir=keyName[e.key];if(dir){keys.delete(dir);e.preventDefault();}});
-window.addEventListener('blur',()=>keys.clear());
-for(const b of document.querySelectorAll('[data-move]')){
- const k=b.dataset.move;
- b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys.add(k);target=null;});
- const up=e=>{e.preventDefault();keys.delete(k);};
- b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up);
-}
-const ray=new THREE.Raycaster(),pointer=new THREE.Vector2(),plane=new THREE.Plane(new THREE.Vector3(0,1,0),0);
-let down=null;
-renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};});
+// Spectator input can ONLY inspect. It cannot set avatar destinations,
+ // move hands, pick blocks, trigger expressions or overwrite motor state.
+const ray=new THREE.Raycaster(),pointer=new THREE.Vector2();
+let pointerDown=null;
+renderer.domElement.addEventListener('pointerdown',e=>{
+ pointerDown={x:e.clientX,y:e.clientY};
+});
 renderer.domElement.addEventListener('pointerup',e=>{
- if(!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>8){down=null;return;}
- down=null;
+ if(!pointerDown || Math.hypot(e.clientX-pointerDown.x,e.clientY-pointerDown.y)>8){
+   pointerDown=null;return;
+ }
+ pointerDown=null;
  const rect=renderer.domElement.getBoundingClientRect();
- pointer.set((e.clientX-rect.left)/rect.width*2-1,-(e.clientY-rect.top)/rect.height*2+1);
+ pointer.set((e.clientX-rect.left)/rect.width*2-1,
+             -(e.clientY-rect.top)/rect.height*2+1);
  ray.setFromCamera(pointer,camera);
  const hits=ray.intersectObjects(clickable,false);
- if(hits.length){
-  selected=objects.find(o=>o.mesh===hits[0].object)||null;
-  if(selected) {
-   byId('selected').textContent='Selected: '+(selected.source.properties?.color||selected.kind)+' '+(selected.source.properties?.shape||selected.kind);
-   msg('Selected original object '+selected.kind+' · '+selected.id.slice(0,8));
-  }
-  return;
- }
- const location=new THREE.Vector3();
- if(ray.ray.intersectPlane(plane,location)){
-  target={x:clamp(location.x,.23,ROOM_W-.23),z:clamp(location.z,.23,ROOM_D-.23)};
-  msg('Walking to selected 3D floor position (sandbox).');
+ if(!hits.length)return;
+ selected=objects.find(o=>o.mesh===hits[0].object)||null;
+ if(selected){
+   const parts=selected.source.properties||{};
+   byId('selected').textContent='Original object: '+selected.kind+
+     ' · '+(parts.color||'unspecified color')+
+     ' · '+(parts.shape||'unspecified shape')+
+     '. No interaction command was sent.';
  }
 });
-let t=0;
-function walking(delta){
- let dx=(keys.has('right')?1:0)-(keys.has('left')?1:0);
- let dz=(keys.has('back')?1:0)-(keys.has('forward')?1:0);
- if(dx===0&&dz===0&&target){
-  const cx=target.x-avatar.position.x,cz=target.z-avatar.position.z;
-  if(Math.hypot(cx,cz)<.09)target=null;
-  else {dx=cx;dz=cz;}
- }
- const speed=Math.hypot(dx,dz);
- if(speed<1e-5){avatarRig.setWalkCycle(t,false);return;}
- dx/=speed;dz/=speed;
- const step=delta*1.15; // comfortable 1.15 m/s walking speed
- const nx=avatar.position.x+dx*step,nz=avatar.position.z+dz*step;
- if(canStand(nx,avatar.position.z))avatar.position.x=nx;
- if(canStand(avatar.position.x,nz))avatar.position.z=nz;
- playerBody.position.set(avatar.position.x,.78,avatar.position.z);
- avatar.rotation.y=Math.atan2(-dx,-dz);
- t+=delta*7;
- avatarRig.setWalkCycle(t,true);
-}
+const spectator=createAuroraSpectator(THREE,{
+  avatarRig,avatar,playerBody,world,scene,
+  getObjects:()=>objects,gridMetres:GRID_METRES,blockMetres:BLOCK_METRES,
+  roomWidth:ROOM_W,roomDepth:ROOM_D,byId
+});
+spectator.start();
 function setEyes(){
  viewMode='eye';focusMode='eyes';controls.enabled=false;
  byId('eye').classList.add('on');byId('orbit').classList.remove('on');
- msg('First-person view through avatar eyes · not neural perception yet');
+ msg('Observing the actual 3D view from Aurora’s eyes; her visual model has limited recognition');
 }
 function setThird(){
  viewMode='third';focusMode='body';controls.enabled=true;
  camera.position.set(avatar.position.x+.85,1.75,Math.max(.18,avatar.position.z-2.18));
  controls.target.set(avatar.position.x,.9,avatar.position.z);controls.update();
  byId('eye').classList.remove('on');byId('orbit').classList.add('on');
- msg('Third-person 3D view');
+ msg('Watching Aurora from third-person · body controls are disabled');
 }
-function visit(x,z,title){target={x,z};msg('Walking to '+title+' (sandbox movement).');}
-byId('eye').onclick=setEyes;byId('orbit').onclick=setThird;
-byId('mirror').onclick=()=>{setThird();visit(2.08,.87,'mirror');};
-byId('closet').onclick=()=>{setThird();visit(3.33,1.15,'wardrobe');};
-byId('pick').onclick=pick;byId('drop').onclick=drop;
-byId('outfit').onclick=()=>{changeOutfit();msg('Outfit changed in the 3D sandbox · not saved yet.');};
-byId('hair').onclick=()=>{changeHair();msg('Hair changed in the 3D sandbox · not saved yet.');};
-byId('baseMesh').onclick=()=>{
- const s=avatarRig.toggleClothing();updateAppearance();
- msg(s.outfit==='neutral base mannequin'
-   ?'Showing neutral anatomical-free base mannequin. Garments hidden, not removed from rig.'
-   :'Garment layer restored.');
-};
-for(const [id,expression] of Object.entries({smileFace:'smile',surpriseFace:'surprised',
- thoughtfulFace:'thoughtful',neutralFace:'neutral'})){
- byId(id).onclick=()=>{avatarRig.setExpression(expression);msg('Facial expression: '+expression);};
-}
-byId('blinkFace').onclick=()=>{avatarRig.blink();msg('Aurora blinked.');};
-byId('talkFace').onclick=()=>{
- const speaking=avatarRig.speakTest();
- byId('talkFace').textContent=speaking?'Stop jaw demo':'Speech jaw demo';
- msg(speaking?'Lip/jaw movement demonstration running (no speech audio).':'Jaw movement stopped.');
-};
-byId('waveHand').onclick=()=>{
- const waving=avatarRig.toggleWave();
- byId('waveHand').textContent=waving?'Stop waving':'Wave hand';
- msg(waving?'Right shoulder, elbow, wrist and hand are moving.':'Wave stopped.');
-};
-byId('openHand').onclick=()=>{
- const side=byId('handChoice').value;
- avatarRig.setAllFingers(side,0);msg(side+' fingers opened individually.');
-};
-byId('closeHand').onclick=()=>{
- const side=byId('handChoice').value;
- avatarRig.setAllFingers(side,1);msg(side+' fingers curled at their joints.');
-};
-byId('curlFinger').onclick=()=>{
- const side=byId('handChoice').value,finger=byId('fingerChoice').value;
- const next=avatarRig.getFingerCurl(side,finger)>.5?0:1;
- avatarRig.setFingerCurl(side,finger,next);
- msg(side+' '+finger+' · '+(next?'three joints curled':'three joints opened'));
-};
-for(const [id,key] of Object.entries({jawSlider:'jaw',browSlider:'brow',
- gazeXSlider:'gazeX',gazeYSlider:'gazeY',smileSlider:'smile'})){
- byId(id).addEventListener('input',e=>{
-   avatarRig.facialControl({[key]:Number(e.target.value)});
- });
-}
+byId('eye').onclick=setEyes;
+byId('orbit').onclick=setThird;
 byId('faceClose').onclick=()=>{
  setThird();focusMode='face';
  const face=new THREE.Vector3();
@@ -463,33 +358,24 @@ byId('handClose').onclick=()=>{
  avatarRig.wrists.right.getWorldPosition(hand);
  controls.target.copy(hand);
  camera.position.copy(hand).add(new THREE.Vector3(.28,.18,-.48));
- controls.update();msg('Close-up of individually articulated GLB fingers.');
+ controls.update();msg('Watching Aurora’s recorded hand movement.');
 };
 byId('toggleControls').onclick=()=>{
- const panel=byId('controlPanel');const open=panel.classList.toggle('open');
+ const panel=byId('controlPanel'),open=panel.classList.toggle('open');
  byId('toggleControls').setAttribute('aria-expanded',String(open));
- byId('toggleControls').textContent=open?'Close controls':'Controls';
+ byId('toggleControls').textContent=open?'Close views':'Views';
 };
 byId('captureEyes').onclick=()=>{
- try{eyeSensor.capture();}catch(e){byId('eyeStatus').textContent='Visual sensor error: '+e.message;}
+ try{eyeSensor.capture();}
+ catch(e){byId('eyeStatus').textContent='Visual sensor error: '+e.message;}
 };
-byId('autoEyes').onclick=()=>eyeSensor.toggleAuto();
-byId('observeEyes').onclick=()=>eyeSensor.observe();
-byId('pause').onclick=()=>{paused=!paused;byId('pause').textContent=paused?'Resume physics':'Pause physics';msg(paused?'Local physics paused':'Local physics resumed');};
-byId('reset').onclick=()=>{loadSavedWorld().catch(e=>msg('Reload failed: '+e.message));};
 setThird();
 let before=performance.now();
 function loop(now){
  requestAnimationFrame(loop);
  const dt=Math.min((now-before)/1000,.045);before=now;
- walking(dt);
+ spectator.tickFrame(dt);
  avatarRig.tick(dt,now);
- if(!paused&&first)world.step(1/90,dt,5);
- for(const item of dynamic) {
-  if(!item.movable)continue;
-  item.mesh.position.copy(item.body.position);
-  item.mesh.quaternion.copy(item.body.quaternion);
- }
  if(viewMode==='eye'){
   camera.position.set(avatar.position.x-Math.sin(avatar.rotation.y)*.20,1.57,avatar.position.z-Math.cos(avatar.rotation.y)*.20);
   camera.lookAt(avatar.position.x-Math.sin(avatar.rotation.y)*2,1.55,avatar.position.z-Math.cos(avatar.rotation.y)*2);
