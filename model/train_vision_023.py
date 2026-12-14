@@ -110,8 +110,10 @@ def main():
         for update in range(opt.updates):
             indexes=rng.integers(0,len(x),size=opt.batch)
             tasks=rng.integers(0,len(visual.TASK_NAMES),size=opt.batch)
-            phrasing=[visual.TASKS[visual.TASK_NAMES[int(t)]]["train"][
-                int(rng.integers(len(visual.TASKS[visual.TASK_NAMES[int(t)]]["train"]))] for t in tasks]
+            phrasing=[]
+            for task_id in tasks:
+                choices=visual.TASKS[visual.TASK_NAMES[int(task_id)]]["train"]
+                phrasing.append(choices[int(rng.integers(0,len(choices)))])
             q=visual.encode_questions(phrasing)
             labels=[visual.A2I[visual.label(y[idx],visual.TASK_NAMES[int(t)])] for idx,t in zip(indexes,tasks)]
             images=x[indexes]
