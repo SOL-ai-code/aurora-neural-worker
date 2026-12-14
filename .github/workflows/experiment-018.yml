@@ -1,0 +1,56 @@
+name: Aurora Experiment 018 - Train and Evaluate
+on:
+  push:
+    paths:
+      - 'model/experiment_018.py'
+      - 'model/train_018.py'
+      - '.github/workflows/experiment-018.yml'
+  workflow_dispatch:
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install CPU neural dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6 pillow==11.2.1
+      - name: Restore frozen experiment 017 checkpoints
+        run: |
+          python -m zipfile -e model_weights.zip model/
+          test -s model/qa_continued_017.pt
+          test -s model/pixel_predictor_017.pt
+      - name: Smoke test Experiment 018 labeling
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import experiment_018 as e
+          import numpy as np
+          from worker.aurora_engine import AuroraEngine
+          assert e.TASKS==20 and len(e.VOC)>60
+          engine=AuroraEngine()
+          for seed in (100001,1234567,19876543):
+              z,y,_=engine.new_episode(seed)
+              actual=e.episode_labels(seed)
+              assert len(actual)==20
+              assert np.array_equal(y,actual[:13]), (seed,y,actual[:13])
+              assert z.shape==(16,96)
+          print('EXPERIMENT_018_SMOKE_OK')
+          PY
+      - name: Train 018 on visual codes, evaluate on held-out stories and paraphrases
+        run: |
+          PYTHONPATH=model:. python model/train_018.py --train-worlds 400 --val-worlds 90 --test-worlds 100 --epochs 5 --updates-per-epoch 60 --batch-size 48
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aurora-exp018-metrics-and-checkpoint
+          path: |
+            model/results_018/
+          if-no-files-found: warn
+          retention-days: 30
