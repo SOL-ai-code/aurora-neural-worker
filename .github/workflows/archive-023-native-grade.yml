@@ -1,0 +1,45 @@
+name: Archive Aurora native 023 independent grade test
+on:
+  push:
+    branches: [research/experiment-023-visual-middle-school]
+    paths: [".github/workflows/archive-023-native-grade.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: aurora-023-native-grade-pilot
+          run-id: 49213747814
+          github-token: ${{ github.token }}
+          path: model/native_grade_artifact
+      - name: Validate grade pilot provenance and publish full questions and responses
+        run: |
+          python - <<'PY'
+          import hashlib,json,shutil
+          from pathlib import Path
+          path=Path('model/native_grade_artifact/benchmark_native_023.json')
+          report=json.loads(path.read_text())
+          current=hashlib.sha256(Path('model/checkpoints/language_023.pt').read_bytes()).hexdigest()
+          assert report['native_checkpoint_sha256']==current
+          assert report['total_cases']==17
+          assert report['unsupported_image_cases']==6
+          assert report['grade_level_certified'] is False
+          assert report['text_auto_score']==0.0
+          Path('model/reports').mkdir(exist_ok=True)
+          shutil.copy2(path,'model/reports/metrics_023_native_grade.json')
+          print('AURORA_023_NATIVE_GRADE_ARCHIVED',report['text_auto_score'],report['text_auto_scored'])
+          PY
+      - name: Commit independent score without hiding negative findings
+        run: |
+          git config user.name "Aurora Experiment Archive"
+          git config user.email "actions@users.noreply.github.com"
+          git add model/reports/metrics_023_native_grade.json
+          git commit -m "Archive independent Aurora 023 grade-level pilot showing unmet comprehension target"
+          git push origin HEAD:research/experiment-023-visual-middle-school
