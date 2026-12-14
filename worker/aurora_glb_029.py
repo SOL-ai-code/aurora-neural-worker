@@ -360,9 +360,9 @@ def make_avatar_glb():
             mats["skin"],side+"Hand")
         for k,finger in enumerate(("Thumb","Index","Middle","Ring","Pinky")):
             x2=sgn*(.362+(k-2)*.018)
-            lens=(.022,.027,.031,.027,.021)
+            lens=(.050,.066,.074,.069,.055)
             for section in range(3):
-                y0=.724-sum([lens[k]/3]*section)
+                y0=.725-(lens[k]/3)*section
                 aa=(x2+sgn*section*.007 if finger=="Thumb" else x2)
                 length=lens[k]/3
                 path=[(aa,y0-j*length/3,-.007-j*.003) for j in range(4)]
