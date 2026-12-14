@@ -56,8 +56,7 @@ begin
 
   return qid;
 end;
-$function$
-
+$function$;
 
 CREATE OR REPLACE FUNCTION aurora_v2.queue_frame_render_v3(p_frame bigint, p_purpose text DEFAULT 'surface_expression'::text)
  RETURNS bigint
@@ -113,5 +112,5 @@ begin
 
   return rid;
 end;
-$function$
+$function$;
 
