@@ -320,8 +320,8 @@ def make_avatar_glb():
       "white":m.material("Eye whites","FEF9EF",.27),
       "lips":m.material("Natural rosy lips","B67170",.77),
       "freckles":m.material("Warm freckles","A86B58",1.),
-      "navy":m.material("Interchangeable navy knit sweater","22314A",.95,tex),
-      "charcoal":m.material("Interchangeable charcoal relaxed trousers","49474E",.95),
+      "navy":m.material("Interchangeable navy knit sweater","30344D",.92,tex),
+      "charcoal":m.material("Interchangeable charcoal relaxed trousers","57545C",.93),
       "sole":m.material("Canvas sneakers","F1E8DE",.82),
       "lace":m.material("Cotton sneaker laces","F5EFE5",.88),
       "gold":m.material("Sun emblem","F5B532",.72),
@@ -399,7 +399,7 @@ def make_avatar_glb():
           (sgn*.359,.80,0,.062,.068),(sgn*.354,.837,0,.064,.069),
           (sgn*.344,.90,0,.070,.074),(sgn*.329,1.018,0,.078,.081),
           (sgn*.301,1.140,0,.084,.087),
-          (sgn*.261,1.255,0,.088,.092),(sgn*.222,1.312,0,.077,.079)]
+          (sgn*.261,1.260,0,.086,.090),(sgn*.223,1.353,0,.078,.081)]
         sg=rings(sleeve,40,.008)
         m.mesh(side+"_SweaterSleeve_Navy",*sg,
             mat=mats["navy"],weights=m.limb_weights(sg[0],
