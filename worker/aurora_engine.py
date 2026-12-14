@@ -191,7 +191,11 @@ class AuroraEngine:
         # an answer template from source code at inference time.
         self.refresh_dialogue_if_available()
         tokens=set(__import__("re").findall(r"[a-z]+",str(question).lower()))
-        if tokens.intersection({"ada","ben","cara","ball","book"}):
+        visual_actor=bool(tokens.intersection({"ada","ben","cara"}))
+        visual_story=bool(tokens.intersection({"ball","book"})) and bool(
+            tokens.intersection({"who","where","held","holding","asked","took","moved",
+                                "last","first","end","scene","story","ending","observed"}))
+        if visual_actor or visual_story:
             return self.answer(code,question)
         if self.dialogue is not None:
             return self.dialogue.answer(question,context)
