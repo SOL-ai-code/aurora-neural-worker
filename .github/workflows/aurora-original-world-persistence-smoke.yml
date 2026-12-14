@@ -1,0 +1,57 @@
+name: Aurora Original World Memory Persistence Smoke Test
+on:
+  push:
+    branches: [main]
+    paths: [".github/workflows/aurora-original-world-persistence-smoke.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Make one genuine existing-room 025-C observation and check persistent recall
+        run: |
+          python - <<'PY'
+          import json,urllib.request,urllib.error
+          URL="https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-v2-public?action="
+          ROOM="https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-original-room-v1?action=health"
+          def get(url):
+              with urllib.request.urlopen(url,timeout=20) as r:return json.load(r)
+          def post(action,body):
+              req=urllib.request.Request(URL+action,data=json.dumps(body).encode(),method="POST",headers={"Content-Type":"application/json"})
+              try:
+                  with urllib.request.urlopen(req,timeout=30) as r:return r.status,json.load(r)
+              except urllib.error.HTTPError as e:return e.code,json.loads(e.read().decode())
+          start=get(ROOM)
+          id="20f85484-19ad-444e-827e-3732966e950f"
+          testid="aurora_original_world_verified"
+          status,res=post("world-observe",{"world_object_id":id,"message":"what color is the block ?","visitor_id":testid})
+          status_follow,follow=post("chat",{"visitor_id":"aurora_world_shared_recall","message":"what color is the block ?"})
+          status_invalid,invalid=post("world-observe",{"world_object_id":"00000000-0000-0000-0000-000000000000","message":"what color is the block ?","visitor_id":testid})
+          status_unsupported,unsupported=post("world-observe",{"world_object_id":id,"message":"explain quantum gravity","visitor_id":testid})
+          end=get(ROOM)
+          report={"world_observation_http":status,"observed_answer":res.get("answer"),
+                  "memory_saved":res.get("mental_image_saved"),
+                  "world_object_id":res.get("original_world_object_id"),
+                  "original_run_id":res.get("original_world_run_id"),
+                  "source":res.get("observation_provenance"),
+                  "new_memory_episode_id":res.get("run_id"),
+                  "world_recall_http":status_follow,"shared_recall_answer":follow.get("answer"),
+                  "shared_recall_focus":follow.get("visual_focus"),
+                  "unsupported_http":status_unsupported,"unsupported_supported":unsupported.get("supported"),
+                  "invalid_object_http":status_invalid,
+                  "original_room_unchanged":start.get("run")==end.get("run"),
+                  "all_pass":status==200 and res.get("answer")=="red" and res.get("mental_image_saved") is True and res.get("original_world_object_id")==id and res.get("original_world_run_id")==start.get("room_run_id") and status_follow==200 and follow.get("answer")=="red" and follow.get("visual_focus") is True and status_invalid==503 and unsupported.get("supported") is False and start.get("run")==end.get("run")}
+          print("AURORA_WORLD_MEMORY_PERSISTENCE",json.dumps(report),flush=True)
+          open("aurora-original-world-persistence.json","w").write(json.dumps(report,indent=2))
+          assert report["all_pass"],"Actual model/memory integration did not pass"
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aurora-original-world-persistence
+          path: aurora-original-world-persistence.json
+          if-no-files-found: warn
