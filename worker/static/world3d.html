@@ -17,7 +17,7 @@ button:hover,button:focus-visible{background:#406d84}button.on{background:#356c6
 #mobile{display:none;position:fixed;left:12px;bottom:94px;z-index:7;grid-template-columns:repeat(3,49px);grid-template-rows:repeat(2,45px);gap:5px}
 #mobile button{font-size:21px;background:#17344dd9;user-select:none;touch-action:none}
 #loading{position:fixed;z-index:10;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid #8ab1c6;border-radius:15px;background:#142a3f;padding:22px 30px;max-width:80vw;text-align:center}
-#smallprint{color:#e8c78f}#selected{font-size:12px;color:#d8cbab}
+#smallprint{color:#e8c78f}#selected{font-size:12px;color:#d8cbab}select{width:100%;padding:8px 4px;border:1px solid #7896a5;border-radius:8px;background:#203b51;color:#fff}label{display:block;font-size:11px;color:#d4e2eb;margin:8px 0 3px}input[type=range]{width:100%;accent-color:#9dc8df}details{margin-top:10px}summary{font-size:12px;cursor:pointer;color:#e7d7ac}input:focus-visible,select:focus-visible{outline:2px solid #e6c57e}
 @media(max-width:800px){header{padding:10px}header h1{font-size:16px}header small{font-size:10px}header a{font-size:10px}
 aside{right:8px;top:67px;width:182px;padding:11px;max-height:calc(100vh - 157px)}aside button{font-size:11px;min-height:35px}aside p{font-size:11px}
 #mobile{display:grid}#statusbar{font-size:10px;gap:6px;padding:8px}#statusbar .hint{display:none}}
@@ -33,11 +33,48 @@ aside{right:8px;top:67px;width:182px;padding:11px;max-height:calc(100vh - 157px)
 <button id="mirror">Visit mirror</button><button id="closet">Visit wardrobe</button>
 <button id="pick">Pick block</button><button id="drop">Release block</button>
 </div>
-<div class="div"><h2>Appearance</h2><div class="grid"><button id="outfit">Change outfit</button><button id="hair">Change hairstyle</button></div><p id="appearance">Brown eyes, freckles, dark hair · navy sweater</p></div>
+<div class="div"><h2>Identity &amp; appearance</h2>
+<p>Aurora 027: adult neutral base body. Clothing and hairstyles are separate meshes.</p>
+<div class="grid">
+<button id="baseMesh">Show base mannequin</button><button id="outfit">Change outfit</button>
+<button id="hair">Change hairstyle</button><button id="faceClose">Face close-up</button>
+</div><p id="appearance">Brown eyes, freckles · changeable style</p></div>
+<div class="div"><h2>Facial movement</h2>
+<div class="grid">
+<button id="smileFace">Smile</button><button id="blinkFace">Blink</button>
+<button id="surpriseFace">Surprised</button><button id="thoughtfulFace">Thoughtful</button>
+<button id="neutralFace">Neutral</button><button id="talkFace">Speech jaw demo</button>
+</div>
+<details><summary>Fine facial motor controls</summary>
+<label for="jawSlider">Jaw opening</label><input id="jawSlider" type="range" min="0" max="1" value="0" step=".05">
+<label for="smileSlider">Lip corners</label><input id="smileSlider" type="range" min="0" max="1" value=".22" step=".05">
+<label for="browSlider">Eyebrow lift</label><input id="browSlider" type="range" min="0" max="1" value="0" step=".05">
+<label for="gazeXSlider">Eye movement · left/right</label><input id="gazeXSlider" type="range" min="-1" max="1" value="0" step=".1">
+<label for="gazeYSlider">Eye movement · up/down</label><input id="gazeYSlider" type="range" min="-1" max="1" value="0" step=".1">
+</details>
+</div>
+<div class="div"><h2>Hands &amp; fingers</h2>
+<div class="grid">
+<button id="handClose">Hand close-up</button><button id="waveHand">Wave hand</button>
+</div>
+<label for="handChoice">Hand</label>
+<select id="handChoice"><option value="right">Right hand</option><option value="left">Left hand</option></select>
+<label for="fingerChoice">Individual digit</label>
+<select id="fingerChoice">
+<option value="thumb">Thumb</option><option value="index">Index</option>
+<option value="middle">Middle</option><option value="ring">Ring</option>
+<option value="pinky">Pinky</option>
+</select>
+<div class="grid">
+<button id="curlFinger">Curl / open finger</button><button id="openHand">Open all fingers</button>
+<button id="closeHand">Close all fingers</button>
+</div>
+<p>Each digit has three separate poseable joints; clothing does not alter the underlying body rig.</p>
+</div>
 <div class="div"><h2>Physics controls</h2><div class="grid"><button id="pause">Pause physics</button><button id="reset">Reload from saved world</button></div><p id="selected">Select a block to inspect it.</p></div>
 <div class="div"><h2>What is simulated?</h2><p id="count">Loading objects…</p>
 <p>Bedroom scale: Aurora is approximately 1.68 m tall; wooden blocks are approximately 8–12 cm, not torso-sized. The 26 × 18 original room grid is mapped to an approximately 6.5 × 4.5 m bedroom. Toy blocks have gravity, friction, collisions, and stacking. The mirror reflects her existing avatar.</p>
-<p id="smallprint">This is an interactive viewer/sandbox driven by original Supabase room records. Viewer actions do not yet become Aurora's autonomous neural decisions or update the original world.</p></div>
+<p id="smallprint">This is an interactive viewer/sandbox with a procedural 3D articulated avatar, driven by original Supabase room records. Viewer actions do not yet become Aurora's autonomous neural decisions or update the original world.</p></div>
 </aside>
 <div id="mobile"><span></span><button data-move="forward">▲</button><span></span><button data-move="left">◀</button><button data-move="back">▼</button><button data-move="right">▶</button></div>
 <div id="statusbar"><span id="status">Initializing environment</span><span class="hint">Tap objects to inspect them · select and pick up blocks</span><span id="metrics">Bedroom 6.5 × 4.5 × 2.65 m</span></div>
