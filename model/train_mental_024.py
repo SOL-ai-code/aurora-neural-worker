@@ -72,10 +72,10 @@ def parse_args():
 
 def sample_seeds(rng,total):
     # New independent 024 sequence. No use of test worlds in training.
-    values=rng.choice(np.arange(1_200_000,1_700_000_000,dtype=np.int64),
-                      size=total,replace=False)
-    assert len(set(map(int,values)))==total
-    return values
+    values=set()
+    while len(values)<total:
+        values.add(int(rng.integers(1_200_000,1_700_000_000)))
+    return np.asarray(sorted(values),dtype=np.int64)
 
 def create_worlds(engine,seeds):
     memories,answers=e19.paired_dataset(engine,seeds)
@@ -121,7 +121,6 @@ def pair_score(predictions,labels):
     valid=0;both=0;changed_prediction=0
     for task in range(20):
         if task==11:continue
-        true_a=true_b=none=None
         true_a=truths[0::2,task];true_b=truths[1::2,task]
         a=predictions[task,0::2];b=predictions[task,1::2]
         changed=true_a!=true_b
