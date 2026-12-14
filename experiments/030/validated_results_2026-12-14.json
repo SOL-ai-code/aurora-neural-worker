@@ -1,0 +1,72 @@
+{
+  "experiment": "Aurora visual learning 030",
+  "date": "2026-12-14",
+  "original_run_id": "bd873088-c812-4392-9098-ba608f3a338a",
+  "experiment_type": "From-scratch compact visual encoder of original Aurora real Three.js bedroom, laboratory-view identity correspondence training",
+  "parameters": 54409,
+  "embedding_dimensions": 48,
+  "data": {
+    "original_world_objects": 9,
+    "train": 45,
+    "unseen_angles": 18,
+    "counterfactual_relocated_views": 18,
+    "eye_frame_saved_separately": true,
+    "actual_eye_frame_used_to_train": false,
+    "labels_supplied_to_model": "integer cross-view source-instance correspondence only; no object names, shape/color labels or world coordinates given as inputs"
+  },
+  "best_seed": {
+    "seed": 30030,
+    "unseen_angle_neural_accuracy": 0.8333,
+    "unseen_angle_pixel_baseline": 0.6111,
+    "relocated_neural_accuracy": 0.5556,
+    "relocated_pixel_baseline": 0.4444,
+    "latent_retrieval_unseen_angles": 0.8333
+  },
+  "five_seed": {
+    "seeds": [
+      30030,
+      30031,
+      30032,
+      30033,
+      30034
+    ],
+    "angle_winning_seeds": 3,
+    "relocation_winning_seeds": 5,
+    "mean_angle_advantage_percentage_points": 5.56,
+    "mean_relocation_advantage_percentage_points": 8.9,
+    "robust_gate_passed": false
+  },
+  "autonomy": {
+    "pretrained_llm_used": false,
+    "real_original_neural_weights_modified": false,
+    "original_memories_modified": false,
+    "live_world_physics_or_body_modified": false,
+    "continuous_server_side_eye_learning_active": false,
+    "live_promotion_approved": false
+  },
+  "conclusion": "Real original-room pixels can train a compact viewpoint representation with some advantage over direct pixel matching. Across five random weight seeds the results are not reliable enough to promote to Aurora's live brain. Neither new-object generalization nor continuous original-eye autobiographical learning is demonstrated.",
+  "next_validation": [
+    "New unseen physical block instances and locations",
+    "Occlusion and lighting invariance",
+    "Train/test on genuine self-movement viewpoint sequences",
+    "Persistent compact visual episodes with versioned feature basis",
+    "Seamless integration with existing Aurora neural 128-channel input, with reversible rollback"
+  ],
+  "artifacts": {
+    "experiment_run": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49420793261",
+    "multi_seed_run": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49421382054",
+    "expires_on": "2027-01-13"
+  },
+  "code_paths": [
+    "tests/visual_030_capture.py",
+    "tests/visual_030_train.py",
+    "tests/visual_030_repeat.py",
+    "worker/static/aurora_eye_sensor_028.js",
+    "worker/static/world3d.js"
+  ],
+  "supabase_experiment_checks": [
+    69,
+    70,
+    71
+  ]
+}
