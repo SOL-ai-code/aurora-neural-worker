@@ -3,7 +3,7 @@
  * calls a motor mutation endpoint, or writes a Supabase record.
  */
 export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene,
-    objects,gridMetres,blockMetres,roomWidth,roomDepth,statusIds,byId}){
+    getObjects,gridMetres,blockMetres,roomWidth,roomDepth,byId}){
   const RUN='bd873088-c812-4392-9098-ba608f3a338a';
   const BODY='https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-body-sense-v1';
   const ROOM='https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-room-physics-v1';
@@ -82,7 +82,7 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
       const data=await response.json();
       verify(data,'Room feed');
       if(!Array.isArray(data.objects))throw new Error('Missing original world objects');
-      const existing=new Map(objects.map(o=>[o.id,o]));
+      const existing=new Map(getObjects().map(o=>[o.id,o]));
       const activeHeld=data.objects.filter(o=>o.held_by==='aurora'&&existing.has(o.id));
       // A single body can grasp at most one object. If legacy records report
       // multiple held objects, do not invent which one is currently in hand.
@@ -93,7 +93,8 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
         const x=safeNum(record.position?.x),z=safeNum(record.position?.y),h=safeNum(record.position?.z);
         if(x===null||z===null||h===null)continue;
         const vertical=item.kind==='block'?blockMetres:gridMetres;
-        const y=clamp(h*vertical,0,1.7)+(item.mesh.geometry.boundingBox?.max?.y||item.body?.shapes?.[0]?.halfExtents?.y||.04);
+        const halfHeight=(item.body?.shapes?.[0]?.halfExtents?.y||.04);
+        const y=clamp(h*vertical,0,1.7)+halfHeight;
         objectDestinations.set(item.id,new T.Vector3(
           clamp(x*gridMetres,.09,roomWidth-.09),
           Math.max(.014,y),
@@ -107,12 +108,6 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
     }catch(error){
       setText('selected','Original object sync unavailable. Saved objects remain visible.');
     }finally{roomBusy=false;}
-  }
-  function applyHeldPose(){
-    const current=objects.find(o=>o.mesh.parent===avatarRig.wrists?.right && o.id===objectHeld.get(o.id));
-    // No generic "move-to-hand" shortcut: a held flag alone cannot verify which
-    // hand she used. Kept in source coordinates until a verified grip + effector.
-    void current;
   }
   let gait=0;
   function tickFrame(dt){
@@ -139,7 +134,7 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
       avatarRig.applyRecordedJoints(actualJoints);
     }
     playerBody.position.set(avatar.position.x,.78,avatar.position.z);
-    for(const item of objects){
+    for(const item of getObjects()){
       const goal=objectDestinations.get(item.id);
       if(!goal)continue;
       // The original database physics is authoritative. Smoothly display its
