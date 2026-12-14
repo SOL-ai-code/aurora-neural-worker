@@ -25,11 +25,9 @@ ROOM_URL = os.getenv(
 RUN = "bd873088-c812-4392-9098-ba608f3a338a"
 ROOT = Path("visual-lab-030")
 DATA = ROOT / "data"
-TRAIN_ANGLES = [0.18, 1.00, 1.83, 2.65, 3.48, 4.31]
-TEST_ANGLES = [0.59, 1.42, 2.24, 3.06, 3.89, 4.72, 5.55]
-# Hold back camera rotations NOT present in training.
-TRAIN_ANGLES = [0.10, 0.94, 1.78, 2.62, 3.46, 4.30]
-TEST_ANGLES = [5.04, 5.88]
+# Fixed, disjoint view-angle pools; reject occluded views, never invent frames.
+TRAIN_ANGLES = [0.10,0.57,1.04,1.51,1.98,2.45,2.92,3.39,3.86,4.33]
+TEST_ANGLES = [4.85,5.16,5.47,5.78,6.09]
 
 def decode_frame(value):
     if not isinstance(value, str) or not value.startswith("data:image/jpeg;base64,"):
@@ -129,24 +127,36 @@ def collect():
                "evaluation_only_color":block.get("color"),
                "evaluation_only_shape":block.get("shape")
             })
-            for split,angles in (("train",TRAIN_ANGLES),("test",TEST_ANGLES)):
+            for split,angles,required in (("train",TRAIN_ANGLES,5),("test",TEST_ANGLES,2)):
+                valid=0
                 for idx,angle in enumerate(angles):
-                    frame=page.evaluate("""(args) =>
-                       window.__aurora_visual_lab_030.captureLab(
-                            args.id,args.angle,args.radius,args.height)""",
-                       {"id":block["id"],"angle":angle,
-                        "radius":.31+(.025 if idx%2 else 0),
-                        "height":.27+(.015 if idx%3 else 0)})
-                    if frame.get("source")!="rendered_3d_lab_view_not_autobiographical":
-                        raise RuntimeError("Frame origin mismatch")
-                    im,digest=decode_frame(frame["image"])
-                    fn=f"{split}_{label:02d}_{idx:02d}.png"
+                    if valid>=required:
+                        break
+                    try:
+                        frame=page.evaluate("""(args) =>
+                           window.__aurora_visual_lab_030.captureLab(
+                                args.id,args.angle,args.radius,args.height)""",
+                           {"id":block["id"],"angle":angle,
+                            "radius":.31+(.025 if idx%2 else 0),
+                            "height":.48+(.025 if idx%3 else 0)})
+                        if frame.get("source")!="rendered_3d_lab_view_not_autobiographical":
+                            raise RuntimeError("Original 3D rendered origin mismatch")
+                        im,digest=decode_frame(frame["image"])
+                    except RuntimeError as exc:
+                        manifest.setdefault("invalid_lab_views",[]).append({
+                            "teacher_id":label,"split":split,"angle":angle,
+                            "reason":str(exc)[:120]})
+                        continue
+                    fn=f"{split}_{label:02d}_{valid:02d}.png"
                     im.save(DATA/fn)
                     manifest["records"].append({
                        "filename":fn,"split":split,
-                       "teacher_id":label, "angle":angle,
+                       "teacher_id":label,"angle":angle,
                        "render_sha256":digest,
                        "camera_pose":frame["pose"]})
+                    valid+=1
+                if valid<required:
+                    raise RuntimeError(f"Insufficient genuine, unobstructed {split} views for instance {label}: {valid}/{required}")
             # Counterfactual relocation is a DIAGNOSTIC: if a new camera
             # collides with a wall or the block is occluded, log that view as
             # invalid. Never substitute fabricated pixels or claim a success.
