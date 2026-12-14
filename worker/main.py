@@ -273,3 +273,22 @@ def aurora_true_skinned_character():
     return Response(get_aurora_glb(), media_type="model/gltf-binary",
                     headers={"Cache-Control":"public, max-age=3600",
                              "X-Content-Type-Options":"nosniff"})
+
+
+@app.get("/world3d/avatar-info")
+def aurora_gltf_build_diagnostics():
+    """Build and inspect real GLB without exposing the original neural data."""
+    import json
+    import struct
+    from .aurora_glb_029 import get_aurora_glb
+    data=get_aurora_glb()
+    magic, version, length=struct.unpack_from("<4sII",data)
+    json_size=struct.unpack_from("<I",data,12)[0]
+    gl=json.loads(data[20:20+json_size])
+    return {"ready": magic==b"glTF" and version==2 and length==len(data),
+            "bytes":len(data),"meshes":len(gl.get("meshes",[])),
+            "bones":len(gl["skins"][0]["joints"]),
+            "blendshape_names":gl["meshes"][0].get("extras",{}).get("targetNames",[]),
+            "skins":len(gl.get("skins",[])),
+            "materials":len(gl.get("materials",[])),
+            "source":"Aurora original, skinned 3D body asset; no second AI"}
