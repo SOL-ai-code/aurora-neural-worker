@@ -74,6 +74,28 @@ class Model:
         self.gl["textures"].append({"source":0,"sampler":0})
         return 0
 
+    def hair_fiber_texture(self):
+        """Subtle strand variation for real PBR hair, not a flat helmet."""
+        size=256
+        im=Image.new("RGB",(size,size),(222,217,209))
+        dr=ImageDraw.Draw(im)
+        for k in range(310):
+            x=(k*59)%size
+            offset=(k*17)%15
+            pts=[]
+            for j in range(17):
+                y=j*16
+                pts.append((x+2.1*math.sin(y*.026+offset),y))
+            shade=195+(k*11)%59
+            dr.line(pts,fill=(shade,min(255,shade+3),min(255,shade+2)),
+                    width=1 if k%4 else 2)
+        out=io.BytesIO();im.save(out,format="PNG",optimize=True)
+        bv=self.chunk(out.getvalue())
+        self.gl["images"].append({"bufferView":bv,"mimeType":"image/png"})
+        idx=len(self.gl["textures"])
+        self.gl["textures"].append({"source":len(self.gl["images"])-1,"sampler":0})
+        return idx
+
     def blush_texture(self):
         # Soft transparent skin flush. Unlike solid cheek spheres, this
         # gradient merges naturally with the face in side and 3/4 views.
@@ -140,7 +162,7 @@ class Model:
              "inverseBindMatrices":acc,"joints":[self.joint_ids[b[0]] for b in bones],
              "skeleton":self.joint_ids["Hips"]})
 
-    def mesh(self,name,v,faces,*args,mat=None,one_bone=None,weights=None,uv=None,morph=None):
+    def mesh(self,name,v,faces,*args,mat=None,one_bone=None,weights=None,uv=None,morph=None,colors=None):
         # Allows both (v,faces,uv,mat=...) and (v,faces,mat,uv=...).
         if args:
             if len(args)!=1: raise ValueError("Unexpected mesh arguments")
@@ -172,6 +194,10 @@ class Model:
           "TEXCOORD_0":self.accessor(uv,"VEC2",34962),
           "JOINTS_0":self.accessor(jj,"VEC4",34962),
           "WEIGHTS_0":self.accessor(ww,"VEC4",34962)}
+        if colors is not None:
+            color_values=np.asarray(colors,dtype=np.float32)
+            assert color_values.shape==(len(v),4)
+            attrs["COLOR_0"]=self.accessor(color_values,"VEC4",34962)
         primitive={"attributes":attrs,"indices":self.accessor(faces.reshape(-1),"SCALAR",34963),
                    "material":mat,"mode":4}
         glmesh={"name":name,"primitives":[primitive]}
@@ -328,11 +354,13 @@ def make_avatar_glb():
     m=Model()
     m.skeleton()
     tex=m.knit_texture()
+    hair_tex=m.hair_fiber_texture()
     mats={
       "skin":m.material("Warm skin • core", "F7CBB5",.79),
       "skinneutral":m.material("Anatomically neutral body", "C9B9B0",.9),
-      "hair":m.material("Dark chestnut wavy hair","462A20",.65),
-      "hairhilite":m.material("Warm curly highlights","704831",.59),
+      "hair":m.material("Dark chestnut wavy hair","462A20",.65,hair_tex),
+      "hairhilite":m.material("Warm curly highlights","704831",.59,hair_tex),
+      "haircap":m.material("Soft feathered chestnut hairline","462A20",.65,hair_tex),
       "eye":m.material("Deep brown iris","593321",.26),
       "black":m.material("Pupil and lashes","21181B",.37),
       "white":m.material("Eye whites","FEF9EF",.27),
@@ -346,6 +374,7 @@ def make_avatar_glb():
     }
     # Keep the face warmly lit in the bedroom, including the shadow side.
     m.gl["materials"][mats["skin"]]["emissiveFactor"]=[.049,.021,.011]
+    m.gl["materials"][mats["haircap"]]["alphaMode"]="BLEND"
     skin_blush_id=m.blush_texture()
     mats["blush"]=m.material("Soft transparent cheek blush","FFFFFF",.98,skin_blush_id)
     m.gl["materials"][mats["blush"]]["alphaMode"]="BLEND"
@@ -683,7 +712,7 @@ def make_avatar_glb():
     # a soft messy bun + actual wavy tendrils framing her cheeks.
     # Sculpt only an upper scalp surface; a whole brown sphere previously
     # covered her forehead and created the unnaturally straight helmet line.
-    capv=[];capf=[];capuv=[]
+    capv=[];capf=[];capuv=[];capcolors=[]
     C=64;R=20
     for j in range(R+1):
         t=(j/R)*(math.pi*.52)
@@ -695,11 +724,13 @@ def make_avatar_glb():
             y=1.636+.085*math.cos(t)+fringe*math.sin(t)
             capv.append((x,y,z))
             capuv.append((i/(C-1),j/R))
+            blend=min(1,max(0,(1-j/R)/.22))
+            capcolors.append((1.,1.,1.,blend*blend*(3-2*blend)))
     for j in range(R):
         for i in range(C):
             a=j*C+i;b=j*C+(i+1)%C;c=(j+1)*C+i;d=(j+1)*C+(i+1)%C
             capf.extend(((a,c,b),(b,c,d)))
-    m.mesh("HairBase_Replaceable",capv,capf,mats["hair"],one_bone="Head",uv=capuv)
+    m.mesh("HairBase_Replaceable",capv,capf,mats["haircap"],one_bone="Head",uv=capuv,colors=capcolors)
     put("MessyBun_Changeable",
         ball((.014,1.717,.072),(.067,.056,.065),20,32),
         mats["hair"],"Head")
