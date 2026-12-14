@@ -1,0 +1,57 @@
+name: Aurora 023 - Learn From Real RGB Pixel Images
+on:
+  push:
+    branches: [research/experiment-023-visual-middle-school]
+    paths:
+      - model/visual_023.py
+      - model/train_vision_023.py
+      - .github/workflows/experiment-023-vision.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      OMP_NUM_THREADS: "2"
+      OPENBLAS_NUM_THREADS: "2"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install neural CPU and real-image packages
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0
+          python -m pip install numpy==2.2.6 pillow==11.2.1
+      - name: Verify PIL image content and source integrity
+        run: |
+          PYTHONPATH=model:. python - <<'PY'
+          import numpy as np,torch
+          import visual_023 as m
+          import train_vision_023 as t
+          a,b,c=t.dataset_combinations(23023)
+          assert len(a)==354 and len(b)==75 and len(c)==75
+          assert not set(a)&set(b) and not set(a)&set(c) and not set(b)&set(c)
+          img=m.render_bars([2,7,4],2)
+          assert img.shape==(96,96,3)
+          assert img.std()>12
+          assert m.label([2,7,4],"highest")=="blue"
+          assert m.label([2,7,4],"difference")=="5"
+          neural=m.VisualQuestion023()
+          z=neural(m.pixel_tensor(np.stack([img,img])),m.encode_questions(["which bar has the greatest height ?", "what value does the red bar show ?"]))
+          assert z.shape==(2,len(m.ANSWERS))
+          print("AURORA023_PIXEL_SMOKE_PASS",m.VOC[:10])
+          PY
+      - name: Train visual neural network and blind-test on unseen RGB charts
+        run: |
+          PYTHONPATH=model:. python -u model/train_vision_023.py --epochs 7 --updates 90 --batch 64
+      - name: Upload trained checkpoint, evaluations and actual held-out images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-023-pixel-learning
+          path: model/results_023/
+          retention-days: 30
+          if-no-files-found: warn
