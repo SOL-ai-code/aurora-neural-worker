@@ -201,3 +201,13 @@ def visual_recall(request: ImageRecallQuestion):
 def frame(request: dict):
     return {"analyzed": False,
             "answer": "I received a shared frame, but my current visual model was trained on synthetic panels and cannot understand ordinary webcam frames reliably."}
+
+
+@app.get("/api/world/self-view")
+def world_self_view():
+    """Read-only provisional egocentric sensor, not learned recognition."""
+    from .self_vision import capture_room_state, self_view
+    try:
+        return self_view(capture_room_state())
+    except (ValueError, OSError, TimeoutError):
+        raise HTTPException(503, "Original room self-view unavailable")
