@@ -27,15 +27,34 @@ with sync_playwright() as p:
     page.locator("#faceClose").click()
     page.wait_for_timeout(450)
     page.screenshot(path="browser-results/aurora-029-face-closeup.png",full_page=True)
-    page.locator("#smileFace").click()
-    page.wait_for_timeout(500)
-    page.screenshot(path="browser-results/aurora-029-smile.png",full_page=True)
+    assert page.locator("#pick").count()==0
+    assert page.locator("#drop").count()==0
+    assert page.locator("#smileFace").count()==0
+    assert page.locator("[data-move]").count()==0
+    page.wait_for_function("""() => {
+      const n=document.getElementById('autonomyStatus');
+      return !!n && (n.textContent.includes('Connected to original Aurora') ||
+         n.textContent.includes('Original motor connection unavailable'));
+    }""",timeout=30000)
+    read_only=page.locator("#autonomyStatus").inner_text()
+    recorded_pose=page.locator("#poseStatus").inner_text()
+    last_action=page.locator("#lastAction").inner_text()
+    assert read_only.startswith("Connected to original Aurora"),read_only
+    assert "Recorded position:" in recorded_pose,recorded_pose
+    assert "recorded motor event" in last_action,last_action
+    page.locator("#orbit").click()
+    page.keyboard.press("ArrowUp")
+    page.wait_for_timeout(400)
+    # Arrow keys must never control her actual 3D body; no movement input
+    # handlers or motor controls exist in the spectator viewer.
+    page.screenshot(path="browser-results/aurora-029-spectator.png",full_page=True)
     page.locator("#handClose").click()
     page.wait_for_timeout(350)
     page.screenshot(path="browser-results/aurora-029-hand-closeup.png",full_page=True)
 
     (Path("browser-results")/"result.json").write_text(json.dumps(
-        {"model":model,"status":status,"objects":count,"pageerrors":exceptions},
+        {"model":model,"status":status,"objects":count,"read_only":read_only,"pose":recorded_pose,
+         "latest_motor_action":last_action,"pageerrors":exceptions},
         indent=2))
     print("MODEL:",model)
     print("SCENE:",status)
@@ -52,6 +71,8 @@ with sync_playwright() as p:
          x.textContent.includes('unavailable'));
     }""",timeout=70000)
     phone_model=phone.locator("#modelStatus").inner_text()
+    assert phone.locator("[data-move]").count()==0
+    assert phone.locator("#pick").count()==0
     phone.screenshot(path="browser-results/aurora-029-mobile-in-world.png",full_page=True)
     phone.locator("#toggleControls").click()
     phone.screenshot(path="browser-results/aurora-029-mobile-controls.png",full_page=True)
