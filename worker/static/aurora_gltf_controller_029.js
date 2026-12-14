@@ -6,7 +6,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 
 export async function loadAuroraGLB(T, avatarRig, report){
  const loader=new GLTFLoader();
- const gltf=await loader.loadAsync('/world3d/aurora-v029.glb');
+ const gltf=await loader.loadAsync('/world3d/aurora-v029.glb?revision=029-feathered');
  const imported=gltf.scene;
  imported.scale.setScalar(.94); // Adult proportion near 1.63m, including curly bun.
  const names={};
