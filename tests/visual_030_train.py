@@ -46,6 +46,39 @@ def read_batch(rows):
     return torch.from_numpy(np.stack(tensors)),torch.tensor(
         [r["teacher_id"] for r in rows],dtype=torch.long)
 
+def augment(x,epoch):
+    # Genuine RGB images only; augmentation does not supply object identities
+    # and does not fabricate training scenes or replace source pixels.
+    if epoch%2:
+        x=torch.flip(x,[-1])
+    # Change the portion of nearby floor/background while preserving the
+    # central optical object. Reflection padding prevents black-edge shortcuts.
+    padded=nn.functional.pad(x,(7,7,7,7),mode="reflect")
+    crops=[]
+    for i in range(len(x)):
+        dx=random.randint(1,13)
+        dy=random.randint(1,13)
+        crops.append(padded[i,:,dy:dy+96,dx:dx+96])
+    x=torch.stack(crops)
+    gain=.90+.20*torch.rand((len(x),1,1,1))
+    x=(x*gain+torch.randn_like(x)*.008).clamp(0,1)
+    return x
+
+def paired_view_contrastive(emb,labels,temperature=.22):
+    # Only same-source pairing is supervision; NO textual color, shape,
+    # block names, world coordinates, or pixel masks.
+    similar=emb@emb.T/temperature
+    n=len(labels)
+    ident=torch.eye(n,dtype=torch.bool)
+    positives=(labels[:,None]==labels[None,:])&(~ident)
+    valid=positives.sum(dim=1)>0
+    if not bool(valid.any()):
+        return emb.new_tensor(0.)
+    similar=similar.masked_fill(ident,-1e5)
+    logp=similar-torch.logsumexp(similar,dim=1,keepdim=True)
+    pos=logp.masked_fill(~positives,0).sum(dim=1)/positives.sum(dim=1).clamp(min=1)
+    return -pos[valid].mean()
+
 def stats(pred,correct,classes):
     return {"top1":round(float((pred==correct).float().mean()),4),
       "correct":int((pred==correct).sum()),"total":int(len(correct)),
@@ -81,27 +114,26 @@ def train():
 
     net.train()
     losses=[]
-    for epoch in range(65):
+    for epoch in range(100):
         perm=torch.randperm(len(train_y))
         epoch_loss=0.
         for start in range(0,len(perm),24):
             batch=perm[start:start+24]
             opt.zero_grad(set_to_none=True)
-            x=train_x[batch]
-            if epoch%2:
-                x=torch.flip(x,[-1])
-            # Add only small photometric variation to prevent memorizing
-            # exact color values; no semantic labels enter any input.
-            if epoch%3==1:
-                x=(x*(.94+.12*torch.rand((len(x),1,1,1)))).clamp(0,1)
+            x=augment(train_x[batch],epoch)
             logits,feature=net(x)
-            loss=nn.functional.cross_entropy(logits,train_y[batch])
+            # Encourage identical blocks to form nearby mental-image codes
+            # across real changing camera angles. The teacher correspondence
+            # is not an English concept or a hard-coded visual feature.
+            identity_loss=nn.functional.cross_entropy(logits,train_y[batch])
+            consistency_loss=paired_view_contrastive(feature,train_y[batch])
+            loss=identity_loss+.30*consistency_loss
             loss.backward()
             nn.utils.clip_grad_norm_(net.parameters(),1.0)
             opt.step()
             epoch_loss+=float(loss)*len(batch)
         losses.append(round(epoch_loss/len(train_y),5))
-        if epoch in (0,14,29,44,64):
+        if epoch in (0,19,39,59,79,99):
             print("EPOCH",epoch+1,"loss",losses[-1],flush=True)
     net.eval()
     with torch.inference_mode():
@@ -137,6 +169,8 @@ def train():
       "run_id":manifest["run_id"],
       "scope":"real original-room 3D block viewpoints, laboratory study",
       "neural_input":"rendered RGB pixels only",
+      "learning_rule":"multi-view instance contrastive plus classification, no pretrained weights",
+      "optical_attention":"fixed image-center crop and random translational nuisance augmentation",
       "cross_view_correspondence_supervision":"integer source-instance pairing",
       "image_object_labels_used_as_neural_input":False,
       "pretrained_network_or_LLM":False,
