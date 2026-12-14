@@ -9,6 +9,8 @@ import threading
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import HTMLResponse
+from pathlib import Path
 from pydantic import BaseModel, Field
 
 from .aurora_engine import AuroraEngine
@@ -65,6 +67,14 @@ class DialogueQuestion(Question):
     visual_memory: VisualCode025 | None = None
     visual_focus: bool = False
 
+
+
+@app.get("/world",response_class=HTMLResponse)
+def original_aurora_world():
+    """Read-only viewer for Aurora's original Supabase bedroom; no second agent."""
+    doc=Path(__file__).resolve().parent/"static"/"aurora_room.html"
+    return HTMLResponse(doc.read_text(encoding="utf-8"),
+                        headers={"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"})
 
 @app.get("/api/health")
 def health():
