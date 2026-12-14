@@ -1,0 +1,9 @@
+.git
+*.pyc
+__pycache__/
+training/
+frontend/
+model/qa_*.pt
+model/pixel_*.pt
+model/*.npz
+*.log
