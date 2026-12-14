@@ -60,12 +60,14 @@ def train():
     rows=manifest["records"]
     tr=[r for r in rows if r["split"]=="train"]
     te=[r for r in rows if r["split"]=="test"]
+    moved=[r for r in rows if r["split"]=="relocation"]
     labels=sorted(set(r["teacher_id"] for r in rows))
     if labels!=list(range(len(labels))) or len(labels)<4:
         raise RuntimeError("Original world observation set too small")
     if len(tr)<len(labels)*4 or len(te)<len(labels)*2:
         raise RuntimeError("Missing held-out view pairs")
     train_x,train_y=read_batch(tr);test_x,test_y=read_batch(te)
+    moved_x,moved_y=read_batch(moved) if moved else (None,None)
     classes=len(labels)
     net=AuroraVisual030(classes)
     params=sum(x.numel() for x in net.parameters() if x.requires_grad)
@@ -105,6 +107,8 @@ def train():
     with torch.inference_mode():
         train_logits,train_embeddings=net(train_x)
         test_logits,test_embeddings=net(test_x)
+        if moved:
+            moved_logits,moved_embeddings=net(moved_x)
     training=stats(train_logits.argmax(dim=1),train_y,classes)
     heldout=stats(test_logits.argmax(dim=1),test_y,classes)
     # New camera angles of the same object (NOT generalization to new objects).
@@ -118,6 +122,16 @@ def train():
     pixel_test=test_x.flatten(1)
     raw_dist=torch.cdist(pixel_test,pixel_train)
     pixel=stats(train_y[raw_dist.argmin(dim=1)],test_y,classes)
+    if moved:
+        relocated=stats(moved_logits.argmax(dim=1),moved_y,classes)
+        relocated_retrieval=stats(
+            train_y[(moved_embeddings@train_embeddings.T).argmax(dim=1)],
+            moved_y,classes)
+        moved_pixel=stats(
+            train_y[torch.cdist(moved_x.flatten(1),pixel_train).argmin(dim=1)],
+            moved_y,classes)
+    else:
+        relocated=relocated_retrieval=moved_pixel=None
     results={
       "experiment":"030",
       "run_id":manifest["run_id"],
@@ -135,6 +149,10 @@ def train():
       "heldout_unseen_angles":heldout,
       "heldout_cosine_retrieval":retrieval,
       "raw_pixel_nearest_neighbor_baseline":pixel,
+      "relocated_unseen_scene_position":relocated,
+      "relocated_visual_retrieval":relocated_retrieval,
+      "relocated_pixel_baseline":moved_pixel,
+      "counterfactual_relocation_is_not_autobiographical_memory":True,
       "loss_start":losses[0],"loss_end":losses[-1],
       "original_memory_modified":False,
       "original_neural_weights_modified":False,
@@ -144,11 +162,14 @@ def train():
         "Trained/tested on counterfactual laboratory viewpoints, not autonomous 3D experiences.",
         "Held-out angles of seen objects do not establish generalization to new objects or environments.",
         "Classification head trained on instance correspondence, not language or learned semantic object names.",
-        "Possible room-background shortcut; additional object relocation and occlusion tests required.",
+        "Relocation challenge changes only a temporary rendered object mesh, not Aurora's real world or memories.",
+        "Same visual-object identities across splits; unknown objects and occlusion not yet evaluated.",
         "Must validate neural memory consolidation and safe original-brain integration separately."
       ],
       "pass_visual_viewpoint_baseline":bool(
-        heldout["top1"]>=max(initial["top1"]+.10,pixel["top1"]+.02,2/classes))
+        heldout["top1"]>=max(initial["top1"]+.10,pixel["top1"]+.02,2/classes)),
+      "pass_relocation_challenge":bool(moved and relocated["top1"]>=
+        max(2/classes,moved_pixel["top1"]+.05))
     }
     BASE.mkdir(exist_ok=True)
     (BASE/"report.json").write_text(json.dumps(results,indent=2))
