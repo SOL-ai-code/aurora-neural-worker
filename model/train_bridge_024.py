@@ -31,6 +31,7 @@ import experiment_019 as e19
 import experiment_020 as e20
 import imagination_024 as visionwords
 import mental_language_024 as mental
+import mental_state_024 as states
 import train_mental_024 as prior
 from worker.aurora_engine import AuroraEngine
 
@@ -64,12 +65,39 @@ BLIND=[
 assert len(BLIND)==20
 assert all(BLIND[t] not in e20.TRAIN[t] for t in range(20))
 
+SECOND_BLIND=[
+ "which character possesses the ball in the last scene ?",
+ "who possesses the book after the final image ?",
+ "who was first seen collecting the ball ?",
+ "who made the latest question about the ball ?",
+ "who received the most recent question concerning the book ?",
+ "what place contains the ball after the event sequence ?",
+ "in which place was the book last present ?",
+ "where did cara go for the last time ?",
+ "at ben s last request about the ball who held it ?",
+ "was ada s request about the ball earlier than ben taking it ?",
+ "which thing did cara last acquire ?",
+ "can the scenes explain ben s private motivation ?",
+ "what action caused the ball to reach its ending place ?",
+ "who finally collected the ball in this timeline ?",
+ "who finally picked up the book ?",
+ "where did ada end up in these pictures ?",
+ "where did ben end up in these pictures ?",
+ "was there any picture of ben taking the book ?",
+ "did any picture show cara taking the ball ?",
+ "which person moved at the latest time ?",
+]
+assert len(SECOND_BLIND)==20
+assert all(SECOND_BLIND[t] not in e20.TRAIN[t] for t in range(20))
+
 def config():
     p=argparse.ArgumentParser()
     p.add_argument("--language",default=str(ROOT/"baseline_024/mental_language_024.pt"))
     p.add_argument("--imagination",default=str(ROOT/"imagination_checkpoint/imagination_024.pt"))
     p.add_argument("--out",default=str(ROOT/"results_024_bridge"))
     p.add_argument("--run-id",default="initial-024-bridge")
+    p.add_argument("--state",default=None)
+    p.add_argument("--blind-set",choices=["first","second"],default="first")
     p.add_argument("--train-worlds",type=int,default=330)
     p.add_argument("--val-worlds",type=int,default=75)
     p.add_argument("--test-worlds",type=int,default=110)
@@ -129,6 +157,18 @@ def main():
     imager.load_state_dict(mental_state["model"],strict=True)
     imager.eval()
     for p in imager.parameters():p.requires_grad_(False)
+    state_predictor=None
+    state_sha=None
+    if opt.state:
+        state_file=Path(opt.state)
+        state_ckpt=torch.load(state_file,weights_only=True,map_location="cpu")
+        assert state_ckpt["experiment"]=="024-mental-state-transitions"
+        assert state_ckpt["external_pretrained_LLM_used"] is False
+        state_predictor=states.MentalStateTransition024()
+        state_predictor.load_state_dict(state_ckpt["model"],strict=True)
+        state_predictor.eval()
+        for p in state_predictor.parameters():p.requires_grad_(False)
+        state_sha=hashlib.sha256(state_file.read_bytes()).hexdigest()
     assert mental.trainable_parameters(net)==language_state["trainable_weights"]
     assert visionwords.parameter_count(visionwords.VisualImagination024())==mental_state["trainable_weights"]
     engine=AuroraEngine()
@@ -144,18 +184,24 @@ def main():
         train_text=verbal_imagery(imager,events_for_seeds(train_s),seed=run_seed+1)
         val_text=verbal_imagery(imager,events_for_seeds(val_s),seed=run_seed+2)
         test_text=verbal_imagery(imager,events_for_seeds(test_s),seed=run_seed+3,blind=True)
+        if state_predictor is not None:
+            for memory in (train_text,val_text,test_text):
+                memory[:,:,48:]=state_predictor(memory[:,:,:48])
     assert train_visual.shape==train_text.shape
-    baseline_visual=prior.evaluate(original,test_visual,test_y,BLIND)
-    baseline_text=prior.evaluate(original,test_text,test_y,BLIND)
+    blind_prompts=BLIND if opt.blind_set=="first" else SECOND_BLIND
+    baseline_visual=prior.evaluate(original,test_visual,test_y,blind_prompts)
+    baseline_text=prior.evaluate(original,test_text,test_y,blind_prompts)
     print("AURORA024_BRIDGE_COMPONENTS",json.dumps({
       "pretrained_other_LLM":False,
       "frozen_visual_sha":engine.sha256,
       "trainable_language":mental.trainable_parameters(net),
       "frozen_learned_imagination":mental_state["trainable_weights"],
-      "combined_neural_weights":mental.trainable_parameters(net)+mental_state["trainable_weights"],
+      "combined_neural_weights":mental.trainable_parameters(net)+mental_state["trainable_weights"]+
+          (states.weight_count(state_predictor) if state_predictor is not None else 0),
       "mental_memory_shape":[16,96],
       "text_memory_first48_imagined":True,
-      "text_memory_last48_no_fabricated_state":True,
+      "text_memory_last48_learned_state":state_predictor is not None,
+      "state_predictor_checkpoint_sha256":state_sha,
       "source_visual_baseline":baseline_visual["nonconstant_accuracy"],
       "source_verbal_baseline":baseline_text["nonconstant_accuracy"]}),flush=True)
     optimizer=torch.optim.AdamW(net.parameters(),lr=.00045,weight_decay=.003)
@@ -170,7 +216,7 @@ def main():
             target_labels=train_y[ids,task]
             target=e18.batch_targets(target_labels.numpy())
             sample=train_visual[ids].clone()
-            use_imagined=rng.random(opt.batch)<.58
+            use_imagined=rng.random(opt.batch)<(.76 if state_predictor is not None else .58)
             sample[use_imagined]=train_text[ids][use_imagined]
             logits,speech,_=net(sample,w,ch,target)
             cls=F.cross_entropy(logits,target_labels)
@@ -196,12 +242,12 @@ def main():
         if score>best:
             best=score;chosen=epoch+1;state=copy.deepcopy(net.state_dict())
     net.load_state_dict(state);net.eval()
-    learned_text=prior.evaluate(net,test_text,test_y,BLIND)
-    learned_vision=prior.evaluate(net,test_visual,test_y,BLIND)
-    blank=prior.evaluate(net,test_text,test_y,BLIND,mode="blank")
-    shuffled=prior.evaluate(net,test_text,test_y,BLIND,mode="shuffle")
+    learned_text=prior.evaluate(net,test_text,test_y,blind_prompts)
+    learned_vision=prior.evaluate(net,test_visual,test_y,blind_prompts)
+    blank=prior.evaluate(net,test_text,test_y,blind_prompts,mode="blank")
+    shuffled=prior.evaluate(net,test_text,test_y,blind_prompts,mode="shuffle")
     paired_text=prior.pair_score(learned_text["predictions"],test_y)
-    spoken=prior.generated_speech(net,test_text,test_y,BLIND,samples=12)
+    spoken=prior.generated_speech(net,test_text,test_y,blind_prompts,samples=12)
     text_gap=learned_text["nonconstant_accuracy"]-blank["nonconstant_accuracy"]
     wrong_gap=learned_text["nonconstant_accuracy"]-shuffled["nonconstant_accuracy"]
     gain=learned_text["nonconstant_accuracy"]-baseline_text["nonconstant_accuracy"]
@@ -219,6 +265,7 @@ def main():
         "model":net.state_dict(),"experiment":"024-visual-verbal-bridge",
         "parent_sha256":hashlib.sha256(src.read_bytes()).hexdigest(),
         "imagination_parent_sha256":hashlib.sha256(image.read_bytes()).hexdigest(),
+        "mental_state_parent_sha256":state_sha,
         "selected_epoch":chosen,"production_approved":False},path)
     stats={
        "experiment":"024-D","architecture":"Text -> Aurora trained neural image code -> compressed recalled memory -> small neural speech",
@@ -232,6 +279,8 @@ def main():
        "visual_mental_shape":[16,96],
        "test_novel_visual_question_wording":True,
        "test_novel_spoken_event_word_order":True,
+       "blind_wording_bank":opt.blind_set,
+       "state_predictor_sha256":state_sha,
        "baseline_visual":short_report(baseline_visual),
        "baseline_spoken_memory":short_report(baseline_text),
        "trained_visual":short_report(learned_vision),
