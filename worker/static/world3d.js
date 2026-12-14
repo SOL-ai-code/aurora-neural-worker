@@ -292,6 +292,40 @@ async function loadSavedWorld(){
  byId('loading').style.display='none';
  msg('Original Aurora bedroom loaded · read-only spectator, waiting for her recorded motor state');
 }
+// Experiment 030: observable rendered pixels from actual saved geometry.
+ // This API exists only on explicit laboratory URLs. The target id and shape
+ // metadata are held by the benchmark collector, not provided to the model.
+ // A lab camera does not simulate Aurora moving or alter original memories.
+if(new URLSearchParams(window.location.search).get('visual_lab')==='030'){
+  window.__aurora_visual_lab_030={
+    source:'original_aurora_v2_world',
+    runId:'bd873088-c812-4392-9098-ba608f3a338a',
+    list:()=>objects.filter(o=>o.kind==='block').map(o=>({
+      id:o.id,kind:o.kind,color:o.source.properties?.color||null,
+      shape:o.source.properties?.shape||null,
+      position:o.mesh.getWorldPosition(new THREE.Vector3()).toArray()
+    })),
+    captureEye:()=>{
+      const frame=eyeSensor.capture();
+      return frame?{image:frame.jpeg,pose:frame.pose,createdAt:frame.createdAt}:null;
+    },
+    captureLab:(id,angle,radius=.43,height=.32)=>{
+      const o=objects.find(o=>o.id===id && o.kind==='block');
+      if(!o)throw new Error('Original world block not found');
+      if(![angle,radius,height].every(Number.isFinite)||radius<.24||
+          radius>.90||height<.18||height>1.3)throw new Error('Invalid laboratory optics');
+      const target=o.mesh.getWorldPosition(new THREE.Vector3());
+      const pos=target.clone().add(new THREE.Vector3(
+        Math.cos(angle)*radius,height,Math.sin(angle)*radius));
+      pos.x=clamp(pos.x,.16,ROOM_W-.16);
+      pos.z=clamp(pos.z,.16,ROOM_D-.16);
+      pos.y=clamp(pos.y,.18,ROOM_H-.16);
+      return {image:eyeSensor.captureLaboratoryView(pos.toArray(),target.toArray(),43),
+              source:'rendered_3d_lab_view_not_autobiographical',
+              pose:pos.toArray(),target:target.toArray()};
+    }
+  };
+}
 loadSavedWorld().catch(e=>{
   byId('loading').style.display='none';
   msg('Original bedroom objects unavailable: '+e.message);
