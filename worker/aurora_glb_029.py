@@ -139,12 +139,12 @@ class Model:
         n=n/np.maximum(nlen,1e-8)
         if uv is None:uv=np.zeros((len(v),2),dtype=np.float32)
         else:uv=np.asarray(uv,dtype=np.float32)
-        if one_bone:
+        if weights:
+            jj,ww=weights
+        elif one_bone:
             jj=np.zeros((len(v),4),dtype=np.uint16)
             ww=np.zeros((len(v),4),dtype=np.float32)
             jj[:,0]=self.bone_index[one_bone];ww[:,0]=1
-        elif weights:
-            jj,ww=weights
         else:
             jj=np.zeros((len(v),4),dtype=np.uint16)
             ww=np.zeros((len(v),4),dtype=np.float32)
@@ -170,6 +170,30 @@ class Model:
         ni=len(self.nodes);self.nodes.append(node)
         self.gl["scenes"][0]["nodes"].append(ni)
         return ni
+
+    def limb_weights(self, vertices, names, mids):
+        """Blend between adjacent joints through the physical elbow/knee/wrist.
+        Produces smooth deformation instead of rotating a rigid arm/leg shell.
+        mids: [elbow_y, wrist_y] or [knee_y, ankle_y].
+        """
+        jj=np.zeros((len(vertices),4),np.uint16)
+        ww=np.zeros((len(vertices),4),np.float32)
+        id0,id1,id2=(self.bone_index[n] for n in names)
+        upper,lower=mids
+        for i,v in enumerate(vertices):
+            y=float(v[1])
+            # 14cm transition at elbow/knee, 10cm at wrist/ankle.
+            w1=max(0.,min(1.,(upper+.07-y)/.14))
+            w2=max(0.,min(1.,(lower+.05-y)/.10))
+            a=1-w1
+            b=w1*(1-w2)
+            c=w1*w2
+            jj[i,:3]=[id0,id1,id2]
+            ww[i,:3]=[a,b,c]
+            tot=float(sum(ww[i,:]))
+            if tot>1e-7:ww[i,:]/=tot
+            else:ww[i,0]=1.
+        return jj,ww
 
     def finish(self):
         self.gl["buffers"]=[{"byteLength":len(self.blob)}]
@@ -276,13 +300,17 @@ def make_avatar_glb():
         leg=[(x,.03,0,.064,.075),(x,.15,.012,.073,.076),
              (x,.31,.015,.084,.077),(x,.45,0,.077,.09),
              (x,.60,0,.090,.10),(x,.78,0,.10,.103)]
-        m.mesh(side+"_Base_Leg",*rings(leg),mat=mats["skinneutral"],
-               one_bone=side+"UpperLeg")
+        leg_geom=rings(leg)
+        m.mesh(side+"_Base_Leg",*leg_geom,mat=mats["skinneutral"],
+               weights=m.limb_weights(leg_geom[0],
+                 [side+"UpperLeg",side+"LowerLeg",side+"Foot"],[.426,.095]))
         arm=[(sgn*.364,.78,0,.052,.060),(sgn*.35,.92,0,.066,.065),
              (sgn*.326,1.075,0,.073,.074),
              (sgn*.27,1.21,0,.087,.082),(sgn*.22,1.33,0,.087,.08)]
-        m.mesh(side+"_Base_Arm",*rings(arm),mat=mats["skin"],
-               one_bone=side+"UpperArm")
+        arm_geom=rings(arm)
+        m.mesh(side+"_Base_Arm",*arm_geom,mat=mats["skin"],
+               weights=m.limb_weights(arm_geom[0],
+                 [side+"UpperArm",side+"LowerArm",side+"Hand"],[1.052,.817]))
         put(side+"_HandPalm",ball((sgn*.367,.760,-.004),(.067,.075,.028)),
             mats["skin"],side+"Hand")
         for k,finger in enumerate(("Thumb","Index","Middle","Ring","Pinky")):
@@ -301,8 +329,10 @@ def make_avatar_glb():
           (x,.43,0,.112,.110),(x,.57,0,.119,.117),
           (x,.74,0,.131,.129),(x,.85,0,.12,.10)
         ]
-        m.mesh(side+"_Pants_Charcoal",*rings(trouser,32,.015),
-               mat=mats["charcoal"],one_bone=side+"UpperLeg")
+        pant_geom=rings(trouser,32,.015)
+        m.mesh(side+"_Pants_Charcoal",*pant_geom,
+               mat=mats["charcoal"],weights=m.limb_weights(pant_geom[0],
+               [side+"UpperLeg",side+"LowerLeg",side+"Foot"],[.426,.095]))
         m.mesh(side+"_Sneaker",*ball((x,.07,-.094),(.112,.067,.167)),
                mat=mats["sole"],one_bone=side+"Foot")
         for j in range(5):
@@ -317,8 +347,10 @@ def make_avatar_glb():
           (sgn*.30,1.14,0,.109,.109),(sgn*.255,1.29,0,.111,.110),
           (sgn*.22,1.34,0,.091,.097)
         ]
-        m.mesh(side+"_SweaterSleeve_Navy",*rings(sleeve,32,.02),
-            mat=mats["navy"],one_bone=side+"UpperArm")
+        sleeve_geom=rings(sleeve,32,.02)
+        m.mesh(side+"_SweaterSleeve_Navy",*sleeve_geom,
+            mat=mats["navy"],weights=m.limb_weights(sleeve_geom[0],
+            [side+"UpperArm",side+"LowerArm",side+"Hand"],[1.052,.817]))
     # Oversized navy torso knit with hem and collar, separate material.
     sweater=[
        (0,.850,0,.225,.160),(0,.865,0,.244,.16),
