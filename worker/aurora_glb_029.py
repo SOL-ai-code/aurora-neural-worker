@@ -426,25 +426,39 @@ def make_avatar_glb():
            (bx+math.cos(a)*.032,by+math.sin(a)*.032,bz-.003)]
         put("SunRay"+str(i),path_tube(p,.002,6),mats["gold"],"Chest")
 
-    # Head surface is a sculpted mesh, not a spherical marker.
-    verts=[];faces=[];uv=[];lat=44;lon=64
+    # Soft oval face, integrated nose and cheeks, instead of detached cartoon
+    # eyes, puckered red lines, and the stiff square mask visible in v029.
+    def face_surface(x,y):
+        v=max(-1,min(1,(y-1.513)/.155))
+        sy=math.sqrt(max(0,1-v*v))
+        jaw=.88+.12*max(0.,min(1.,(y-1.367)/.15))
+        xx=max(-.99,min(.99,x/max(.001,.129*jaw*sy)))
+        z=-.112*sy*math.sqrt(max(0,1-xx*xx))
+        cheek=math.exp(-((abs(x)-.072)/.043)**2-((y-1.472)/.048)**2)
+        nose=math.exp(-(x/.019)**2-((y-1.504)/.034)**2)
+        eye_socket=math.exp(-((abs(x)-.050)/.031)**2-((y-1.537)/.020)**2)
+        chin=math.exp(-(x/.039)**2-((y-1.396)/.017)**2)
+        z-=.008*cheek+.016*nose+.006*chin
+        z+=.005*eye_socket
+        return z
+
+    verts=[];faces=[];uv=[];lat=54;lon=80
     for j in range(lat+1):
         t=math.pi*j/lat
-        y0=1.515+.151*math.cos(t)
-        narrow=.82+.18*min(1,max(0,(y0-1.38)/.13))
+        y0=1.513+.155*math.cos(t)
+        jaw=.88+.12*max(0.,min(1.,(y0-1.367)/.15))
         for i in range(lon):
             a=i*2*math.pi/lon
             sn=math.sin(t)
-            x=.128*narrow*sn*math.sin(a)
-            z=-.117*sn*math.cos(a)
-            # Soft cheeks with a gently projected chin / bridge.
-            front=max(0,math.cos(a))**11
-            cheek=math.exp(-((abs(x)-.075)/.036)**2-((y0-1.463)/.042)**2)
-            z-=.004*cheek
-            nose=math.exp(-((x)/.019)**2-((y0-1.493)/.026)**2)
-            z-=.022*nose*front
-            if y0<1.405:
-                z+=.008*(1-(y0-1.35)/.055)
+            x=.129*jaw*sn*math.sin(a)
+            z=-.112*sn*math.cos(a)
+            front=max(0,math.cos(a))
+            if front>0:
+                cheek=math.exp(-((abs(x)-.072)/.043)**2-((y0-1.472)/.048)**2)
+                nose=math.exp(-(x/.019)**2-((y0-1.504)/.034)**2)
+                eye_socket=math.exp(-((abs(x)-.050)/.031)**2-((y0-1.537)/.020)**2)
+                chin=math.exp(-(x/.039)**2-((y0-1.396)/.017)**2)
+                z+=front*(.005*eye_socket-.008*cheek-.016*nose-.006*chin)
             verts.append((x,y0,z))
             uv.append((i/(lon-1),j/lat))
     for j in range(lat):
@@ -452,67 +466,96 @@ def make_avatar_glb():
             a=j*lon+i;b=j*lon+(i+1)%lon;c=(j+1)*lon+i;d=(j+1)*lon+(i+1)%lon
             faces.extend(((a,b,c),(b,d,c)))
     verts=np.asarray(verts,np.float32)
-    smile=np.zeros_like(verts);jaw=np.zeros_like(verts)
-    brow=np.zeros_like(verts)
+    smile=np.zeros_like(verts);jaw=np.zeros_like(verts);brow=np.zeros_like(verts)
     for i,(x,y,z) in enumerate(verts):
-        front=max(0,min(1,(-z-.07)/.05))
-        cheek=math.exp(-((abs(x)-.082)/.041)**2-((y-1.465)/.047)**2)
-        smile[i,1]=.010*cheek*front
-        jaw[i,1]=-.025*front*max(0,min(1,(1.43-y)/.09))
-        brow[i,1]=.007*front*math.exp(-((y-1.562)/.025)**2)
+        front=max(0,min(1,(-z-.057)/.06))
+        cheek=math.exp(-((abs(x)-.076)/.047)**2-((y-1.470)/.047)**2)
+        smile[i,1]=.008*cheek*front
+        jaw[i,1]=-.018*front*max(0,min(1,(1.45-y)/.105))
+        brow[i,1]=.007*front*math.exp(-((y-1.574)/.035)**2)
     m.mesh("Aurora_Face_Skinned",verts,faces,mats["skin"],one_bone="Head",
        uv=uv,morph={"smile":smile,"jawOpen":jaw,"browUp":brow})
 
-    # Eyes, separate cornea and irises, size appropriate to reference.
+    # Delicate ears, no protruding cylinders.
     for side,sgn in (("Left",-1),("Right",1)):
-        x=sgn*.052
-        put(side+"_EyeWhite",ball((x,1.536,-.117),(.028,.020,.015),12,20),
+        put(side+"_Ear",ball((sgn*.121,1.485,.005),(.015,.032,.021),18,24),
+            mats["skin"],"Head")
+
+    # Natural brown eyes that sit in their sockets. Dark iris/pupil layers
+    # are positioned IN FRONT of the white sclera (previously buried).
+    for side,sgn in (("Left",-1),("Right",1)):
+        x=sgn*.051
+        put(side+"_EyeWhite",ball((x,1.538,-.114),(.029,.019,.014),18,30),
             mats["white"],"Head")
-        put(side+"_Iris_Brown",ball((x,1.536,-.130),(.014,.015,.005),14,18),
+        put(side+"_Iris_Brown",ball((x,1.538,-.129),(.0147,.0157,.0055),20,30),
             mats["eye"],"Head")
-        put(side+"_Pupil",ball((x,1.536,-.135),(.006,.008,.003),10,16),
+        put(side+"_Pupil",ball((x,1.538,-.135),(.0077,.0087,.002),16,24),
             mats["black"],"Head")
-        put(side+"_EyeCatchlight",ball((x-.005,1.542,-.137),(.0035,.0035,.002),8,10),
+        put(side+"_EyeCatchlight",
+            ball((x-.006,1.544,-.138),(.003,.0035,.001),10,12),
             mats["white"],"Head")
-        # Morph-target lids: actual mesh morph, works with Face controls.
-        lidv,lidf,liduv=rings([
-           (x,1.555,-.128,.031,.009),(x,1.551,-.130,.030,.010)
-        ],22)
-        target=np.zeros_like(lidv)
-        target[:,1]=-.031
+        # Thin curved upper eyelid skin sheet grows DOWN when blinking.
+        lid_v=[];lid_f=[];lid_uv=[];lid_t=[]
+        lid_cols=28
+        for row in range(2):
+            for j in range(lid_cols):
+                u=-1+2*j/(lid_cols-1)
+                eyelid_curve=(1-u*u)
+                y=(1.555 if row==0 else 1.550)+.004*eyelid_curve
+                lid_v.append((x+.031*u,y,-.141+.006*abs(u)))
+                lid_uv.append((j/(lid_cols-1),float(row)))
+                lid_t.append((0.,(-.031*eyelid_curve if row==1 else 0.),0.))
+        for j in range(lid_cols-1):
+            a=j;b=j+1;c=lid_cols+j;d=lid_cols+j+1
+            lid_f.extend(((a,c,b),(b,c,d)))
+        target=np.asarray(lid_t,np.float32)
         key="blinkLeft" if side=="Left" else "blinkRight"
-        m.mesh(side+"_EyelidMorph",lidv,lidf,mats["skin"],one_bone="Head",
-               uv=liduv,morph={key:target})
-        browgeom=path_tube([(x-.036,1.574,-.121),(x-.014,1.581,-.128),
-                             (x+.015,1.580,-.129),(x+.036,1.571,-.116)],.0033,8)
-        m.mesh(side+"_Eyebrow",*browgeom,mat=mats["hair"],one_bone="Head",
-               morph={"browUp":np.tile(np.array([0,.013,0],np.float32),
-                   (len(browgeom[0]),1))})
-        for j in range(6):
-            ex=x+(j-2.5)*.009
-            put(side+"_Lash"+str(j),
-                path_tube([(ex,1.553,-.134),(ex+(sgn*.003),1.560,-.139)],.0017),
+        m.mesh(side+"_EyelidMorph",lid_v,lid_f,mats["skin"],one_bone="Head",
+            uv=lid_uv,morph={key:target})
+        # Lower eyelid and delicate lashes bound the eye.
+        lower=path_tube([
+           (x-.029,1.528,-.132),(x-.015,1.520,-.138),
+           (x,1.520,-.139),(x+.015,1.521,-.138),
+           (x+.029,1.528,-.132)],.0020,8)
+        put(side+"_LowerEyelid",lower,mats["skin"],"Head")
+        for j in range(8):
+            ex=x+(j-3.5)*.0078
+            pt=[(ex,1.552+.003*(1-((j-3.5)/3.5)**2),-.143),
+                (ex+sgn*.004,1.559+(j%3)*.001,-.146)]
+            put(side+"_Lash"+str(j),path_tube(pt,.00085,6),
                 mats["black"],"Head")
-        # Geometric freckles don't disappear when expression changes.
-        for j in range(17):
-            xx=sgn*(.051+(j%5)*.010)
-            yy=1.465+(j//5)*.011+(.003 if j%2 else 0)
-            zz=-.109+(.005*(j%5))
-            put(side+"_Freckle"+str(j),ball((xx,yy,zz),(.0015,.0013,.0008),5,8),
+        browpts=[(x-.038,1.581,-.112),(x-.020,1.584,-.115),
+                 (x,1.584,-.115),(x+.023,1.580,-.111),
+                 (x+.038,1.577,-.103)]
+        browgeom=strand_spline(browpts,.0034,segments=5,sides=8)
+        m.mesh(side+"_Eyebrow",*browgeom,mat=mats["hair"],one_bone="Head",
+            morph={"browUp":np.tile(np.array([0,.011,0],np.float32),
+                  (len(browgeom[0]),1))})
+        # Small freckles conform to the actual oval cheeks, not floating dots.
+        for j in range(16):
+            xx=sgn*(.048+(j%4)*.0095)
+            yy=1.466+(j//4)*.011+(0.002 if j%3==0 else 0)
+            zz=face_surface(xx,yy)-.0006
+            put(side+"_Freckle"+str(j),
+                ball((xx,yy,zz),(.0009,.0008,.00045),6,8),
                 mats["freckles"],"Head")
-    # Lipped, curved mouth with smile and talking morphs.
-    for lip,y in (("Upper",1.416),("Lower",1.401)):
-        p=[]
-        for i in range(18):
-            u=(i/17)*2-1
-            p.append((u*.034,y+.006*u*u,-.124-(.001 if lip=="Upper" else 0)))
-        geom=path_tube(p,.0037,8)
+
+    # Human smile around natural resting mouth, morphing during speech.
+    for lip,y in (("Upper",1.431),("Lower",1.423)):
+        pts=[]
+        for i in range(24):
+            u=(i/23)*2-1
+            x=u*.034
+            base_z=face_surface(x,y)
+            pts.append((x,y+.0045*u*u,base_z-.0037))
+        geom=strand_spline(pts,.0024,segments=2,sides=8)
         vv=np.asarray(geom[0],np.float32)
         sm=np.zeros_like(vv);ja=np.zeros_like(vv)
-        sm[:,1]=.011*np.abs(vv[:,0])/.035
-        if lip=="Lower":ja[:,1]=-.025
+        sm[:,1]=.010*np.abs(vv[:,0])/.035
+        if lip=="Lower":ja[:,1]=-.022
         m.mesh("Aurora_"+lip+"LipMorph",vv,geom[1],mats["lips"],one_bone="Head",
              uv=geom[2],morph={"smile":sm,"jawOpen":ja})
+
     # Hair scalp and messily piled bun: substantive 3D curves, not a helmet.
     scalp=ball((0,1.628,.014),(.13,.086,.121),18,32)
     put("HairBase_Replaceable",scalp,mats["hair"],"Head")
