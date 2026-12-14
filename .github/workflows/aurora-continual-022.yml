@@ -1,11 +1,5 @@
-name: Aurora 022 - Continual Conversational Neural Research
+Aurora 022 - Archived Manual Text-only Research
 on:
-  schedule:
-    - cron: "12,27,42,57 * * * *"
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/aurora-continual-022.yml"
   workflow_dispatch:
 permissions:
   contents: write
