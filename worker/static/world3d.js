@@ -3,6 +3,7 @@ import * as CANNON from 'cannon-es';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {Reflector} from 'three/addons/objects/Reflector.js';
 import {createAuroraRig} from '/world3d/avatar.js';
+import {loadAuroraGLB} from '/world3d/model.js';
 import {createFidelityMaterials,enhanceAuroraAppearance} from '/world3d/fidelity.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {installAuroraEyeSensor} from '/world3d/eyes.js';
@@ -155,6 +156,17 @@ obstacle(3.33,1.03,.40,1.05,2.05,.48);
 const avatarRig=createAuroraRig(THREE);
 const fidelityReport=enhanceAuroraAppearance(THREE,avatarRig,fidelity);
 const eyeSensor=installAuroraEyeSensor(THREE,renderer,scene,avatarRig,()=>{});
+loadAuroraGLB(THREE,avatarRig,msg)
+ .then(result=>{
+   updateAppearance();
+   byId('metrics').textContent+=' · Skinned GLB avatar loaded';
+   byId('modelStatus').textContent='Aurora 029: real skinned GLB body active, face morphs & finger bones';
+ })
+ .catch(error=>{
+   byId('modelStatus').textContent='Aurora GLB asset unavailable; using procedural fallback ('+
+     (error?.message||'asset validation failed')+')';
+   console.error('Aurora 029 model load failed',error);
+ });
 const avatar=avatarRig.root;
 avatar.position.set(5*GRID_METRES,0,10*GRID_METRES);
 scene.add(avatar);
