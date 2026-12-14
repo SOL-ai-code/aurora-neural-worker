@@ -1,0 +1,49 @@
+name: Archive Aurora 023-B verified RGB visual model
+on:
+  push:
+    branches: [research/experiment-023-visual-middle-school]
+    paths: [".github/workflows/archive-023b-vision.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: aurora-023b-vision-paraphrase-repair
+          run-id: 49213265653
+          github-token: ${{ github.token }}
+          path: model/vision_023b_artifact
+      - name: Verify source lineage and blind test controls
+        run: |
+          python - <<'PY'
+          import hashlib,json,shutil
+          from pathlib import Path
+          root=Path('model/vision_023b_artifact')
+          info=json.loads((root/'metrics_023b_vision.json').read_text())
+          src=root/'vision_023b.pt'
+          digest=lambda p:hashlib.sha256(Path(p).read_bytes()).hexdigest()
+          assert info['gate_passed'] and info['new_blind_phrasing_not_trained']
+          assert digest(src)==info['checkpoint_sha256']
+          assert digest('model/checkpoints/vision_023.pt')==info['source_sha256']
+          assert info['candidate']['accuracy']>info['blank']['accuracy']+.25
+          assert info['candidate']['by_task']['highest']>=.6
+          assert info['candidate']['by_task']['difference']>=.55
+          Path('model/checkpoints').mkdir(exist_ok=True)
+          Path('model/reports').mkdir(exist_ok=True)
+          shutil.copy2(src,'model/checkpoints/vision_023b.pt')
+          shutil.copy2(root/'metrics_023b_vision.json','model/reports/metrics_023b_vision.json')
+          print('AURORA_023B_VISION_ARCHIVE_VERIFIED',digest(src))
+          PY
+      - name: Commit 023b trained model and blind evaluation
+        run: |
+          git config user.name "Aurora Experiment Archive"
+          git config user.email "actions@users.noreply.github.com"
+          git add model/checkpoints/vision_023b.pt model/reports/metrics_023b_vision.json
+          git commit -m "Preserve verified Aurora 023B visual learning and blind graph paraphrase evaluation"
+          git push origin HEAD:research/experiment-023-visual-middle-school
