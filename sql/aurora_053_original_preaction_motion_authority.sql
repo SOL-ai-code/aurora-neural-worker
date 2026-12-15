@@ -69,7 +69,7 @@ BEGIN
  THEN RETURN jsonb_build_object('status','wait_for_real_eye_camera');END IF;
  v_plan:=coalesce(g.outcome->'intent_binding'->'primitive_plan',
                   g.outcome->'primitive_plan','[]'::jsonb);
- v_cursor:=coalesce((g.outcome->>'primitive_cursor')::integer,0);
+ v_cursor:=CASE WHEN p_dry_run THEN 0 ELSE coalesce((g.outcome->>'primitive_cursor')::integer,0) END;
  IF jsonb_typeof(v_plan)<>'array' OR v_cursor>=jsonb_array_length(v_plan)
  THEN RETURN jsonb_build_object('status','invalid_original_primitive_plan'); END IF;
  v_step:=aurora_v2.resolve_motor_program_step_v6(v_run,v_plan->v_cursor);
