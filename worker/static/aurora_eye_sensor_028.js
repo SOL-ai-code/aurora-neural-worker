@@ -163,12 +163,20 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
     // Short-term retina flows to the resident sensor memory immediately,
     // independent of expensive event-image JPEG capture/inspection.
     // It sends real pixel cells and optical pose, never an object-name oracle.
-    const sink=window.__aurora_retina_delivery_052;
-    if(typeof sink==='function'){
-      try{void sink(frame).catch(error=>{
-        if(retinalErrors<=3)console.warn('Aurora 052 retina transport',error);
-      });}
-      catch(error){retinalErrors++;}
+    // Only the ORIGINAL server-owned Playwright window receives an ephemeral
+    // private transport capability. Public viewers cannot submit false eyes.
+    // HTTP delivery is independent of Playwright's blocking JPEG callbacks.
+    const transport=window.__aurora_retina_transport_052;
+    if(transport&&typeof transport.url==='string'&&typeof transport.key==='string'){
+      void fetch(transport.url,{
+        method:'POST',mode:'cors',cache:'no-store',
+        headers:{'Content-Type':'application/json',
+                 'X-Aurora-Original-Retina':transport.key},
+        body:JSON.stringify(frame)
+      }).catch(error=>{
+        retinalErrors++;
+        if(retinalErrors<=3)console.warn('Aurora 052 private eye transport',error);
+      });
     }
     // Do not saturate the WebGL renderer if a software GPU is slow.
     retinalMinIntervalMs=Math.max(100,Math.min(400,
