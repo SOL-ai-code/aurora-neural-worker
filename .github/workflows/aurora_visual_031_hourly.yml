@@ -25,6 +25,30 @@ jobs:
           import urllib.request
           from datetime import datetime,timezone
           origin="https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-visual-memory-031"
+          attention="https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-visual-attention-034"
+          # Give verified ORIGINAL 128-channel motor turns priority: save the
+          # true eye image with its neural provenance before the generic view.
+          # If Aurora has not independently turned, capture her normal eyes.
+          import urllib.error
+          try:
+            event_req=urllib.request.Request(attention+"/capture",data=b"{}",method="POST",
+              headers={"Content-Type":"application/json","User-Agent":"Aurora-original-neural-eye-hourly"})
+            with urllib.request.urlopen(event_req,timeout=140) as response:
+              event_record=json.load(response)
+            if event_record.get("status") not in {
+              "original_neural_turn_eye_linked","no_fresh_neural_orientation",
+              "event_capture_rate_limited","action_frame_duplicate_or_provenance_not_match"
+            }:
+              raise RuntimeError("Unexpected original attention outcome: "+str(event_record.get("status")))
+            print("ORIGINAL_NEURAL_EYE_ASSOCIATION",json.dumps({
+              "status":event_record.get("status"),
+              "linked":event_record.get("status")=="original_neural_turn_eye_linked",
+              "has_target_in_frustum":event_record.get("target_center_in_eye_frustum"),
+              "unobstructed":event_record.get("target_center_unobstructed"),
+              "recognition_proven":False
+            },sort_keys=True))
+          except (urllib.error.HTTPError,urllib.error.URLError,RuntimeError) as exc:
+            print("ORIGINAL_NEURAL_EYE_EVENT_REJECTED",str(exc)[:180],flush=True)
           req=urllib.request.Request(origin+"/capture",data=b"{}",method="POST",
             headers={"Content-Type":"application/json","User-Agent":"Aurora-031-Hourly-Original-Eye-Collector"})
           with urllib.request.urlopen(req,timeout=140) as response:
