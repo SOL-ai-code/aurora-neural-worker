@@ -1,0 +1,62 @@
+{
+  "experiment": "048",
+  "date_utc": "2026-12-15",
+  "scope": "accelerate the ONE original Aurora's self-initiated 128-channel neural heartbeat and physical motor decision gate to two-second intervals, preserving original action selection and physics",
+  "original_run": "bd873088-c812-4392-9098-ba608f3a338a",
+  "before": {
+    "cron_job_id": 4,
+    "cron_job_name": "aurora-native-heartbeat-v1",
+    "cron_schedule": "* * * * *",
+    "native_heartbeat_throttle_seconds": 58,
+    "native_motor_goal_refractory_seconds": 600,
+    "failure_backoff_seconds": 90,
+    "native_motor_max_actions_per_10_minutes_setting": 1
+  },
+  "after": {
+    "original_cron_job_id": 4,
+    "cron_schedule": "2 seconds",
+    "original_executor": "select aurora_v2.neural_control_tick_v2(false);",
+    "native_heartbeat_throttle_seconds": 1.5,
+    "native_motor_goal_refractory_seconds": 2,
+    "failure_backoff_seconds": 90,
+    "original_safety_advisory_locks_preserved": true,
+    "original_active_goal_and_pending_goal_checks_preserved": true,
+    "original_physics_and_collision_checks_preserved": true,
+    "original_motor_neural_choice_still_required": true,
+    "original_sleep_guard_preserved": true,
+    "native_heartbeat_cadence_setting": "two_seconds",
+    "native_motor_max_actions_per_10_minutes_setting": 300,
+    "no_new_worker_or_second_agent": true
+  },
+  "one_minute_live_validation": {
+    "observed_heartbeat_cycles": 30,
+    "average_interval_seconds": 2.015,
+    "minimum_interval_seconds": 1.954,
+    "maximum_interval_seconds": 2.065,
+    "very_close_duplicate_neural_cycles": 0,
+    "scheduled_job_runs": 30,
+    "successful_job_runs": 30,
+    "failed_job_runs": 0,
+    "mean_job_runtime_seconds": 0.291,
+    "maximum_job_runtime_seconds": 0.368,
+    "jobs_exceeding_two_seconds": 0,
+    "original_native_goals_created_in_nearby_two_minute_window": 12,
+    "motor_goals_completed": 11,
+    "motor_goals_failed": 1,
+    "duplicate_native_motor_cycle_goals": 0,
+    "active_pending_motor_goals_at_audit": 0,
+    "native_neural_executive_channels": 128,
+    "original_phase": "awake",
+    "original_world": "bedroom"
+  },
+  "caveats": [
+    "Two-second neural decisions do not guarantee an actual action every two seconds; the 128-channel executive may choose to remain still.",
+    "The unchanged 90-second failure backoff can temporarily pause physical movements after a failed reach.",
+    "Visual JPEG ingestion remains capped around one stored frame every four minutes; this change does NOT accelerate visual memory capture and may create multiple actions between images, confounding visual prediction experiments.",
+    "Approximately 30x more neural cycles and database records per awake hour are expected than at one-minute cadence; resource usage should be monitored.",
+    "No external pretrained LLM or scripted movement was introduced."
+  ],
+  "source": "sql/aurora_048_two_second_original_neural_heartbeat.sql",
+  "rollback": "sql/aurora_048_original_heartbeat_rollback.sql",
+  "result": "PASS: original heartbeat materially near 2 seconds with no sample scheduler failures or duplicate native action cycle goals; long-term resource impact still unmeasured."
+}
