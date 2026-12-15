@@ -1,0 +1,101 @@
+{
+  "experiment": "050",
+  "date_utc": "2026-12-15",
+  "measured_utc": "2026-12-15T18:34:04.852068Z",
+  "identity": "one_original_Aurora",
+  "original_run": "bd873088-c812-4392-9098-ba608f3a338a",
+  "goal": "End-to-end event-driven authentic head-eye image persistence with direct action provenance and independent exposure-time 128-channel neural state link. Never invent visual labels or direct motor commands.",
+  "validated_implementation": {
+    "event_trigger": "aurora_v2.actions completed originally self-initiated neural motor outcome",
+    "stored_images": "actual_original_threejs_head_eye_camera",
+    "camera": "one original Three.js Aurora skinned body, read-only native saved-pose snapshot",
+    "neural_pairing": "AFTER INSERT trigger on genuine event-associated original eye images",
+    "triggering_original_action_id": "stored directly on visual_neural_links_034",
+    "exposure_native_neural_cycle": "nearest original 128-channel native cycle at exposure (<=5s)",
+    "action_to_eye_lag_seconds": "stored explicitly to prevent false immediate outcome attribution",
+    "visual_object_recognition_unsupported": true,
+    "pretrained_llm_used_in_this_pipeline": false,
+    "original_neural_controller_changed": false,
+    "original_motor_controller_changed": false,
+    "original_autobiographical_memory_reset": false,
+    "sensor_cache_interval_removed": true,
+    "four_minute_visual_storage_interval_removed": true,
+    "legacy_hourly_github_auto_eye_collection_removed": true,
+    "four_additional_optical_QA_push_triggers_disabled": true,
+    "legacy_supabase_hourly_eye_neural_linker_disabled": true,
+    "two_second_native_heartbeat_preserved": true
+  },
+  "live_verified": {
+    "qualifying_original_motor_events": 96,
+    "coalesced_during_camera_busy": 69,
+    "genuine_event_images_stored": 7,
+    "duplicate_or_near_identical_images_skipped": 13,
+    "early_camera_failures_during_deployment": 7,
+    "verified_event_to_native_neural_pairs": 7,
+    "unverified_or_misattributed_event_images": 0,
+    "max_observation_id": 40,
+    "mean_trigger_to_exposure_seconds": 50.13,
+    "minimum_trigger_to_exposure_seconds": 26.61,
+    "maximum_trigger_to_exposure_seconds": 82.75,
+    "max_native_neural_snapshot_to_exposure_seconds": 3.739,
+    "heartbeats_successful_in_preceding_five_minutes": 146,
+    "heartbeats_failed_in_preceding_five_minutes": 0,
+    "hourly_linking_cron_active": false,
+    "original_heartbeat_schedule": "2 seconds",
+    "idempotency_test_latest_eye_40": "already_linked"
+  },
+  "isolated_research_baselines": {
+    "frozen_visual_retrieval_037": {
+      "chronological_holdouts": 25,
+      "learned_8d_matches_raw48d_top1": 25,
+      "mean_learned_8d_phash_distance": 11.8,
+      "mean_raw48d_phash_distance": 11.8,
+      "mean_immediately_previous_phash_distance": 22.2,
+      "claim": "Neural 8D visual compression retained raw 48D retrieval ranking on tested memories; NOT improved retrieval over raw pixel summaries."
+    },
+    "visual_to_original_neural_state_038": {
+      "chronological_tests_per_region": 26,
+      "nature": "noncausal shadow assessment only, not direct visual-to-neural inference",
+      "regions": {
+        "visual": {
+          "recalled_rmse": 0.00850123,
+          "previous_baseline_rmse": 0.00759109,
+          "wins_vs_previous": 9
+        },
+        "spatial": {
+          "recalled_rmse": 0.0025592,
+          "previous_baseline_rmse": 0.00238241,
+          "wins_vs_previous": 10
+        },
+        "hippocampus": {
+          "recalled_rmse": 0.01889604,
+          "previous_baseline_rmse": 0.01653355,
+          "wins_vs_previous": 11
+        },
+        "executive": {
+          "recalled_rmse": 0.01078243,
+          "previous_baseline_rmse": 0.00879916,
+          "wins_vs_previous": 8
+        }
+      },
+      "outcome": "FAILS minimum baselines in all four regions. DO NOT promote learned visual retrieval as input to original native executive or motor until better chronological heldout causal evidence exists."
+    },
+    "numeric_fix": "Transfer evaluator uses original double precision[] firing states, clips subnormal squared error below 1e-150 to zero, no original neural weights touched."
+  },
+  "remaining_gaps": [
+    "Average camera exposure is about 50 seconds AFTER its triggering action. This is true provenance, but not an immediate pre/post-action observation, so it cannot prove causal visual action learning.",
+    "Motor loop currently generates many repeated identical orient_to actions, limiting independent visual experience variety.",
+    "Visual scene recognition, future-frame prediction, image-to-original-neural causal transfer, and native language conversation remain unproven.",
+    "Runtime resource costs may increase with 2-second heartbeat; current validation was a short-window audit."
+  ],
+  "artifacts": [
+    "sql/aurora_050_event_eye_to_native_neural_exposure_links.sql",
+    "sql/aurora_050_underflow_safe_visual_to_neural_benchmark_038.sql",
+    "sql/aurora_050_original_transfer_evaluator_038_before_numeric_fix.sql",
+    ".github/workflows/aurora_visual_031_hourly.yml",
+    ".github/workflows/aurora_visual_031_e2e.yml",
+    ".github/workflows/aurora_visual_035_capture.yml",
+    ".github/workflows/aurora_visual_034_e2e.yml",
+    ".github/workflows/aurora_036_original_eye_capture.yml"
+  ]
+}
