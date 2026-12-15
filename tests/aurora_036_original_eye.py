@@ -55,6 +55,14 @@ def main():
   assert isinstance(q,list) and len(q)==4 and all(
       isinstance(z,(int,float)) and math.isfinite(z) for z in q),eye
   assert abs(sum(z*z for z in q)-1)<0.02,q
+  # Optical up and forward must be unit and perpendicular (real 3-D camera).
+  up_keys=("up_x","up_y","up_z")
+  assert all(isinstance(eye.get(k),(int,float)) and math.isfinite(eye[k])
+             for k in up_keys),eye
+  up=(eye["up_x"],eye["up_y"],eye["up_z"])
+  fwd=(eye["forward_x"],eye["forward_y"],eye["forward_z"])
+  assert abs(sum(x*x for x in up)-1)<0.015,("Nonunit eye up",up)
+  assert abs(sum(x*y for x,y in zip(fwd,up)))<0.02,("Eye axes not orthogonal",fwd,up)
   if result["status"]=="provisional_original_eye_saved":
     assert optical["rgb_jpeg_sha256"]==result["checksum"],"Camera/DB provenance mismatch"
   assert after["original_memories_modified"] is False
@@ -89,6 +97,7 @@ def main():
     "original_head_roll_radians":eye["head_roll"],
     "original_eye_quaternion":q,
     "full_optical_pose_unit_quaternion_verified":True,
+    "eye_forward_up_orthogonality_verified":True,
     "new_observation_id":result.get("observation_id"),
     "authentic_original_eye_source":True,
     "visitor_or_manual_motor_actions":0,
