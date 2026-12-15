@@ -1,0 +1,124 @@
+{
+  "experiment": "035",
+  "date_local_america_new_york": "2026-12-14",
+  "original_aurora_run_id": "bd873088-c812-4392-9098-ba608f3a338a",
+  "objective": "Verify learnable compact mental-image features transfer to genuinely new visual observations, without retraining on held-out images first, then archive reversible checkpoints. Do not conflate reconstruction with future prediction or object semantics.",
+  "provenance": {
+    "source": "Aurora's original Three.js 3D bedroom at saved motor pose; server-side independent head-eye sensor",
+    "sensor_eye_image_size": "320x240 RGB JPEG",
+    "compact_visual_input": "48 RGB values from 4x4 spatial patches of 48x48 downsampled authentic eye image",
+    "trainable_lobe": "48-to-8 low-rank linear visual projection with 384 matrix weights",
+    "pretrained_llm_used": false,
+    "parallel_aurora_created": false,
+    "new_human_motor_commands": 0,
+    "brain_weights_overwritten": false,
+    "autobiographical_memories_overwritten": false
+  },
+  "data_at_test": {
+    "original_eye_observation_count": 7,
+    "full_resolution_images_with_verified_sha256": 6,
+    "existing_neural_128_channel_pairs": 7,
+    "visual_lobe_revision_before": 3,
+    "trained_original_eye_observations_before": 5,
+    "last_trained_observation_id_before": 6,
+    "new_heldout_observation_id": 7,
+    "heldout_capture_timestamp_utc": "2026-12-15T01:40:41.505Z",
+    "heldout_capture_workflow": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49440193916"
+  },
+  "strict_walk_forward_historical_replay": [
+    {
+      "heldout_observation_id": 4,
+      "train_ids": [
+        2,
+        3
+      ],
+      "learnt_visual_mse": 0.0168280206843161,
+      "previous_image_mse": 0.0251304288178971,
+      "train_mean_mse": 0.0176980139457924
+    },
+    {
+      "heldout_observation_id": 5,
+      "train_ids": [
+        2,
+        3,
+        4
+      ],
+      "learnt_visual_mse": 0.0124232431249645,
+      "previous_image_mse": 0.0152175465867431,
+      "train_mean_mse": 0.0146782196479071
+    },
+    {
+      "heldout_observation_id": 6,
+      "train_ids": [
+        2,
+        3,
+        4,
+        5
+      ],
+      "learnt_visual_mse": 0.0125055010891464,
+      "previous_image_mse": 0.0201938402473058,
+      "train_mean_mse": 0.0134628373324643
+    }
+  ],
+  "historical_average": {
+    "n": 3,
+    "mean_learned_reconstruction_mse": 0.013918921632809,
+    "mean_previous_image_mse": 0.020180605217315333,
+    "relative_error_reduction_percent": 31.03,
+    "all_heldouts_beating_previous": 3
+  },
+  "prospective_heldout": {
+    "trained_through_eye_id": 6,
+    "test_eye_id": 7,
+    "heldout_before_training": true,
+    "visual_subspace_revision_used": 3,
+    "rank": 4,
+    "learnt_visual_reconstruction_mse": 0.00792247102576644,
+    "previous_image_mse": 0.0255795939092481,
+    "training_mean_mse": 0.0161722234021318,
+    "relative_error_reduction_vs_previous_percent": 69.03,
+    "one_prospective_example_only": true,
+    "no_access_to_eye_7_during_feature_fit": true,
+    "new_eye_used_as_encoder_input": true,
+    "genuine_forward_visual_prediction": false
+  },
+  "post_test_training": {
+    "status": "isolation_visual_layer_trained",
+    "new_revision": 4,
+    "new_trained_original_eye_images": 6,
+    "new_active_rank": 5,
+    "visual_lobe_matrix_weights": 384,
+    "immutable_snapshots_preserved": [
+      3,
+      4
+    ],
+    "full_neural_brain_promotion": false
+  },
+  "cross_modal_check_after_latest_eye": {
+    "paired_actual_visual_and_neural_examples": 6,
+    "visual_feature_dimension": 8,
+    "original_neural_state_dimension": 128,
+    "pairwise_distance_correlation": -0.22979638347908052,
+    "exact_permutations": 720,
+    "one_sided_permutation_p_value": 0.8486111111111111,
+    "positive_causal_visual_to_neural_link_demonstrated": false
+  },
+  "automated_learning": {
+    "existing_hourly_visual_cron_job_id": 5,
+    "schedule": "25 * * * * UTC",
+    "previous_command": "select aurora_v2.learn_visual_subspace_032(false);",
+    "new_command": "select aurora_v2.learn_visual_experience_035(false);",
+    "sequence": "Freeze previous visual basis, score never-before-trained real-eye observations, store heldout errors, train small lobe, snapshot version.",
+    "no_new_capture_schedule": false,
+    "persisted_holdout_results_table": "aurora_v2.visual_holdout_scores_035",
+    "immutable_checkpoint_table": "aurora_v2.visual_model_snapshots_035"
+  },
+  "limitations": [
+    "New eye pixels are the input to the reconstruction itself. This is not predicting images before they are observed.",
+    "Only one genuinely prospective held-out frame. Three additional retrospective walk-forward tests are also small-sample.",
+    "Visual representations are broad spatial patches, not learned block segmentation or trained semantic object identities.",
+    "Current feature-space MSE may not correlate with meaningful visual recognition.",
+    "Positive alignment with her native neural firing and visual control of motor behavior have not been demonstrated."
+  ],
+  "next_decision": "Continue genuine eye collection and untouched original neural stream; once >=30 varied paired authentic images exist, test visual-to-neural association on chronologically heldout sessions and against raw-pixel, mean-scene, last-scene and shuffled controls before any motor promotion."
+}
