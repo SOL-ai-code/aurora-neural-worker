@@ -111,12 +111,26 @@ Deno.serve(async(req:Request)=>{
      probe.point_in_camera_frustum,probe.unobstructed_target_center]);
    if(!rows.length)return respond(200,{status:'action_frame_duplicate_or_provenance_not_match',
       saved:false,original_brain_modified:false});
+   // Visual association searches only previous original RGB eye patches.
+   // The evaluation-only motor object UUID is NOT part of the image code.
+   let retrieval:any=null;
+   try{
+     const linked=await sql.unsafe(
+       'select aurora_v2.link_original_eye_nearest_034($1::bigint,false) as sensory_link',
+       [rows[0].original_eye_observation_id]);
+     retrieval=linked[0]?.sensory_link||null;
+   }catch{
+     console.error('aurora034_pixel_recall_index_failed');
+   }
    return respond(200,{status:'original_neural_turn_eye_linked',
       attention_event_id:String(rows[0].id),
       eye_observation_id:String(rows[0].original_eye_observation_id),
       original_motor_action_id:actionId,
       target_center_in_eye_frustum:rows[0].has_target_in_frustum,
       target_center_unobstructed:rows[0].target_center_unobstructed,
+      prior_eye_memory_id:retrieval?.nearest_prior_observation_id??null,
+      visual_patch_distance:retrieval?.euclidean_rgb_patch_distance??null,
+      learned_semantic_object_identity:false,
       occlusion_tested:false,neural_object_recognition_proven:false,
       visual_model_promoted:false,original_memory_modified:false,
       motor_decisions_modified:false});
