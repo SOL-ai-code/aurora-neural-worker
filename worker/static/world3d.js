@@ -37,7 +37,10 @@ renderer.setSize(window.innerWidth,window.innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.07;
-renderer.shadowMap.enabled=true; // Same physical shading, reduced lab shadow resolution below.
+// The headless retinal renderer must prioritize seeing moving geometry.
+ // CPU SwiftShader shadows cost >500ms per frame; public viewer keeps them.
+ // Retinal source remains actual 3D room geometry, not database descriptions.
+renderer.shadowMap.enabled=!retinaLabRenderer;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 byId('world').appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);
@@ -48,7 +51,7 @@ scene.add(new THREE.HemisphereLight(0xfff6e5,0x9facb6,1.50));
 const roomBounce=new THREE.PointLight(0xffd9a6,.55,7,2);
 roomBounce.position.set(5.8,2.10,2.3);scene.add(roomBounce);
 const sun=new THREE.DirectionalLight(0xffe6be,1.95);
-sun.position.set(2.6,7,5.1);sun.castShadow=true;
+sun.position.set(2.6,7,5.1);sun.castShadow=!retinaLabRenderer;
 const shadowPixels=retinaLabRenderer?256:(window.innerWidth>800?2048:1024);
 sun.shadow.mapSize.set(shadowPixels,shadowPixels);
 sun.shadow.camera.left=-8;sun.shadow.camera.right=8;
