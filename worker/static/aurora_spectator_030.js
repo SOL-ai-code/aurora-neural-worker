@@ -90,7 +90,7 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
       const g=data.latest_neural_body_goal;
       const neuro=g?' · neural body goal '+g.id+': '+g.goal_kind+' ('+g.status+')':'';
       setText('autonomyStatus',
-        'Original Aurora · '+phase+' · neural executive connected'+neuro+
+        'Original Aurora · '+phase+' · native executive active (retinal feedback NOT yet wired)'+neuro+
         ' · tick '+tick+
         '. Read-only spectator: no visitor motor authority. '+
         (positionReady?'Body follows her saved motor state.':'Awaiting saved body pose.'));
