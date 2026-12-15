@@ -55,6 +55,8 @@ def main():
   assert after["original_motor_state_modified"] is False
   assert after["recognition_model_promoted"] is False
   assert after["observations"]>=before["observations"]
+  # One explicit capture request must never create a burst of artificial eye memories.
+  assert after["observations"]<=before["observations"]+1, "Unexpected multiple eye memories"
   if result["status"]=="provisional_original_eye_saved":
     assert int(result["observation_id"])>0
     assert result.get("checksum")
