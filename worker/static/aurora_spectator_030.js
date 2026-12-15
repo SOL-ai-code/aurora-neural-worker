@@ -1,3 +1,4 @@
+import {originalMotorBearingToThreeYaw} from '/world3d/pose033.mjs';
 /* Aurora 030 — spectator-only bridge to her ONE original Supabase body.
  * Browser input can only move the camera. The renderer never invents goals,
  * calls a motor mutation endpoint, or writes a Supabase record.
@@ -41,7 +42,13 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
         positionReady=false;
       }
       const yaw=safeNum(data.run?.avatar_orientation?.yaw);
-      if(yaw!==null)heading=Math.abs(yaw)>Math.PI*2?yaw*Math.PI/180:yaw;
+      // DB orientation is ALWAYS an angle in DEGREES:
+      // execute_orientation_v5 computes degrees(atan2(room_dy,room_dx)).
+      // THREE Aurora faces local -Z, and room_y maps to scene +Z.
+      // The old 'if abs(yaw)>2pi' heuristic pointed her eye camera
+      // away from real neurally selected targets for small bearings.
+      if(yaw!==null && Math.abs(yaw)<=360)
+        heading=originalMotorBearingToThreeYaw(yaw);
       actualJoints=Array.isArray(data.joints)?data.joints:[];
       phase=String(data.run?.phase||'unknown');
       tick=data.run?.tick;
