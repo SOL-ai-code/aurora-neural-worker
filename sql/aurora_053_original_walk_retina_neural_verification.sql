@@ -66,7 +66,7 @@ BEGIN
   AND v_visible_changes>=3 AND v_db_labels=0 AND v_span>.2
   AND v_original_regions=7
   AND (a.world_result->>'original_live_eye_after_final_step')::bigint >
-      coalesce(m.retina_seq_last,-1);
+      coalesce((m.actual_position_steps->(jsonb_array_length(m.actual_position_steps)-1)->>'captured_eye_before_step')::bigint,-1);
  RETURN jsonb_build_object(
   'experiment','053',
   'passed_authentic_self_initiated_physical_walk_with_original_eye_feedback',v_result,
