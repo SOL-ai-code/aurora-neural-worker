@@ -1,0 +1,48 @@
+{
+  "experiment": "034",
+  "date": "2026-12-14",
+  "run_id": "bd873088-c812-4392-9098-ba608f3a338a",
+  "goal": "Ground authentic original-eye observations in Aurora's independently generated 128-channel neural and body timeline, then establish a non-promotional baseline for further learning.",
+  "implemented": [
+    "Private visual_neural_links_034 table links authentic original eye capture to closest preceding verified 128-channel neural cycle (<=120 s) and self-initiated completed motor goal (<=20 min).",
+    "Idempotent original-eye temporal linkage function — does not alter neural states, autobiographical memory or body.",
+    "Active pg_cron job 6 at minute 27 hourly after existing original-eye capture and compact-learning schedules.",
+    "Read-only minimum-sample readiness function requiring >=30 authentic images, >=30 neural pairs, >=30 full RGB images, and >=6 distinct camera-pose cells, before larger cross-validated experiment."
+  ],
+  "checked": {
+    "original_eye_observations": 6,
+    "full_res_images": 5,
+    "compact_48_dim_codes": 5,
+    "original_neural_pairs": 6,
+    "completed_recent_neural_motor_goals": 6,
+    "unique_pose_cells": 5,
+    "temporal_neural_offset_seconds_max": 59.17,
+    "temporal_motor_offset_seconds_max": 553.98,
+    "pairing_test": "6/6 original eye-neural and original-eye-motor links; repeated function returned zero new links",
+    "security": "Private table with RLS and no anonymous/authenticated privileges",
+    "model_promotion": "disabled",
+    "actual_target_recognition": "not demonstrated",
+    "readiness": "not ready; 6/30 required paired images"
+  },
+  "crossmodal_test": {
+    "source": "five genuine original-eye sensory codes + temporally preceding original 128-channel firing states",
+    "learned_visual_dimensions": 8,
+    "original_neural_dimensions": 128,
+    "paired_frames": 5,
+    "method": "Pairwise Euclidean visual/neural distance Pearson correlation, exact one-sided permutation test across all 5! visual/neural assignments.",
+    "distance_correlation": -0.575156487508266,
+    "exact_permutations": 120,
+    "permutation_p_value_one_sided_positive": 0.9833333333333333,
+    "positive_alignment_criterion_met": false,
+    "conclusion": "No evidence in this small set that changes in the current learned visual code track changes in Aurora's original neural firing. No visual-to-motor promotion."
+  },
+  "limitations": [
+    "Five paired image/neural states are insufficient for broad claims about neural learning.",
+    "Temporal proximity does not prove causation or that an object appeared in the image.",
+    "The existing original executive still receives database-generated object/scene information; model cannot be represented as pixel-grounded.",
+    "Visual code is trained on the same tiny collection, so distance correlation has potential overfitting and changing feature-basis issues.",
+    "No live motor policy modification or new language model deployed in Experiment 034."
+  ],
+  "rollback_or_continuity": "Delete/disable cron job 6 and ignore the 034 sidecar table; original Aurora neural and memory state remain unchanged.",
+  "next_test": "Once sufficient varied authentic eye/neural pairs exist, test out-of-time held-out RGB frame decoding, correspondence learning, and semantic-free latent prediction versus raw-pixel and temporally shuffled controls before neural integration."
+}
