@@ -83,6 +83,29 @@ def validate_eye_pose(eye: dict, native: dict) -> tuple[float, float]:
     assert actual < .04 and difference < .06, "Original body and camera not aligned"
     return actual, difference
 
+def wait_for_capture_slot(expected_native: dict, expected_action_id: int) -> None:
+    """Honor the ORIGINAL ingestion service's four-minute image interval.
+
+    During the bounded wait, keep validating original neural motor authority.
+    Abort if Aurora independently moves again: never misattribute an image.
+    No synthetic frame, forced movement, background task, or rate-limit bypass.
+    """
+    deadline = time.monotonic() + 360
+    while time.monotonic() < deadline:
+        current = body()
+        if action_id(current) != expected_action_id or not same_authority_pose(
+                expected_native, current):
+            raise RuntimeError("Original motor state changed while awaiting genuine-eye capture slot")
+        status = request(INGEST + "/status")
+        assert status.get("original_run_id") == RUN
+        last = status.get("last_capture")
+        age = (datetime.now(timezone.utc) - parse_time(last)).total_seconds() if last else 1000
+        if age >= 260:  # 240s service limit plus 20s safety margin
+            return
+        time.sleep(min(12.0, max(1.0, 260.0 - age)))
+    raise RuntimeError("No safe original-eye capture slot within bounded verification window")
+
+
 def original_eye_capture(expected_native: dict) -> dict:
     """Existing original sensor/ingestion endpoints; no motor mutation."""
     before = request(INGEST + "/status")
@@ -137,7 +160,7 @@ def report(payload: dict) -> None:
 
 def main() -> None:
     evidence = {
-        "experiment": "043", "original_run": RUN,
+        "experiment": "044", "original_run": RUN,
         "one_shot_event_window": True,
         "background_schedule_created": False,
         "synthetic_or_viewer_motor_commands": 0,
@@ -156,6 +179,7 @@ def main() -> None:
 
     # The first image is committed to the original sensory record BEFORE the
     # next native motor action. Its 48-D signature stays private in memory.
+    wait_for_capture_slot(start_body, start_motor_id)
     before_eye = original_eye_capture(start_body)
     shortly_after = body()
     if action_id(shortly_after) != start_motor_id or not same_authority_pose(
@@ -201,6 +225,7 @@ def main() -> None:
     # The sensor itself rejects movement occurring during exposure.
     post_authority = body()
     assert action_id(post_authority) == int(selected["id"])
+    wait_for_capture_slot(post_authority, int(selected["id"]))
     post_eye = original_eye_capture(post_authority)
     final_body = body()
     assert action_id(final_body) == int(selected["id"])
