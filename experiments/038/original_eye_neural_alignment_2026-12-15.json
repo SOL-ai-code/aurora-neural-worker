@@ -1,0 +1,72 @@
+{
+  "experiment": "038",
+  "date_utc": "2026-12-15",
+  "original_run": "bd873088-c812-4392-9098-ba608f3a338a",
+  "hypothesis": "Image-retrieved episode neural firing is closer to current firing than matched chronological controls, consistently and beyond chance.",
+  "protocol": "Read-only comparison of temporally associated 128-channel native neural firing states at the original eye timestamps, with image selection from frozen earlier 8D visual representation, plus previous eye, prior average, uniform random prior neural record controls.",
+  "reality_checks": {
+    "source": "Aurora's original eye imagery plus native 128-channel neural firings",
+    "image_retrieval_based_only_on_pixel_codes": true,
+    "temporal_link_not_causal": true,
+    "neural_records_not_used_to_select_image": true,
+    "no_pretrained_llm": true
+  },
+  "metrics": {
+    "visual": {
+      "test_count": 7,
+      "learned_rmse": 0.0086018,
+      "last_rmse": 0.00917107,
+      "mean_rmse": 0.00666073,
+      "uniform_random_expected_rmse": 0.00905999,
+      "learned_wins_vs_historical_mean": 0,
+      "wins_vs_last": 5
+    },
+    "spatial": {
+      "test_count": 7,
+      "learned_rmse": 0.00250146,
+      "last_rmse": 0.00297676,
+      "mean_rmse": 0.00205847,
+      "uniform_random_expected_rmse": 0.00277092,
+      "learned_wins_vs_historical_mean": 0,
+      "wins_vs_last": 5
+    },
+    "hippocampus": {
+      "test_count": 7,
+      "learned_rmse": 0.01908818,
+      "last_rmse": 0.02015538,
+      "mean_rmse": 0.01465296,
+      "uniform_random_expected_rmse": 0.01985609,
+      "learned_wins_vs_historical_mean": 0,
+      "wins_vs_last": 5
+    },
+    "executive": {
+      "test_count": 7,
+      "learned_rmse": 0.00912508,
+      "last_rmse": 0.00978126,
+      "mean_rmse": 0.00720388,
+      "uniform_random_expected_rmse": 0.00982076,
+      "learned_wins_vs_historical_mean": 1,
+      "wins_vs_last": 5
+    }
+  },
+  "randomization_control": {
+    "method": "100,000 independent samples of randomly selected earlier eye-neural records per chronological test, summed across 7 tests; fixed deterministic seed",
+    "visual_region": {
+      "estimated_probability_random_scoring_as_well_or_better": 0.229428
+    },
+    "spatial": {
+      "estimated_probability_random_scoring_as_well_or_better": 0.081079
+    },
+    "hippocampus": {
+      "estimated_probability_random_scoring_as_well_or_better": 0.279347
+    },
+    "executive": {
+      "estimated_probability_random_scoring_as_well_or_better": 0.171368
+    }
+  },
+  "verdict": "FAIL: retrieval-associated neural activity does not consistently beat prior neural-state average; no causal or useful cross-modal neural integration demonstrated.",
+  "no_live_model_promotion": true,
+  "no_original_neural_weights_changed": true,
+  "no_original_autobiography_modified": true,
+  "sql": "sql/aurora_038_visual_neural_transfer.sql"
+}
