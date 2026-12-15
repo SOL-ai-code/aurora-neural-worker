@@ -13,6 +13,8 @@ from __future__ import annotations
 import base64
 import hashlib
 import io
+import math
+import urllib.request
 import json
 import os
 import threading
@@ -25,6 +27,7 @@ from playwright.sync_api import sync_playwright
 
 RUN = "bd873088-c812-4392-9098-ba608f3a338a"
 VIEWER = "https://aurora-neural-worker-production.up.railway.app/world3d?visual_lab=030"
+BODY = "https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-body-sense-v1"
 LIMIT_BYTES = 240_000
 CAPTURE_INTERVAL_SEC = 100
 app = FastAPI(title="Aurora 031 Original Eye Sensor", docs_url=None,
@@ -35,7 +38,7 @@ cached_mono = 0.0
 failures = 0
 
 
-def _capture() -> dict:
+def _capture(target_id: str | None = None, expected_pose: dict | None = None) -> dict:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(
             headless=True,
@@ -64,6 +67,37 @@ def _capture() -> dict:
                 timeout=60000)
             frame = page.evaluate(
                 "() => window.__aurora_visual_lab_030.captureEye()")
+            if target_id is not None:
+                if expected_pose is None:
+                    raise RuntimeError("Motor-linked view missing original pose")
+                # Wait for the original spectator's mesh interpolation to
+                # physically reach the authority's x/y and yaw values.
+                ex=float(expected_pose["x"])*.25
+                ez=float(expected_pose["y"])*.25
+                direction=-math.pi/2-math.radians(float(expected_pose["yaw"]))
+                direction=math.atan2(math.sin(direction),math.cos(direction))
+                for _ in range(30):
+                    pose=frame.get("pose") or {}
+                    diff=math.hypot(float(pose.get("x",-100))-ex,
+                                    float(pose.get("z",-100))-ez)
+                    angle=abs(math.atan2(
+                        math.sin(float(pose.get("yaw",-100))-direction),
+                        math.cos(float(pose.get("yaw",-100))-direction)))
+                    if diff<.10 and angle<.20:
+                        break
+                    time.sleep(.3)
+                    frame=page.evaluate(
+                        "() => window.__aurora_visual_lab_030.captureEye()")
+                else:
+                    raise RuntimeError("Rendered body did not reach original motor pose")
+                probe=page.evaluate(
+                    "(id) => window.__aurora_visual_lab_030.inspectEyeTarget(id)",
+                    target_id)
+                if probe.get("source")!="same_original_aurora_head_eye_camera" or (
+                   probe.get("viewer_or_body_motor_commands")!=0):
+                    raise RuntimeError("Eye probe has incorrect original-motor provenance")
+            else:
+                probe=None
             scene = page.evaluate("""() => ({
                 source:window.__aurora_visual_lab_030.source,
                 run_id:window.__aurora_visual_lab_030.runId,
@@ -140,6 +174,7 @@ def _capture() -> dict:
                 "autobiographical_memory_promoted":False,
                 "body_actions_requested":0,
                 "room_or_motor_state_modified":False,
+                "original_neural_motor_target_probe":probe,
             }
         finally:
             browser.close()
@@ -169,3 +204,85 @@ def capture():
             # No synthetic images or motor activity on failure.
             raise HTTPException(503,
                 detail="Original Aurora 3D eye capture unavailable: "+str(exc)[:170]) from exc
+
+
+def _read_original_body() -> dict:
+    with urllib.request.urlopen(urllib.request.Request(
+            BODY,headers={"User-Agent":"Aurora-original-neural-gaze-034/1"},
+            method="GET"),timeout=18) as response:
+        data=json.load(response)
+    if (data.get("run_id")!=RUN or data.get("identity")!="one-original-Aurora"
+        or data.get("avatar_motion_authority")!="original_supabase_motor_records_only"
+        or data.get("read_only") is not True):
+        raise RuntimeError("Original neural body authority mismatch")
+    return data
+
+def _eligible_action(state:dict) -> dict | None:
+    actions=state.get("latest_motor_actions") or []
+    a=actions[0] if actions else None
+    if not isinstance(a,dict):
+        return None
+    if not (a.get("kind")=="orient_to" and
+        a.get("neural_origin_verified") is True and
+        a.get("controller_version")=="neural_body_gate_v2" and
+        a.get("executed") in (True,"true") and
+        isinstance(a.get("object_id"),str) and
+        a.get("original_motor_goal_id") is not None and
+        a.get("original_neural_frame_id") is not None and
+        str(a.get("neural_channels"))=="128"):
+        return None
+    try:
+        age=(datetime.now(timezone.utc)-
+             datetime.fromisoformat(str(a["created_at"]).replace("Z","+00:00"))).total_seconds()
+    except Exception:
+        return None
+    if not (0<=age<=900):
+        return None
+    return a
+
+@app.get("/api/visual034/capture")
+def capture_original_neural_gaze():
+    # No visitor-supplied object, motor goal, body pose or image.
+    with lock:
+        try:
+            before=_read_original_body()
+            action=_eligible_action(before)
+            if action is None:
+                return {"status":"no_fresh_verified_original_neural_turn",
+                        "captured":False,"no_motor_action_issued":True}
+            pose=before["run"]
+            pos=pose.get("avatar_position") or {}
+            rot=pose.get("avatar_orientation") or {}
+            if not all(isinstance(pos.get(k),(int,float)) for k in ("x","y")):
+                raise RuntimeError("No original motor position")
+            if not isinstance(rot.get("yaw"),(int,float)):
+                raise RuntimeError("No original body bearing")
+            frame=_capture(target_id=action["object_id"],
+                           expected_pose={**pos,"yaw":rot["yaw"]})
+            after=_read_original_body()
+            latest=_eligible_action(after)
+            if latest is None or latest.get("id")!=action.get("id"):
+                raise RuntimeError("Original neural motor action changed during capture")
+            pp=after["run"].get("avatar_position") or {}
+            rr=after["run"].get("avatar_orientation") or {}
+            if math.hypot(float(pp.get("x",-100))-float(pos["x"]),
+                          float(pp.get("y",-100))-float(pos["y"]))>.05:
+                raise RuntimeError("Original body moved during eye observation")
+            if abs(float(rr.get("yaw",-999))-float(rot["yaw"]))>.2:
+                raise RuntimeError("Original bearing changed during eye observation")
+            return {**frame,
+                "status":"verified_original_neural_turn_eye_observed",
+                "motor_action_id":int(action["id"]),
+                "original_motor_goal_id":int(action["original_motor_goal_id"]),
+                "original_neural_frame_id":int(action["original_neural_frame_id"]),
+                "original_neural_cycle_id":int(action["neural_cycle_id"]),
+                "eval_only_motor_target_id":action["object_id"],
+                "original_motor_action_created_at":action["created_at"],
+                "neural_provenance_verified":True,
+                "actual_object_recognition_demonstrated":False,
+                "same_original_motor_action_before_after":True,
+                "capture_intervened_on_motor":False}
+        except Exception as exc:
+            raise HTTPException(503,
+                detail="Original motor-coupled visual capture rejected: "+
+                    str(exc)[:180]) from exc
