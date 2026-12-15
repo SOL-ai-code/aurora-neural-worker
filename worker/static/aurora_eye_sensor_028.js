@@ -158,6 +158,18 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
     retinalBuffer.push(frame);
     if(retinalBuffer.length>RETINA_RING_MAX)retinalBuffer.shift();
     retinalLastCaptureMs=performance.now()-start;
+    frame.render_ms=Number(retinalLastCaptureMs.toFixed(2));
+    // Playwright's ONE server-owned browser exposes this private bridge.
+    // Short-term retina flows to the resident sensor memory immediately,
+    // independent of expensive event-image JPEG capture/inspection.
+    // It sends real pixel cells and optical pose, never an object-name oracle.
+    const sink=window.__aurora_retina_delivery_052;
+    if(typeof sink==='function'){
+      try{void sink(frame).catch(error=>{
+        if(retinalErrors<=3)console.warn('Aurora 052 retina transport',error);
+      });}
+      catch(error){retinalErrors++;}
+    }
     // Do not saturate the WebGL renderer if a software GPU is slow.
     retinalMinIntervalMs=Math.max(100,Math.min(400,
       Math.round(retinalLastCaptureMs*1.6)));
