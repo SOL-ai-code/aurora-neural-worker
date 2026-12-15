@@ -1,0 +1,98 @@
+{
+  "experiment": 36,
+  "date_local": "2026-12-14 America/New_York",
+  "original_aurora_run": "bd873088-c812-4392-9098-ba608f3a338a",
+  "objective": "Learn whether actual body and head-eye motion predicts the subsequent image, using Aurora's own tiny trainable model and original 3D eye pixels; no second agent, external pretrained LLM, or scripted motor behavior.",
+  "first_model": {
+    "name": "original_eye_linear_motion_residual_036_v1",
+    "training": "Ridge-regularized 5 by 48 linear visual residual weights, lambda fixed at 1 before heldout scoring.",
+    "trainable_parameters": 240,
+    "input": "previous genuine 48-number RGB image plus observed displacement (delta body x,z and sin/cos delta body yaw), NOT next-frame RGB pixels",
+    "output": "predicted 48-number next frame, scored on genuine heldout original-eye observations",
+    "important_scope": "Movement-conditioned AFTER-movement-pose visual prediction, not forecasting actual future unexecuted motor actions.",
+    "walkforward_holdout_observations": [
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "holdout_count": 5,
+    "better_than_unchanged_last_image": 1,
+    "better_than_average_past_delta": 1,
+    "mean_model_mse": 0.034105,
+    "mean_unchanged_frame_mse": 0.021909,
+    "mean_mean_delta_mse": 0.029499,
+    "result": "FAIL. Do not integrate into original neural motor executive or visual memory as accepted predictor.",
+    "persisted_evidence_table": "aurora_v2.visual_motion_forecasts_036",
+    "automatic_check": "pg_cron job 8 at 29th minute each hour, original-eye image collection remains hourly, no new motor commands"
+  },
+  "optical_pose_discovery": {
+    "issue": "Previous camera pose records used only root x,z,yaw, but the actual GLB head-eye camera orientation/position can differ; this omits proprioceptive inputs.",
+    "correction_commit": "cc1f6e521c178578cb1506294521fc38df6adb06",
+    "sensor_new_provenance": "original_articulated_head_eye_036_v1",
+    "saved_measurements": [
+      "actual eye 3D position",
+      "actual eye forward and up vectors",
+      "articulated head pitch/yaw/roll",
+      "world eye quaternion",
+      "existing body x,z,yaw"
+    ],
+    "independent_live_test": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49443110645",
+    "first_verified_optical_observation_id": 9,
+    "first_verified_optical_pose": {
+      "eye_xyz": [
+        0.834384,
+        1.44478,
+        2.915616
+      ],
+      "eye_forward": [
+        -0.707107,
+        0,
+        0.707107
+      ],
+      "head_pitch_radians": 0,
+      "quaternion_norm_verified": true,
+      "full_rgb_original_sha256_verified": true
+    },
+    "optical_eligible_examples": 1,
+    "optical_readiness_min_true_poses": 6,
+    "optical_readiness_min_distinct_views": 4,
+    "optical_readiness_min_head_pitch_states": 2,
+    "optical_model_promotion": false,
+    "readiness_function": "aurora_v2.original_eye_optical_readiness_036()"
+  },
+  "previous_visual_lobe": {
+    "result": "Historical image reconstruction after seeing the image succeeds, but this is not next-frame prediction.",
+    "prospectively_captured_images": [
+      8,
+      9
+    ],
+    "visual_model_revision_before_retraining": 4,
+    "reconstruction_mse_avg_on_new_eyes": 0.0024530377350314,
+    "last_image_mse_avg": 0.0242775446845228,
+    "saved_holdouts_before_train": true,
+    "new_visual_lobe_revision": 5,
+    "training_images": 8,
+    "learned_visual_matrix_weights": 384,
+    "active_rank": 7,
+    "reproducible_snapshots": [
+      3,
+      4,
+      5
+    ],
+    "native_neural_controller_updated": false
+  },
+  "policy": {
+    "single_original_aurora": true,
+    "original_128_channel_neural_state_overwritten": false,
+    "original_autobiographical_memories_overwritten": false,
+    "original_body_motor_controller_overwritten": false,
+    "manual_or_scripted_movement_added": false,
+    "human_oracle_object_labels_used": false,
+    "external_pretrained_llm_used": false,
+    "visual_to_neural_action_control_approved": false,
+    "no_retroactive_backfilling_of_missing_head_pose": true
+  },
+  "next_evidence_needed": "At least six more diverse genuine optical pose frames, with changes in head pitch and view direction, to train and test an action-conditioned predictor including the actual eye quaternion. Test strictly chronological optical frames against unchanged-frame, mean-scene and old body-only baselines."
+}
