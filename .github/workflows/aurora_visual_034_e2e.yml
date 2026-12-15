@@ -1,0 +1,19 @@
+name: Aurora 034 - original neural motor eye-memory integration test
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tests/test_visual_034_live.py'
+      - '.github/workflows/aurora_visual_034_e2e.yml'
+permissions:
+  contents: read
+jobs:
+  original-aurora-neural-eye:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check original cognitive frame and actual 3D eye evidence
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python3 tests/test_visual_034_live.py
