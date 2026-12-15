@@ -22,6 +22,7 @@ Deno.serve(async(req:Request)=>{
    const x=await sql.unsafe('select count(*)::int as n,max(captured_at) as latest,count(*) filter (where rgb320_jpeg_base64 is not null)::int as full_images from aurora_v2.visual_observations_031 where run_id=$1::uuid',[RUN]);
    const features=await sql.unsafe('select count(*)::int as n from aurora_v2.visual_features_032 where run_id=$1::uuid',[RUN]);
    const recent=await sql.unsafe('select observation_id,nearest_prior_observation_id,nearest_prior_distance from aurora_v2.visual_features_032 where run_id=$1::uuid order by created_at desc limit 1',[RUN]);
+   const ev=await sql.unsafe('select pending_action_id,active_action_id,in_flight,events_received,events_coalesced,captures_stored,captures_skipped,captures_failed,last_status,last_observation_id,last_finished_at from aurora_v2.visual_event_capture_state_049 where run_id=$1::uuid',[RUN]);
    return reply(200,{original_run_id:RUN,experiment:'031_032',
     observations:x[0]?.n||0,last_capture:x[0]?.latest||null,
     preserved_original_full_rgb_frames:x[0]?.full_images||0,
@@ -30,23 +31,42 @@ Deno.serve(async(req:Request)=>{
     nearest_prior_visual_distance:recent[0]?.nearest_prior_distance??null,
     recognition_model_promoted:false,
     neural_learning_integrated:false,original_memories_modified:false,
-    original_motor_state_modified:false});
+    original_motor_state_modified:false,event_driven_storage:true,
+    capture_policy:'original_motor_event_and_visual_novelty_not_elapsed_time',
+    event_pipeline:ev[0]||null});
   }catch{return reply(503,{error:'visual_status_unavailable'});}
  }
- if(req.method!=='POST'||!path.endsWith('/capture'))
-  return reply(405,{error:'get_status_or_post_capture'});
+ const eventDriven=req.method==='POST'&&path.endsWith('/event');
+ if(req.method!=='POST'||!(path.endsWith('/capture')||eventDriven))
+  return reply(405,{error:'get_status_or_post_capture_or_event'});
+ let activeActionId:number|null=null;
+ let activeObjectId:string|null=null;
+ let completion='capture_failed';
+ let savedObservationId:string|null=null;
  try{
-  // The caller does NOT provide a frame. A fixed server-only sensor obtains
-  // the actual image, and an insertion can occur at most every four minutes.
+  if(eventDriven){
+   // Only a committed, verified original motor event can activate the sensor.
+   const claim=await sql.unsafe(
+    "update aurora_v2.visual_event_capture_state_049 set active_action_id=pending_action_id,active_action_kind=pending_action_kind,active_object_id=pending_object_id,pending_action_id=null,pending_action_kind=null,pending_object_id=null,updated_at=now() where run_id=$1::uuid and in_flight and pending_action_id is not null and active_action_id is null returning active_action_id,active_object_id",
+    [RUN]);
+   if(!claim.length)return reply(200,{status:'no_queued_original_motor_event'});
+   activeActionId=Number(claim[0].active_action_id);
+   activeObjectId=claim[0].active_object_id||null;
+   const verified=await sql.unsafe(
+    "select a.id from aurora_v2.actions a join aurora_v2.motor_goals g on g.run_id=a.run_id and g.last_action_id=a.id where a.run_id=$1::uuid and a.id=$2::bigint and a.world_result->>'executed'='true' and g.origin='self_initiated' and g.status='completed' and g.outcome->>'controller_version'='neural_body_gate_v2' and g.outcome->>'source_neural_channels'='128' limit 1",
+    [RUN,activeActionId]);
+   if(!verified.length){completion='invalid_event';return reply(409,{error:'unverified_original_neural_motor_event'});}
+  }
+  // Fresh image for each accepted event. Duplicate filtering is based on
+  // actual pixels and optical pose, never on minutes since the last image.
   const latest=await sql.unsafe('select captured_at,scene_sha256,image_phash_64,eye_pose from aurora_v2.visual_observations_031 where run_id=$1::uuid order by stored_at desc limit 1',[RUN]);
-  if(latest.length&&Date.now()-new Date(latest[0].captured_at).getTime()<240000)
-   return reply(200,{status:'rate_limited',no_new_memory:true});
   const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),110000);
   let response:Response;
   try{response=await fetch(SENSOR,{signal:stop.signal,cache:'no-store'})}
   finally{clearTimeout(timer)}
   if(!response.ok)return reply(503,{error:'original_eye_sensor_unavailable',http_status:response.status});
   const v=await response.json();
+  if(v.cached===true) return reply(409,{error:'stale_sensor_frame_rejected'});
   if(v.run_id!==RUN||v.source!=='actual_original_threejs_head_eye_camera'
    ||v.visual_basis!=='aurora-031-original-rgb-eye-provisional-v1'
    ||v.frame_width!==320||v.frame_height!==240
@@ -108,6 +128,7 @@ Deno.serve(async(req:Request)=>{
      gazeDelta=Math.max(angleDelta,Math.abs(prior.head_pitch-v.eye_pose.head_pitch));
    }
    if(last.scene_sha256===v.scene_state_digest && bits<=4 && poseDelta<0.08 && gazeDelta<0.035){
+     completion='unchanged_visual_scene';
      return reply(200,{status:'unchanged_visual_scene',perceptual_bit_changes:bits,
        new_memory_created:false,original_neural_weights_changed:false});
    }
@@ -139,15 +160,21 @@ Deno.serve(async(req:Request)=>{
     ...v.eye_pose,
     motor_authority_pose_sync_verified:true,
     motor_authority_before_after_stable:true,
-    sensor_pose_sync_version:v.sensor_pose_sync_version
+    sensor_pose_sync_version:v.sensor_pose_sync_version,
+    visual_capture_trigger:eventDriven?'verified_original_native_motor_event':'manual_original_eye_request',
+    original_motor_action_event_id:eventDriven?activeActionId:null,
+    original_motor_event_target_object_id:eventDriven?activeObjectId:null,
+    visual_event_attribution:'event_triggered_not_single_action_causality'
   };
   // Atomic: never create a visual memory whose compact code failed to save.
-  const insert="with saved as (insert into aurora_v2.visual_observations_031 (run_id,basis,captured_at,source,eye_pose,scene_sha256,rgb_jpeg_sha256,rgb48_png_base64,block_count,image_phash_64,rgb320_jpeg_base64) select $1::uuid,$2::text,$3::timestamptz,$4::text,($5::jsonb#>>'{}')::jsonb,$6::text,$7::text,$8::text,$9::int,$10::char(16),$11::text where not exists(select 1 from aurora_v2.visual_observations_031 where run_id=$1::uuid and stored_at>now()-interval '4 minutes') on conflict(run_id,rgb_jpeg_sha256) do nothing returning id,captured_at), codes as (insert into aurora_v2.visual_features_032(observation_id,run_id,basis,patch_rgb,nearest_prior_observation_id,nearest_prior_distance) select saved.id,$1::uuid,$12::text,$13::real[],$14::bigint,$15::real from saved returning observation_id) select saved.id,saved.captured_at from saved join codes on codes.observation_id=saved.id";
+  const insert="with saved as (insert into aurora_v2.visual_observations_031 (run_id,basis,captured_at,source,eye_pose,scene_sha256,rgb_jpeg_sha256,rgb48_png_base64,block_count,image_phash_64,rgb320_jpeg_base64) select $1::uuid,$2::text,$3::timestamptz,$4::text,($5::jsonb#>>'{}')::jsonb,$6::text,$7::text,$8::text,$9::int,$10::char(16),$11::text on conflict(run_id,rgb_jpeg_sha256) do nothing returning id,captured_at), codes as (insert into aurora_v2.visual_features_032(observation_id,run_id,basis,patch_rgb,nearest_prior_observation_id,nearest_prior_distance) select saved.id,$1::uuid,$12::text,$13::real[],$14::bigint,$15::real from saved returning observation_id) select saved.id,saved.captured_at from saved join codes on codes.observation_id=saved.id";
   const saved=await sql.unsafe(insert,[RUN,v.visual_basis,v.captured_at,v.source,
    JSON.stringify(provenancePose),v.scene_state_digest,v.rgb_jpeg_sha256,
    v.rgb48_png_b64,v.block_count,v.rgb_perceptual_hash_64,v.rgb_jpeg_b64,
    v.rgb48_patch_basis,array48,nearestId,nearestDistance]);
-  if(!saved.length)return reply(200,{status:'duplicate_or_rate_limited',no_new_memory:true});
+  if(!saved.length){completion='duplicate_original_eye_checksum';return reply(200,{status:'duplicate_original_eye_checksum',no_new_memory:true});}
+  savedObservationId=String(saved[0].id);
+  completion='stored_genuine_event_eye';
   return reply(200,{status:'provisional_original_eye_saved',
    observation_id:String(saved[0].id),captured_at:saved[0].captured_at,
    checksum:v.rgb_jpeg_sha256,visual_basis:v.visual_basis,
@@ -160,5 +187,18 @@ Deno.serve(async(req:Request)=>{
  }catch(e){
   console.error('original_031_capture_failed',e instanceof Error?e.message:'unknown');
   return reply(503,{error:'sensor_or_persistence_failure'});
+ }finally{
+  if(eventDriven&&activeActionId!==null){
+   try{
+    await sql.unsafe(
+      "update aurora_v2.visual_event_capture_state_049 set in_flight=false,processing_started_at=null,active_action_id=null,active_action_kind=null,active_object_id=null,last_status=$3::text,last_error=case when $3='capture_failed' then 'sensor_or_persistence_failure' else null end,last_observation_id=coalesce($4::bigint,last_observation_id),last_processed_object_id=coalesce($5::text,last_processed_object_id),captures_stored=captures_stored+case when $3='stored_genuine_event_eye' then 1 else 0 end,captures_failed=captures_failed+case when $3='capture_failed' then 1 else 0 end,captures_skipped=captures_skipped+case when $3<>'capture_failed' and $3<>'stored_genuine_event_eye' then 1 else 0 end,last_finished_at=now(),updated_at=now() where run_id=$1::uuid and active_action_id=$2::bigint",
+      [RUN,activeActionId,completion,savedObservationId,activeObjectId]);
+    if(completion!=='capture_failed')
+      await sql.unsafe('select aurora_v2.visual_dispatch_event_049() as dispatched');
+   }catch(doneError){
+    console.error('original_049_event_finalize_failed',
+      doneError instanceof Error?doneError.message:'unknown');
+   }
+  }
  }
 });
