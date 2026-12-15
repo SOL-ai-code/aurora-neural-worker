@@ -39,6 +39,22 @@ failures = 0
 
 
 def _capture(target_id: str | None = None, expected_pose: dict | None = None) -> dict:
+    # Freeze the ORIGINAL run's motor authority before rendering. Captures
+    # without a specified target must be just as pose-verified as target probes.
+    # This is a read-only observation, never a motor command or fabricated pose.
+    authority_before = None
+    if target_id is None:
+        authority_before = _read_original_body()
+        original_run = authority_before.get("run") or {}
+        pos = original_run.get("avatar_position") or {}
+        rot = original_run.get("avatar_orientation") or {}
+        if not all(isinstance(pos.get(k), (int, float)) and
+                   math.isfinite(float(pos[k])) for k in ("x", "y")):
+            raise RuntimeError("Missing authoritative original body position")
+        if not (isinstance(rot.get("yaw"), (int, float)) and
+                math.isfinite(float(rot["yaw"]))):
+            raise RuntimeError("Missing authoritative original body heading")
+        expected_pose = {"x": pos["x"], "y": pos["y"], "yaw": rot["yaw"]}
     with sync_playwright() as pw:
         browser = pw.chromium.launch(
             headless=True,
@@ -67,29 +83,33 @@ def _capture(target_id: str | None = None, expected_pose: dict | None = None) ->
                 timeout=60000)
             frame = page.evaluate(
                 "() => window.__aurora_visual_lab_030.captureEye()")
+            if expected_pose is None:
+                raise RuntimeError("No original authoritative motor pose to synchronize")
+            # Do NOT capture mid-interpolation. Resolve the original Supabase
+            # motor position and heading in the spectator BEFORE taking RGB.
+            # The model-loading indicator alone does not imply a settled body.
+            ex=float(expected_pose["x"])*.25
+            ez=float(expected_pose["y"])*.25
+            direction=-math.pi/2-math.radians(float(expected_pose["yaw"]))
+            direction=math.atan2(math.sin(direction),math.cos(direction))
+            settled_pose=None
+            for _ in range(40):
+                pose=frame.get("pose") or {}
+                diff=math.hypot(float(pose.get("x",-100))-ex,
+                                float(pose.get("z",-100))-ez)
+                angle=abs(math.atan2(
+                    math.sin(float(pose.get("yaw",-100))-direction),
+                    math.cos(float(pose.get("yaw",-100))-direction)))
+                if diff<.04 and angle<.06:
+                    settled_pose=pose
+                    break
+                time.sleep(.3)
+                frame=page.evaluate(
+                    "() => window.__aurora_visual_lab_030.captureEye()")
+            if settled_pose is None:
+                raise RuntimeError("Original avatar body not settled at saved motor pose")
+            # The target-specific optical probe is an *additional* validation.
             if target_id is not None:
-                if expected_pose is None:
-                    raise RuntimeError("Motor-linked view missing original pose")
-                # Wait for the original spectator's mesh interpolation to
-                # physically reach the authority's x/y and yaw values.
-                ex=float(expected_pose["x"])*.25
-                ez=float(expected_pose["y"])*.25
-                direction=-math.pi/2-math.radians(float(expected_pose["yaw"]))
-                direction=math.atan2(math.sin(direction),math.cos(direction))
-                for _ in range(30):
-                    pose=frame.get("pose") or {}
-                    diff=math.hypot(float(pose.get("x",-100))-ex,
-                                    float(pose.get("z",-100))-ez)
-                    angle=abs(math.atan2(
-                        math.sin(float(pose.get("yaw",-100))-direction),
-                        math.cos(float(pose.get("yaw",-100))-direction)))
-                    if diff<.10 and angle<.20:
-                        break
-                    time.sleep(.3)
-                    frame=page.evaluate(
-                        "() => window.__aurora_visual_lab_030.captureEye()")
-                else:
-                    raise RuntimeError("Rendered body did not reach original motor pose")
                 probe=page.evaluate(
                     "(id) => window.__aurora_visual_lab_030.inspectEyeTarget(id)",
                     target_id)
@@ -154,6 +174,22 @@ def _capture(target_id: str | None = None, expected_pose: dict | None = None) ->
                 raise RuntimeError("Original recorded pose unavailable")
             scene_digest = hashlib.sha256(json.dumps(scene["blocks"], sort_keys=True,
                                                   separators=(",",":")).encode()).hexdigest()
+            if authority_before is not None:
+                authority_after = _read_original_body()
+                start_run = authority_before.get("run") or {}
+                end_run = authority_after.get("run") or {}
+                p0 = start_run.get("avatar_position") or {}
+                p1 = end_run.get("avatar_position") or {}
+                b0 = start_run.get("avatar_orientation") or {}
+                b1 = end_run.get("avatar_orientation") or {}
+                if math.hypot(float(p0["x"])-float(p1.get("x",-999)),
+                              float(p0["y"])-float(p1.get("y",-999))) > .05:
+                    raise RuntimeError("Original body moved during image capture")
+                if abs(math.atan2(math.sin(math.radians(
+                      float(b0["yaw"])-float(b1.get("yaw",-999)))),
+                     math.cos(math.radians(
+                      float(b0["yaw"])-float(b1.get("yaw",-999)))))) > .06:
+                    raise RuntimeError("Original body rotated during image capture")
             return {
                 "run_id":RUN,
                 "source":"actual_original_threejs_head_eye_camera",
@@ -161,6 +197,11 @@ def _capture(target_id: str | None = None, expected_pose: dict | None = None) ->
                 "viewpoint":"original_saved_3d_body_pose",
                 "captured_at":frame["createdAt"],
                 "eye_pose":pose,
+                "motor_authority_pose_sync_verified":True,
+                "motor_authority_pose_sync_tolerance_m":0.04,
+                "motor_authority_yaw_tolerance_radians":0.06,
+                "motor_authority_before_after_stable":authority_before is None or authority_after is not None,
+                "sensor_pose_sync_version":"original_body_authority_settled_v042",
                 "scene_state_digest":scene_digest,
                 "block_count":len(scene["blocks"]),
                 "frame_width":320,"frame_height":240,
