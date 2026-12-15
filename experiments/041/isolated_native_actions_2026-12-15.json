@@ -184,5 +184,14 @@
     "A pre-action optical image synchronized to a frozen intention/prediction has not been demonstrated.",
     "No pretrained LLM, invented scene, manually scripted movement, new Aurora instance, or original 128-channel executive overwrite."
   ],
-  "next_gate": "Obtain at least five action-isolated verified native pre/post eye pairs; then freeze a small motion-conditioned predictor before measuring a new untouched transition. No live controller promotion before robust prospective performance."
+  "next_gate": "Obtain at least five action-isolated verified native pre/post eye pairs; then freeze a small motion-conditioned predictor before measuring a new untouched transition. No live controller promotion before robust prospective performance.",
+  "correction_042": {
+    "status": "superseded_by_motor_authority_pose_sync_gate",
+    "explanation": "Historical one-action intervals were only temporally isolated; the captured eye meshes lacked proof they had reached Aurora's original motor-authority pose. They cannot qualify for native action-conditioned learning.",
+    "historical_action_only_pairs": 1,
+    "strictly_synchronized_native_action_eye_pairs": 0,
+    "first_stored_synced_eye_id": 17,
+    "update_file": "experiments/042/body_authority_eye_sync_2026-12-15.json",
+    "evaluation_code": "sql/aurora_041_action_isolated_visual_transitions.sql"
+  }
 }
