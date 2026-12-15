@@ -1,0 +1,32 @@
+name: Aurora 043 - one original neural action eye pair
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tests/aurora_043_original_action_eye_pair.py'
+      - '.github/workflows/aurora_043_one_action_eye_pair.yml'
+permissions:
+  contents: read
+concurrency:
+  group: aurora-043-single-native-action-visual-study
+  cancel-in-progress: false
+jobs:
+  original-neural-action-pre-post-eye:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Record one pre-action eye, one genuine self-chosen motor event and its resulting eye
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python tests/aurora_043_original_action_eye_pair.py
+      - name: Preserve provenance report only - never original eye image bytes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-043-single-action-eye-evidence
+          path: visual-lab-043/
+          retention-days: 30
