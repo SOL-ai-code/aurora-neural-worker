@@ -17,13 +17,16 @@ import math
 import urllib.request
 import json
 import os
+import secrets
+import hmac
 import threading
 import time
 from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
 from PIL import Image, ImageOps
 from playwright.sync_api import sync_playwright
 
@@ -31,8 +34,17 @@ RUN = "bd873088-c812-4392-9098-ba608f3a338a"
 VIEWER = "https://aurora-neural-worker-production.up.railway.app/world3d?visual_lab=030"
 BODY = "https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-body-sense-v1"
 LIMIT_BYTES = 240_000
+RETINA_INGEST_URL = "https://aurora-original-eye-sensor-031-production.up.railway.app/api/retina051/ingest"
+# Per-boot, ephemeral capability installed only into the single original
+# server-owned Playwright page; never written to source files or logs.
+_RETINA_INGEST_TOKEN = secrets.token_urlsafe(36)
 app = FastAPI(title="Aurora 031 Original Eye Sensor", docs_url=None,
               openapi_url=None, redoc_url=None)
+app.add_middleware(CORSMiddleware,
+    allow_origins=["https://aurora-neural-worker-production.up.railway.app"],
+    allow_credentials=False,
+    allow_methods=["POST"],
+    allow_headers=["Content-Type","X-Aurora-Original-Retina"])
 lock = threading.Lock()
 cached = None
 cached_mono = 0.0
@@ -51,11 +63,9 @@ retina_frames=deque(maxlen=60)
 retina_receive_count=0
 retina_rejected_count=0
 
-def _receive_retinal_frame(source, frame):
+def _receive_retinal_frame(frame):
     global retina_receive_count,retina_rejected_count
-    if (source.get("page") is not _page
-        or not _page.url.startswith(VIEWER)
-        or not isinstance(frame,dict)
+    if (not isinstance(frame,dict)
         or frame.get("source")!="actual_original_avatar_eye_render"
         or frame.get("no_object_labels") is not True
         or frame.get("no_motor_commands") is not True
@@ -68,6 +78,15 @@ def _receive_retinal_frame(source, frame):
         or not isinstance(frame.get("pose"),dict)
         or not isinstance(frame["pose"].get("quaternion"),list)
         or len(frame["pose"]["quaternion"])!=4):
+        with retina_lock: retina_rejected_count+=1
+        return False
+    try:
+        exposure=datetime.fromisoformat(frame["at"].replace("Z","+00:00"))
+        age=(datetime.now(timezone.utc)-exposure).total_seconds()
+        if exposure.tzinfo is None or age>4.0 or age < -2.0:
+            with retina_lock: retina_rejected_count+=1
+            return False
+    except (ValueError,TypeError):
         with retina_lock: retina_rejected_count+=1
         return False
     with retina_lock:
@@ -113,9 +132,18 @@ def _original_live_page():
         _page=_page_browser.new_page(viewport={"width":480,"height":360},
                                     device_scale_factor=1)
         _page.on("pageerror",lambda err:_page_errors.append(str(err)))
-        # Injected ONLY into the original server-owned Playwright page.
-        # Per-frame messages flow in-process to RAM; no HTTP/JPEG backpressure.
-        _page.expose_binding("__aurora_retina_delivery_052",_receive_retinal_frame)
+        # Only THIS server-owned original Aurora page receives the per-boot
+        # in-process sensory ingest capability, never the public world viewer.
+        # Browser fetch delivers pixels without relying on the Playwright
+        # synchronous callback event loop used by JPEG captures.
+        transport_json=json.dumps({
+            "url": RETINA_INGEST_URL, "key": _RETINA_INGEST_TOKEN
+        })
+        _page.add_init_script(script=(
+            "Object.defineProperty(window,'__aurora_retina_transport_052',"
+            "{value:Object.freeze("+transport_json+"),"
+            "writable:false,configurable:false});"
+        ))
         print("ORIGINAL_EYE_049 viewer_navigation_start",flush=True)
         response=_page.goto(VIEWER,wait_until="domcontentloaded",timeout=18000)
         status=response.status if response is not None else None
@@ -368,6 +396,28 @@ def health():
 # This is short-lived true pixel perception, NOT event memory and NOT
 # presently wired into original 128-channel neural executive decisions.
 # One authoritative renderer thread owns the camera for all requests.
+@app.post("/api/retina051/ingest")
+async def ingest_original_private_retina(request: Request):
+    # Short-term authentic pixel stream, never permanent image storage.
+    # Unauthenticated browsers MUST NOT be able to supply fabricated sight.
+    candidate=request.headers.get("X-Aurora-Original-Retina","")
+    if not candidate or not hmac.compare_digest(candidate,_RETINA_INGEST_TOKEN):
+        raise HTTPException(status_code=403,detail="Original eye stream capability required")
+    if request.headers.get("Content-Length","").isdigit():
+        if int(request.headers["Content-Length"])>13500:
+            raise HTTPException(status_code=413,detail="Oversized retinal exposure")
+    body=await request.body()
+    if len(body)>13500:
+        raise HTTPException(status_code=413,detail="Oversized retinal exposure")
+    try:
+        frame=json.loads(body)
+    except (ValueError,UnicodeDecodeError):
+        raise HTTPException(status_code=422,detail="Invalid pixel transport")
+    accepted=_receive_retinal_frame(frame)
+    return {"accepted":accepted,"original_eye_only":True,
+            "no_neural_command":True,"stored_longterm_image":False}
+
+
 @app.get("/api/retina051/status")
 def retina051_status():
     with retina_lock:
