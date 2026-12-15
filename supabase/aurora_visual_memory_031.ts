@@ -19,9 +19,16 @@ Deno.serve(async(req:Request)=>{
  if(!sql)return reply(503,{error:'visual_storage_unavailable'});
  if(req.method==='GET'&&path.endsWith('/status')){
   try{
-   const x=await sql.unsafe('select count(*)::int as n,max(captured_at) as latest from aurora_v2.visual_observations_031 where run_id=$1::uuid',[RUN]);
-   return reply(200,{original_run_id:RUN,experiment:'031',
+   const x=await sql.unsafe('select count(*)::int as n,max(captured_at) as latest,count(*) filter (where rgb320_jpeg_base64 is not null)::int as full_images from aurora_v2.visual_observations_031 where run_id=$1::uuid',[RUN]);
+   const features=await sql.unsafe('select count(*)::int as n from aurora_v2.visual_features_032 where run_id=$1::uuid',[RUN]);
+   const recent=await sql.unsafe('select observation_id,nearest_prior_observation_id,nearest_prior_distance from aurora_v2.visual_features_032 where run_id=$1::uuid order by created_at desc limit 1',[RUN]);
+   return reply(200,{original_run_id:RUN,experiment:'031_032',
     observations:x[0]?.n||0,last_capture:x[0]?.latest||null,
+    preserved_original_full_rgb_frames:x[0]?.full_images||0,
+    provisional_compact_visual_codes:features[0]?.n||0,
+    nearest_prior_original_eye_observation_id:recent[0]?.nearest_prior_observation_id||null,
+    nearest_prior_visual_distance:recent[0]?.nearest_prior_distance??null,
+    recognition_model_promoted:false,
     neural_learning_integrated:false,original_memories_modified:false,
     original_motor_state_modified:false});
   }catch{return reply(503,{error:'visual_status_unavailable'});}
