@@ -111,5 +111,13 @@
     "model_promoted": false
   },
   "reproducible_code": "tests/aurora_040_optical_pose_prediction.mjs",
-  "capture_run": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49467645175"
+  "capture_run": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49467645175",
+  "supersession_note": {
+    "date": "2026-12-15",
+    "experiment": "042",
+    "status": "historical scores retained; sensorimotor inference invalidated",
+    "reason": "Archived original 3D eye image poses were captured before body interpolation settled, and lack motor-authority synchronization attestation. A retrospective action/pose comparison found none of the eight legacy optical frames satisfied both strict pose tolerances. The previous 040 three-fold benefit must not be interpreted as original-action-conditioned learned prediction.",
+    "new_data_required": "Train and prospectively test only with paired, pre/post motor-authority-certified eye frames.",
+    "linked_report": "experiments/042/body_authority_eye_sync_2026-12-15.json"
+  }
 }
