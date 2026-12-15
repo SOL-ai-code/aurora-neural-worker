@@ -1,0 +1,81 @@
+{
+  "experiment": "043",
+  "date_utc": "2026-12-15",
+  "run_id": "49558292687",
+  "run_url": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49558292687",
+  "workflow_result": "success",
+  "scientific_question": "Can one authentic original-Aurora pre-action eye image be connected to exactly one independently selected original neural-motor action and an authority-synchronized post-action eye image, without commanding movement?",
+  "method": "One bounded GitHub Actions job freezes real eye RGB48 before original self-chosen action, validates authentic storage/motor pose, then waits for exactly one original native action and captures a second eye frame; no added schedule.",
+  "evidence": {
+    "background_schedule_created": false,
+    "before_after_rgb48_change_mse": 0.0213200039,
+    "experiment": "043",
+    "external_pretrained_llm_used": false,
+    "motor_goal_at_pre_action_eye": 307,
+    "next_scientific_gate": "Collect >=5 distinct valid pre/post action pairs. Train only a shadow predictor frozen before new actions and compare on unseen holdouts.",
+    "no_model_promoted": true,
+    "one_shot_event_window": true,
+    "original_autobiography_modified": false,
+    "original_language_model_modified": false,
+    "original_native_action": {
+      "created_at": "2026-12-15T14:10:00.027Z",
+      "id": 308,
+      "kind": "orient_to",
+      "original_motor_goal_id": 130,
+      "original_neural_cycle_id": 929,
+      "verified_native_128_channel_origin": true
+    },
+    "original_neural_weights_modified": false,
+    "original_run": "bd873088-c812-4392-9098-ba608f3a338a",
+    "post_action_eye": {
+      "capture_utc": "2026-12-15T14:11:29.815000+00:00",
+      "id": 19,
+      "jpeg_checksum_prefix": "21086f586a6c",
+      "pose_offset_m": 0.01581,
+      "yaw_offset_rad": 0.00719
+    },
+    "pre_action_eye": {
+      "capture_utc": "2026-12-15T14:05:46.659000+00:00",
+      "id": 18,
+      "jpeg_checksum_prefix": "b99733a6c933",
+      "pose_offset_m": 0.01442,
+      "yaw_offset_rad": 0.04326
+    },
+    "qualifying_original_native_single_action_pair": true,
+    "raw_rgb_or_jpeg_uploaded_to_ci_artifact": false,
+    "status": "one_genuine_synchronized_original_native_action_eye_pair",
+    "synthetic_or_viewer_motor_commands": 0,
+    "unchanged_image_prediction_error_mse": 0.0213200039
+  },
+  "verification": {
+    "pre_action_evidence_logged_before_action": true,
+    "one_native_action_between_captures": true,
+    "eye_sha_checksums_distinct": true,
+    "camera_positions_matched_authority_within_0_04m": true,
+    "camera_yaws_matched_authority_within_0_06rad": true,
+    "raw_jpeg_bytes_not_committed": true,
+    "learning_model_promoted": false
+  },
+  "interpretation": "PASS prospective original sensory-motor experience collection. Baseline unchanged-frame error is nonzero but does not prove causal understanding or learned prediction. No trained action-conditioned visual forward model accepted.",
+  "training_status": {
+    "strict_action_image_pairs": 1,
+    "minimum_before_shadow_training": 5,
+    "trained_action_prediction_model": false,
+    "original_neural_motor_weights_changed": false,
+    "original_autobiography_changed": false,
+    "original_language_model_changed": false,
+    "pretrained_external_llm_used": false
+  },
+  "remaining_questions": [
+    "Do future original actions produce enough independent pairs for meaningful generalization?",
+    "Can Aurora form a compact future-image prediction BEFORE executing the chosen action?",
+    "Does a learned prediction reliably outperform unchanged-image and randomized-action controls on genuinely unseen examples?",
+    "Can the learned image experiences inform her original reasoning or language without oracle object labels?"
+  ],
+  "source_files": [
+    "tests/aurora_043_original_action_eye_pair.py",
+    ".github/workflows/aurora_043_one_action_eye_pair.yml",
+    "experiments/043/PROTOCOL.md"
+  ],
+  "no_background_schedule": true
+}
