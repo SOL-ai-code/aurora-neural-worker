@@ -92,6 +92,102 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
       '). '+history.length+' samples held only in this browser session.';
     return latest;
   }
+  // Aurora 051: continuous short-term retinal stream.
+  // These are real sampled RGB values from the same rendered Three.js bedroom
+  // and articulated eye camera. No scene-object names, oracle labels, fabricated
+  // locations, external imagery, persistent screenshots, or motor commands.
+  //
+  // Memory recording is a SEPARATE, event-based decision. Perception continues
+  // regardless of whether any frames are stored in long-term memory.
+  const RW=96,RH=72,COLS=16,ROWS=12;
+  const retinalTarget=new T.WebGLRenderTarget(RW,RH,{
+    minFilter:T.LinearFilter,magFilter:T.LinearFilter,
+    format:T.RGBAFormat,depthBuffer:true
+  });
+  const retinalRGBA=new Uint8Array(RW*RH*4);
+  const retinalBuffer=[];
+  const RETINA_RING_MAX=60;
+  let retinalEnabled=false,retinalLastMs=0,retinalSequence=0;
+  let retinalLastCaptureMs=0,retinalErrors=0,retinalLatest=null;
+  let retinalMinIntervalMs=100;
+
+  function retinalSample(nowMs){
+    const previousTarget=renderer.getRenderTarget();
+    const start=performance.now();
+    setPose();
+    try{
+      renderer.setRenderTarget(retinalTarget);
+      renderer.clear(true,true,true);
+      renderer.render(scene,camera);
+      renderer.readRenderTargetPixels(retinalTarget,0,0,RW,RH,retinalRGBA);
+    }finally{
+      renderer.setRenderTarget(previousTarget);
+    }
+    const rgb=[];
+    for(let row=0;row<ROWS;row++) for(let col=0;col<COLS;col++){
+      // A retinotopic cell averages REAL rendered pixels, rather than
+      // reading the authoritative world-object catalog or object labels.
+      let sr=0,sg=0,sb=0,count=0;
+      const x0=col*6,y0=row*6;
+      for(let y=y0;y<y0+6;y+=2)for(let x=x0;x<x0+6;x+=2){
+        const p=((RH-1-y)*RW+x)*4;
+        sr+=retinalRGBA[p];sg+=retinalRGBA[p+1];
+        sb+=retinalRGBA[p+2];count++;
+      }
+      rgb.push(Math.round(sr/count),Math.round(sg/count),Math.round(sb/count));
+    }
+    let change=0;
+    if(retinalLatest){
+      const old=retinalLatest.rgb;
+      for(let i=0;i<rgb.length;i++)change+=Math.abs(rgb[i]-old[i])/255;
+      change/=rgb.length;
+    }
+    const pose={
+      eye_x:camera.position.x,eye_y:camera.position.y,
+      eye_z:camera.position.z,
+      quaternion:camera.getWorldQuaternion(new T.Quaternion()).toArray()
+    };
+    const frame={
+      seq:++retinalSequence,at:new Date().toISOString(),
+      retina_shape:[ROWS,COLS,3],rgb,pose,
+      frame_change_mean_abs:Number(change.toFixed(6)),
+      source:'actual_original_avatar_eye_render',
+      no_object_labels:true,no_motor_commands:true
+    };
+    retinalLatest=frame;
+    retinalBuffer.push(frame);
+    if(retinalBuffer.length>RETINA_RING_MAX)retinalBuffer.shift();
+    retinalLastCaptureMs=performance.now()-start;
+    // Do not saturate the WebGL renderer if a software GPU is slow.
+    retinalMinIntervalMs=Math.max(100,Math.min(400,
+      Math.round(retinalLastCaptureMs*1.6)));
+    return frame;
+  }
+  function startContinuousRetina(){
+    retinalEnabled=true;
+    retinalLastMs=0;
+    return {enabled:true,target_samples_per_second:10,
+      readonly_eye_stream:true,network_upload:false,
+      neural_feedback_connected:false};
+  }
+  function retinaStatus(){
+    return {
+      enabled:retinalEnabled,frames_observed:retinalSequence,
+      most_recent:retinalLatest?.at||null,
+      last_frame_render_ms:Number(retinalLastCaptureMs.toFixed(2)),
+      min_interval_ms:retinalMinIntervalMs,
+      errors:retinalErrors,buffer_length:retinalBuffer.length,
+      buffer_capacity:RETINA_RING_MAX,
+      source:'actual_original_avatar_eye_render',
+      neural_feedback_connected:false, // Explicit: do not misrepresent the build.
+      committed_long_term_images_from_retina:0
+    };
+  }
+  function retinaFrames(afterSequence=0,limit=12){
+    const n=Math.max(1,Math.min(60,Number(limit)||12));
+    const after=Math.max(0,Number(afterSequence)||0);
+    return retinalBuffer.filter(f=>f.seq>after).slice(-n);
+  }
   function toggleAuto(){
     auto=!auto;last=0;
     const b=document.getElementById('autoEyes');
@@ -101,6 +197,16 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
     return auto;
   }
   function update(now){
+    if(retinalEnabled && now-retinalLastMs>=retinalMinIntervalMs){
+      retinalLastMs=now;
+      try{retinalSample(now);}
+      catch(error){
+        retinalErrors++;
+        // Retinal perception failures are measurable, never silently
+        // replaced with a fabricated image or object-description cue.
+        if(retinalErrors<=3)console.warn('Aurora 051 retinal sample error',error);
+      }
+    }
     if(auto && now-last>=8000){
       last=now;
       capture();
@@ -257,5 +363,5 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
       source:'actual rendered 3D Aurora bedroom',
       learning_claim:'none: additional scene-specific training and persistence are required'};
   }
-  return {capture,inspectWorldPoint,captureLaboratoryView,toggleAuto,update,observe,summary};
+  return {capture,inspectWorldPoint,captureLaboratoryView,toggleAuto,update,observe,summary,startContinuousRetina,retinaStatus,retinaFrames};
 }
