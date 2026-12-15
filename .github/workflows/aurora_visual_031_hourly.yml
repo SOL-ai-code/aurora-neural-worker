@@ -1,11 +1,9 @@
-name: Aurora 031 - original 3D eye observation collection
+name: Aurora 031 - manual research eye observation only (no timer)
+# Live image storage is performed ONLY by Aurora's original motor-event
+# trigger (experiment 049), NOT by a cron or scheduled GitHub workflow.
+# This retained workflow is manual-only for controlled research diagnostics.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: '17 * * * *'
-  push:
-    paths:
-      - '.github/workflows/aurora_visual_031_hourly.yml'
 permissions:
   contents: read
 concurrency:
