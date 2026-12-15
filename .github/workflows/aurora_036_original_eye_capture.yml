@@ -5,6 +5,7 @@ on:
     paths:
       - 'tests/aurora_036_original_eye.py'
       - '.github/workflows/aurora_036_original_eye_capture.yml'
+      - 'supabase/functions/aurora-visual-memory-031/index.ts'
 permissions:
   contents: read
 jobs:
