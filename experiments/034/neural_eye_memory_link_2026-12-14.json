@@ -1,0 +1,101 @@
+{
+  "experiment": "034",
+  "local_date": "2026-12-14",
+  "original_run_id": "bd873088-c812-4392-9098-ba608f3a338a",
+  "goal": "Link only original 128-channel neural orient-to actions to verifiably captured actual 3D avatar eye pixels and pixel-only visual-memory recall, without scripting movements or importing another LLM.",
+  "verified": true,
+  "event_capture_provenance": {
+    "service": "aurora-original-eye-sensor-031",
+    "source": "original saved 3D room + GLB head-mounted Three.js camera",
+    "original_neural_cycle_and_motor_goal_matched": true,
+    "stable_original_motor_pose_before_and_after": true,
+    "rendered_body_converged_to_saved_pose": true,
+    "image_checksum_verified": true,
+    "captured_image_dimensions": [
+      320,
+      240
+    ],
+    "sensor_requested_new_body_actions": 0,
+    "motor_target_name_or_database_labels_supplied_to_visual_features": false
+  },
+  "observations": {
+    "total_raw_eye_observations": 6,
+    "full_resolution_original_jpeg_images": 5,
+    "legacy_thumbnail_without_full_image": 1,
+    "private_48d_rgb_pixel_codes": 5,
+    "all_saved_full_frame_sha256_verified": true,
+    "all_pose_metadata_json_type": "object"
+  },
+  "verified_events": [
+    {
+      "event_id": 1,
+      "motor_action_id": 259,
+      "motor_goal_id": 81,
+      "neural_cycle_id": 458,
+      "neural_frame_id": 1383,
+      "eye_observation_id": 4,
+      "age_from_original_action_seconds": 429.6,
+      "target_center_in_camera_frustum": true,
+      "raycast_occlusion_result": null,
+      "interpretation": "In view by projection only; prior renderer did not yet raycast."
+    },
+    {
+      "event_id": 2,
+      "motor_action_id": 261,
+      "motor_goal_id": 83,
+      "eye_observation_id": 6,
+      "target_center_in_camera_frustum": true,
+      "target_center_unobstructed": true,
+      "nearer_ray_occluders": 0,
+      "viewing_angle_degrees": 29.431,
+      "nearest_prior_eye_observation_id": 4,
+      "nearest_rgb_patch_distance": 0.866284935744986,
+      "interpretation": "Camera-to-center raycast unobstructed and face direction aligned; neither object segmentation nor learned semantic recognition proven."
+    }
+  ],
+  "visual_learner": {
+    "type": "Original-eye RGB code linear learned subspace trained from scratch",
+    "no_external_llm": true,
+    "input_dimensions": 48,
+    "latent_storage_dimensions": 8,
+    "active_learned_directions": 4,
+    "trained_original_eye_records": 5,
+    "model_revision": 3,
+    "learned_weights": 384,
+    "model_promoted_to_original_neural_executive": false,
+    "held_out_test": {
+      "source": "observation 6 withheld from revision 2 training on original observations 2,3,4,5",
+      "reconstruction_mse_learned": 0.012506,
+      "reconstruction_mse_mean_reference": 0.013463,
+      "reconstruction_mse_nearest_older_rgb_sample": 0.015634,
+      "note": "This is a *reconstruction* test: the encoder sees the held-out image. It is not a predictive recognition or object identification test. One heldout test is not a reliable benchmark."
+    }
+  },
+  "system_changes": [
+    "New Railway original-eye sensor event endpoint that reads only original neural turning actions, waits for original GLB physical pose, and rechecks unchanged body after capture.",
+    "New private Supabase visual_attention_events_034 data schema with source action, goal, 128-channel cycle, cognitive frame, camera-projection and occlusion evidence.",
+    "New Edge function aurora-visual-attention-034 that verifies action and pixel integrity against actual original Supabase data before saving both RGB and visual memory.",
+    "Raycast-tested actual original bedroom geometry without moving the avatar or letting target identity become visual input.",
+    "Fixed double-encoded JSON camera pose/probe metadata in existing records and both ingestion functions.",
+    "New link_original_eye_nearest_034 pixel-only associative visual recall function.",
+    "Added conditional original-neural event capture to existing hourly eye-observation job (no new schedule).",
+    "Updated 48->8 model from 5 original pixel-coded observations and verified no original neural weight mutation."
+  ],
+  "test_evidence": {
+    "first_action_link_workflow": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49433532134",
+    "raycast_qa_workflow": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49434845492",
+    "hourly_collector_workflow": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49435305432",
+    "second_action_occlusion_and_memory_workflow": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49435886266"
+  },
+  "remaining": [
+    "An object center being in camera view and unoccluded does NOT prove pixels encode a discriminable object class or recognition from images.",
+    "Current original neural motor executive still relies on saved object records, not learned retinal code for deciding which object to look toward.",
+    "Only 5 full frames in current visual dataset. Need multiple delayed examples and novel objects with held-out recognition tests.",
+    "Live visual lobe is isolated and can be reverted without changing original identity, cognitive memories or autonomous motor plan."
+  ],
+  "neural_object_recognition_proven": false,
+  "original_neural_executive_modified": false,
+  "original_autobiographical_memories_modified": false,
+  "original_motor_controller_changed_in_experiment_034": false,
+  "no_second_aurora_created": true
+}
