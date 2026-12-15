@@ -1,0 +1,110 @@
+{
+  "experiment": "047",
+  "date_utc": "2026-12-15",
+  "requested_action": "Run final original Aurora visual sensorimotor test and integrate into her existing neural system only after passing",
+  "run": "bd873088-c812-4392-9098-ba608f3a338a",
+  "verdict": "FAIL_DO_NOT_INTEGRATE",
+  "study_design": {
+    "genuine_original_aurora_eye_pairs": [
+      {
+        "before": 18,
+        "action": 308,
+        "after": 19,
+        "kind": "orient_to",
+        "full_prospective_workflow": true
+      },
+      {
+        "before": 20,
+        "action": 309,
+        "after": 21,
+        "kind": "orient_to",
+        "full_prospective_workflow": false
+      },
+      {
+        "before": 22,
+        "action": 319,
+        "after": 23,
+        "kind": "orient_to",
+        "full_prospective_workflow": true
+      },
+      {
+        "before": 24,
+        "action": 330,
+        "after": 25,
+        "kind": "walk_to",
+        "full_prospective_workflow": true
+      }
+    ],
+    "strict_completed_prospective_workflows": 3,
+    "total_certified_temporally_isolated_pairs": 4,
+    "study_model": "4 input action-context features -> 48 RGB-patch residuals; ridge regression lambda 1; learned from original Aurora real data, no external LLM",
+    "action_inputs": "original self-chosen action type + target offset relative to pre-action authoritative body pose",
+    "input_limitation": "Action target parameters were recovered from the native saved record after action; this is NOT certified to be a pre-action frozen intention.",
+    "chronological_train_holdouts": [
+      {
+        "train_eye_pairs": "18/308/19;20/309/21",
+        "heldout": "22/319/23"
+      },
+      {
+        "train_eye_pairs": "18/308/19;20/309/21;22/319/23",
+        "heldout": "24/330/25"
+      }
+    ],
+    "baseline": "unchanged RGB48 view; prior mean RGB48 residual"
+  },
+  "results": {
+    "holdouts": [
+      {
+        "after_eye": 23,
+        "action_id": 319,
+        "kind": "orient_to",
+        "trained_pairs": 2,
+        "model_mse": 0.017878871391821646,
+        "unchanged_eye_mse": 0.015677604113979168,
+        "prior_mean_delta_mse": 0.022000170920020826,
+        "model_wins_vs_still": false
+      },
+      {
+        "after_eye": 25,
+        "action_id": 330,
+        "kind": "walk_to",
+        "trained_pairs": 3,
+        "model_mse": 0.010090156794540736,
+        "unchanged_eye_mse": 0.009347688866583333,
+        "prior_mean_delta_mse": 0.009147661053613426,
+        "model_wins_vs_still": false,
+        "walking_kind_never_trained": true
+      }
+    ],
+    "mean_model_mse": 0.013984514093181192,
+    "mean_unchanged_eye_mse": 0.01251264649028125,
+    "mean_prior_mean_delta_mse": 0.015573915986817125,
+    "model_relative_mse_increase_vs_unchanged": 0.117630339676367,
+    "wins_vs_unchanged": 0,
+    "chronological_holdouts": 2,
+    "robust_statistical_significance_demonstrated": false
+  },
+  "acceptance_gates": {
+    "initial_minimum_complete_prospective_pairs": 5,
+    "current_complete_pairs": 3,
+    "minimum_unseen_frozen_preaction_holdouts_for_promotion": 10,
+    "actual_holdouts": 2,
+    "intended_action_plan_frozen_before_execution": false,
+    "model_outperformed_unchanged_view": false,
+    "broad_generalization_across_trained_and_unseen_action_kinds": false,
+    "original_neural_integration_allowed": false
+  },
+  "action_taken": {
+    "trained_and_evaluated_private_4x48_shadow_model": true,
+    "original_neural_controller_weights_modified": false,
+    "original_autobiographical_memory_modified": false,
+    "original_language_model_modified": false,
+    "motor_commands_issued": false,
+    "no_new_recurring_schedule": true,
+    "visual_model_revision_preserved": 16,
+    "all_genuine_eye_memories_preserved": true,
+    "no_model_promoted_to_neural_executive": true
+  },
+  "next_scientific_requirement": "Collect more diverse authentic synchronized pairs; timestamp and freeze neural action intent and image forecast BEFORE action; evaluate at least 10 clean unseen events. Require statistically convincing improvements vs unchanged image, prior-delta, and shuffled-action baselines before activating influence in original neural pathways.",
+  "test_source": "tests/aurora_047_native_vision_final_gate.mjs"
+}
