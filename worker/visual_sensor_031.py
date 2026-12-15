@@ -19,6 +19,7 @@ import json
 import os
 import threading
 import time
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
@@ -43,6 +44,41 @@ _page_pw=None
 _page_browser=None
 _page=None
 _page_errors=[]
+# True live sensory stream in Python process memory, separate from
+# event-triggered JPEG storage. No second world, no background motor agent.
+retina_lock=threading.Lock()
+retina_frames=deque(maxlen=60)
+retina_receive_count=0
+retina_rejected_count=0
+
+def _receive_retinal_frame(source, frame):
+    global retina_receive_count,retina_rejected_count
+    if (source.get("page") is not _page
+        or not _page.url.startswith(VIEWER)
+        or not isinstance(frame,dict)
+        or frame.get("source")!="actual_original_avatar_eye_render"
+        or frame.get("no_object_labels") is not True
+        or frame.get("no_motor_commands") is not True
+        or frame.get("retina_shape")!=[12,16,3]
+        or not isinstance(frame.get("rgb"),list)
+        or len(frame["rgb"])!=576
+        or not isinstance(frame.get("seq"),int)
+        or not all(type(v) is int and 0<=v<=255 for v in frame["rgb"])
+        or not isinstance(frame.get("at"),str)
+        or not isinstance(frame.get("pose"),dict)
+        or not isinstance(frame["pose"].get("quaternion"),list)
+        or len(frame["pose"]["quaternion"])!=4):
+        with retina_lock: retina_rejected_count+=1
+        return False
+    with retina_lock:
+        if retina_frames and frame["at"]<=retina_frames[-1]["at"]:
+            return False
+        if retina_frames and frame["seq"]<retina_frames[-1]["seq"]:
+            retina_frames.clear()  # original sensor page restarted
+        retina_frames.append(frame)
+        retina_receive_count+=1
+    return True
+
 
 def _close_visual_page():
     global _page_pw,_page_browser,_page
@@ -77,6 +113,9 @@ def _original_live_page():
         _page=_page_browser.new_page(viewport={"width":480,"height":360},
                                     device_scale_factor=1)
         _page.on("pageerror",lambda err:_page_errors.append(str(err)))
+        # Injected ONLY into the original server-owned Playwright page.
+        # Per-frame messages flow in-process to RAM; no HTTP/JPEG backpressure.
+        _page.expose_binding("__aurora_retina_delivery_052",_receive_retinal_frame)
         print("ORIGINAL_EYE_049 viewer_navigation_start",flush=True)
         _page.goto(VIEWER,wait_until="domcontentloaded",timeout=60000)
         print("ORIGINAL_EYE_049 viewer_navigation_complete",flush=True)
@@ -301,33 +340,42 @@ def health():
 # One authoritative renderer thread owns the camera for all requests.
 @app.get("/api/retina051/status")
 def retina051_status():
-    try:
-        def inspect():
-            return _original_live_page().evaluate(
-                "() => window.__aurora_visual_lab_030?.retinalStatus()")
-        result=eye_executor.submit(inspect).result(timeout=25)
-        if not isinstance(result,dict) or not result.get("enabled"):
-            raise RuntimeError("Original continuous retina is unavailable")
-        return {"original_run":RUN,"kind":"real_eye_pixel_stream",
-                "brain_receiving_retina":False,**result}
-    except Exception as exc:
-        raise HTTPException(status_code=503,detail="Original retina unavailable: "+str(exc)[:150]) from exc
+    with retina_lock:
+        latest=retina_frames[-1] if retina_frames else None
+        observed=retina_receive_count
+        size=len(retina_frames)
+        rejected=retina_rejected_count
+    if latest is None:
+        raise HTTPException(status_code=503,
+            detail="Original retina has not delivered an authentic frame yet")
+    age=(datetime.now(timezone.utc)-
+         datetime.fromisoformat(latest["at"].replace("Z","+00:00"))).total_seconds()
+    return {
+        "original_run":RUN,"kind":"real_eye_pixel_stream",
+        "source":"actual_original_avatar_eye_render",
+        "enabled":True,"frames_observed":observed,
+        "most_recent":latest["at"],
+        "age_seconds":round(age,3),
+        "last_frame_render_ms":latest.get("render_ms"),
+        "errors":rejected,
+        "buffer_length":size,"buffer_capacity":60,
+        "delivery":"browser_optical_eye_to_same_process_bounded_ram",
+        "independent_of_jpeg_event_capture":True,
+        "brain_receiving_retina":False,
+        "neural_delivery_verification":"check original native 052 database trace"
+    }
 
 @app.get("/api/retina051/frames")
 def retina051_frames(after:int=0,limit:int=8):
-    try:
-        def fetch_frames():
-            return _original_live_page().evaluate(
-                "({after,limit}) => window.__aurora_visual_lab_030.retinalFrames(after,limit)",
-                {"after":max(0,after),"limit":max(1,min(limit,12))})
-        frames=eye_executor.submit(fetch_frames).result(timeout=25)
-        if not isinstance(frames,list):
-            raise RuntimeError("Original retina did not return authentic frames")
-        return {"original_run":RUN,"source":"actual_original_avatar_eye_render",
-                "brain_receiving_retina":False,
-                "frames":frames}
-    except Exception as exc:
-        raise HTTPException(status_code=503,detail="Original retinal frames unavailable: "+str(exc)[:150]) from exc
+    with retina_lock:
+        frames=[f for f in retina_frames if f["seq"]>max(after,0)]
+        frames=frames[-max(1,min(limit,12)):]
+    return {
+        "original_run":RUN,"source":"actual_original_avatar_eye_render",
+        "brain_receiving_retina":False,
+        "delivery":"direct_read_from_original_sensor_memory",
+        "frames":frames
+    }
 
 
 @app.get("/api/visual031/capture")
