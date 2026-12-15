@@ -1,0 +1,115 @@
+{
+  "experiment": "040",
+  "experiment_date_utc": "2026-12-15",
+  "original_aurora_run": "bd873088-c812-4392-9098-ba608f3a338a",
+  "objective": "Test whether actual articulated eye camera motion gives a low-parameter original neural visual residual predictor better out-of-sample error than body-only motion or no motion, before accepting anything into Aurora's executive.",
+  "provenance": {
+    "optical_image_ids": [
+      9,
+      10,
+      11,
+      12,
+      13,
+      14
+    ],
+    "full_verified_eye_poses": 6,
+    "distinct_eye_viewpoints": 6,
+    "original_eye_source": "actual original 320x240 RGB head-camera in Three.js",
+    "features": "48 normalized RGB channel values from 4x4 spatial patches",
+    "visual_to_neural_model_used": false,
+    "no_external_pretrained_llm": true,
+    "no_manually_forced_motor_action": true
+  },
+  "experiment_design": {
+    "train_pairs": "5 successive genuine optical transitions, each uses actual previous and next visual RGB patches plus measured head/eye pose change",
+    "chronological_holdouts": [
+      12,
+      13,
+      14
+    ],
+    "training_transition_counts": [
+      2,
+      3,
+      4
+    ],
+    "optical_features": [
+      "delta_eye_x",
+      "delta_eye_y",
+      "delta_eye_z",
+      "delta_forward_x",
+      "delta_forward_y",
+      "delta_forward_z",
+      "delta_head_pitch"
+    ],
+    "trainable_optical_residual_coefficients": 336,
+    "body_only_features": [
+      "delta_body_x",
+      "delta_body_z",
+      "sin_delta_body_yaw",
+      "1_minus_cos_delta_body_yaw"
+    ],
+    "ridge_lambda": 1,
+    "baseline_controls": [
+      "unchanged prior image",
+      "mean residual from training transitions",
+      "body-only ridge model"
+    ],
+    "shuffle_method": "Exactly enumerate all possible reorderings of training eye-motion vectors relative to visual residual outcomes per fold: 2! * 3! * 4! = 288 combinations; do not shuffle held-out test pose or image"
+  },
+  "holdouts": [
+    {
+      "target_observation_id": 12,
+      "trained_transitions": 2,
+      "optical_model_mse": 0.002009634459673213,
+      "body_only_mse": 0.003909575680785932,
+      "unchanged_prior_mse": 0.005284184528479167,
+      "mean_previous_delta_mse": 0.012603568336859376
+    },
+    {
+      "target_observation_id": 13,
+      "trained_transitions": 3,
+      "optical_model_mse": 0.035216431295337365,
+      "body_only_mse": 0.028316649843307205,
+      "unchanged_prior_mse": 0.0295174997021875,
+      "mean_previous_delta_mse": 0.030048705774659724
+    },
+    {
+      "target_observation_id": 14,
+      "trained_transitions": 4,
+      "optical_model_mse": 0.021817429294655882,
+      "body_only_mse": 0.049194212888474136,
+      "unchanged_prior_mse": 0.03349675457529166,
+      "mean_previous_delta_mse": 0.04771957160745443
+    }
+  ],
+  "aggregate": {
+    "optical_mean_mse": 0.019681165016555487,
+    "body_only_mean_mse": 0.027140146137522424,
+    "unchanged_frame_mean_mse": 0.02276614626865277,
+    "mean_motion_residual_mse": 0.030123948572991176,
+    "optically_conditioned_wins_vs_no_change": 2,
+    "optical_wins_vs_body": 2,
+    "holdouts": 3,
+    "exact_shuffled_assignments": 288,
+    "shuffled_assignments_matching_or_beating_actual": 33,
+    "exact_shuffle_tail_probability": 0.11458333333333333,
+    "shuffled_training_motion_avg_mse": 0.02803038124234343
+  },
+  "decision": "INSUFFICIENT EVIDENCE. Optical geometry appears useful, but with only three holdouts and exact motion-pair shuffle tail 0.115, not enough for a learning/prediction claim, much less promotion to the original executive.",
+  "limitations": [
+    "Only 6 verified optical snapshots, 5 transitions and 3 walk-forward tests.",
+    "Head/eye motion input was observed after the physical movement; the model does not predict an unexecuted future action.",
+    "Image patches are highly compressed and mostly room geometry, with some wall-dominated captures.",
+    "The real viewer does not yet provide pixel-only object semantics, and imagery is not connected to native language.",
+    "Retrospective folds on the first six optical images; the next prospective image must use a frozen model trained before that image exists."
+  ],
+  "safety": {
+    "original_autobiographical_memory_overwritten": false,
+    "original_native_128_neural_weights_overwritten": false,
+    "body_motor_controller_overwritten": false,
+    "original_aurora_parallel_copy_created": false,
+    "model_promoted": false
+  },
+  "reproducible_code": "tests/aurora_040_optical_pose_prediction.mjs",
+  "capture_run": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49467645175"
+}
