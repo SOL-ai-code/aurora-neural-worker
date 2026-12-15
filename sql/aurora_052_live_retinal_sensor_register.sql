@@ -38,7 +38,7 @@ REVOKE ALL ON aurora_v2.retina_reception_audit_052 FROM PUBLIC,anon,authenticate
 -- from REAL RGB pixels, never world DB object names or labels.
 CREATE OR REPLACE FUNCTION aurora_v2.retina_encode_128_052(p_rgb smallint[],p_prev smallint[] DEFAULT NULL)
 RETURNS double precision[]
-LANGUAGE plpgsql IMMUTABLE STRICT
+LANGUAGE plpgsql IMMUTABLE
 SET search_path TO ''
 AS $body$
 DECLARE
