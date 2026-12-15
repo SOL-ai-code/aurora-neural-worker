@@ -145,6 +145,26 @@ def original_eye_capture(expected_native: dict) -> dict:
         "eye_pose": optical["eye_pose"]
     }
 
+def visual_scene_diversity(patch: list[float]) -> dict:
+    """Report label-free information content of a *real* original eye view.
+
+    No oracle object names. A low-diversity wall view remains an authentic
+    memory but must not be mistaken for rich object-learning supervision.
+    """
+    assert len(patch) == 48
+    avg = sum(patch) / len(patch)
+    variance = sum((v - avg) ** 2 for v in patch) / len(patch)
+    colors = {
+        tuple(round(float(patch[i + k]), 2) for k in range(3))
+        for i in range(0, 48, 3)
+    }
+    return {
+        "rgb_patch_variance": round(variance, 9),
+        "unique_rounded_rgb_cells": len(colors),
+        "information_heuristic_only_not_semantics": True,
+    }
+
+
 def public_evidence(eye: dict) -> dict:
     return {
         "id": eye["id"],
@@ -160,7 +180,7 @@ def report(payload: dict) -> None:
 
 def main() -> None:
     evidence = {
-        "experiment": "044", "original_run": RUN,
+        "experiment": "046", "original_run": RUN,
         "one_shot_event_window": True,
         "background_schedule_created": False,
         "synthetic_or_viewer_motor_commands": 0,
@@ -270,11 +290,19 @@ def main() -> None:
         "native_body_yaw_delta_radians": round(native_yaw_change, 7),
         "movement_directly_measured_not_predicted": True
     }
-    evidence["room_object_layout_changed"] = (
+    # A scene STATE digest may change during animation even with no object
+    # displacement. Do NOT mislabel a changed digest as an object-layout move.
+    evidence["scene_state_digest_changed"] = (
         post_eye["scene_hash"] != before_eye["scene_hash"])
+    evidence["scene_digest_change_proves_object_layout_changed"] = False
+    evidence["view_information"] = {
+        "before": visual_scene_diversity(before_eye["patch"]),
+        "after": visual_scene_diversity(post_eye["patch"])
+    }
     evidence["before_after_rgb48_change_mse"] = round(mse, 10)
     evidence["unchanged_image_prediction_error_mse"] = round(mse, 10)
     evidence["qualifying_original_native_single_action_pair"] = True
+    evidence["native_future_visual_prediction_proven"] = False
     evidence["status"] = "one_genuine_synchronized_original_native_action_eye_pair"
     evidence["next_scientific_gate"] = (
         "Collect >=5 distinct valid pre/post action pairs. Train only a shadow "
