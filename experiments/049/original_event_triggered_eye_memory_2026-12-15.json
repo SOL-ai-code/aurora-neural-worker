@@ -1,0 +1,60 @@
+{
+  "experiment": "049",
+  "date_utc": "2026-12-15",
+  "original_run": "bd873088-c812-4392-9098-ba608f3a338a",
+  "user_requirement": "Store genuine original Aurora eye images in response to meaningful events rather than waiting for a fixed number of minutes.",
+  "implementation": {
+    "trigger": "After actual originally self-initiated motor action completes and feedback stimulus arrives in aurora_v2.actions, evaluate perceptible event.",
+    "accepted_event_types": [
+      "walk_to with actual translation",
+      "orient_to with nontrivial yaw or changed target object",
+      "pick_up",
+      "put_down",
+      "reach_to when actually executed",
+      "grasp when actually executed",
+      "draw_stroke",
+      "move"
+    ],
+    "suppression": "Identical repeated original orientation without any gaze-target change is ignored. Near-identical original eye frames are rejected using JPEG checksum and perceptual hash + authentic camera pose.",
+    "coalescing": "At most one active render and one latest pending original motor event. No 2-second pixel spam, artificial prompts or visitor movement.",
+    "persistence": "Atomic original 320x240 JPEG plus RGB48 original patch feature and original neural action provenance in visual_observations_031/visual_features_032; no 4-minute storage rate-limit.",
+    "camera": "Original Three.js 3D bedroom, one original skinned avatar, isolated read-only viewer with original saved authority pose snapshot per accepted event. Browser remains warm between captures.",
+    "edge_version": 11,
+    "original_brain_weights_modified": false,
+    "original_autobiography_modified": false,
+    "original_motor_control_modified": false,
+    "event_cron_schedule_added": false
+  },
+  "measurement": {
+    "observed_utc": "2026-12-15T18:16:51Z",
+    "qualifying_native_events_received": 45,
+    "events_coalesced": 36,
+    "genuine_new_images_stored_by_event": 1,
+    "duplicate_or_unchanged_views_skipped": 1,
+    "early_capture_failures_during_implementation": 7,
+    "observed_image_id": 26,
+    "original_neural_triggering_action_id": 811,
+    "original_action_kind": "orient_to",
+    "original_source": "actual_original_threejs_head_eye_camera",
+    "first_verified_event_frame_sync_version": "original_body_authority_settled_v042",
+    "latest_sensor_snapshot_protocol": "original_saved_motor_snapshot_v049",
+    "status": "event_to_image_storage verified for first genuine frame; latest high-cadence snapshot method deployed but no newer image has yet passed independent full JPEG validation",
+    "two_second_heartbeats_restored_after_underflow_guard": true
+  },
+  "limitations": [
+    "Not every movement is informative; only meaningful changes should produce stored experiences.",
+    "Network/browser failures and long visual warmup can still lose temporal proximity to the action; event provenance is a trigger reference, not proof an image was taken immediately after exactly one action.",
+    "Old full forward-visual prediction model has not passed promotion gates and remains outside original neural executive.",
+    "The new v049 authority snapshot can describe a previously saved genuine neural motor pose while the original agent has already chosen later actions; this is not a fabricated action.",
+    "A database event does not by itself train the learned visual representation or conversational language model."
+  ],
+  "code": {
+    "sql": "sql/aurora_049_event_driven_original_visual_memory.sql",
+    "edge": "supabase/functions/aurora-visual-memory-031/index.ts",
+    "sensor": "worker/visual_sensor_031.py",
+    "spectator": "worker/static/aurora_spectator_030.js",
+    "room": "worker/static/world3d.js",
+    "native_neural_underflow": "sql/aurora_049_neural_subnormal_underflow_guard.sql",
+    "prior_native_neural_source": "sql/aurora_049_pre_underflow_original_neural_stimulus.sql"
+  }
+}

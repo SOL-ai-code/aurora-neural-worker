@@ -97,14 +97,14 @@ BEGIN
  UPDATE aurora_v2.visual_event_capture_state_049
  SET in_flight=true,processing_started_at=now(),updated_at=now()
  WHERE run_id=v_run AND pending_action_id IS NOT NULL
-   AND (NOT in_flight OR processing_started_at<now()-interval '170 seconds')
+   AND (NOT in_flight OR processing_started_at<now()-interval '245 seconds')
  RETURNING * INTO v_signal;
  IF NOT FOUND THEN RETURN false; END IF;
  v_req:=net.http_post(
   url:='https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-visual-memory-031/event',
   body:=jsonb_build_object('original_run_id',v_run,'event_source','aurora_original_native_motor_outcome'),
   headers:='{"Content-Type":"application/json"}'::jsonb,
-  timeout_milliseconds:=135000
+  timeout_milliseconds:=215000
  );
  IF v_req IS NULL THEN RAISE EXCEPTION 'Original visual event dispatch did not enqueue HTTP'; END IF;
  RETURN true;

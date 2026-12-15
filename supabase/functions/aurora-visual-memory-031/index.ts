@@ -60,7 +60,7 @@ Deno.serve(async(req:Request)=>{
   // Fresh image for each accepted event. Duplicate filtering is based on
   // actual pixels and optical pose, never on minutes since the last image.
   const latest=await sql.unsafe('select captured_at,scene_sha256,image_phash_64,eye_pose from aurora_v2.visual_observations_031 where run_id=$1::uuid order by stored_at desc limit 1',[RUN]);
-  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),110000);
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),190000);
   let response:Response;
   try{response=await fetch(SENSOR,{signal:stop.signal,cache:'no-store'})}
   finally{clearTimeout(timer)}
@@ -76,8 +76,10 @@ Deno.serve(async(req:Request)=>{
    ||v.body_actions_requested!==0
    ||v.room_or_motor_state_modified!==false
    ||v.motor_authority_pose_sync_verified!==true
-   ||v.motor_authority_before_after_stable!==true
-   ||v.sensor_pose_sync_version!=='original_body_authority_settled_v042')
+   ||!( (v.motor_authority_before_after_stable===true &&
+          v.sensor_pose_sync_version==='original_body_authority_settled_v042')
+     || (v.motor_authority_snapshot_verified===true &&
+          v.sensor_pose_sync_version==='original_saved_motor_snapshot_v049')))
    return reply(409,{error:'original_eye_provenance_failed_or_body_not_settled'});
   if(!/^[a-f0-9]{64}$/.test(v.rgb_jpeg_sha256)
    ||!/^[a-f0-9]{64}$/.test(v.scene_state_digest)
@@ -159,7 +161,8 @@ Deno.serve(async(req:Request)=>{
   const provenancePose={
     ...v.eye_pose,
     motor_authority_pose_sync_verified:true,
-    motor_authority_before_after_stable:true,
+    motor_authority_before_after_stable:v.motor_authority_before_after_stable===true,
+    motor_authority_snapshot_verified:v.motor_authority_snapshot_verified===true,
     sensor_pose_sync_version:v.sensor_pose_sync_version,
     visual_capture_trigger:eventDriven?'verified_original_native_motor_event':'manual_original_eye_request',
     original_motor_action_event_id:eventDriven?activeActionId:null,
