@@ -137,7 +137,24 @@ def _original_live_page():
         print("ORIGINAL_EYE_049 original_skinned_avatar_ready",flush=True)
         return _page
     except Exception as e:
-        print("ORIGINAL_EYE_049 viewer_warmup_failed",repr(e)[:420],flush=True)
+        try:
+            if _page is not None:
+                diagnostic=_page.evaluate("""() => ({
+                  hasOriginalLab:!!window.__aurora_visual_lab_030,
+                  blocks:window.__aurora_visual_lab_030?.list?.().length??null,
+                  body:(document.getElementById('autonomyStatus')?.textContent||'').slice(0,190),
+                  count:(document.getElementById('count')?.textContent||'').slice(0,190),
+                  room:(document.getElementById('status')?.textContent||'').slice(0,190),
+                  model:(document.getElementById('modelStatus')?.textContent||'').slice(0,190),
+                  retina:window.__aurora_visual_lab_030?.retinalStatus?.()
+                })""")
+                print("ORIGINAL_EYE_052 warmup_world_diagnostic",
+                      json.dumps(diagnostic,default=str)[:1100],flush=True)
+        except Exception as diagnose:
+            print("ORIGINAL_EYE_052 warmup_diagnostic_failed",
+                  repr(diagnose)[:180],flush=True)
+        print("ORIGINAL_EYE_049 viewer_warmup_failed",repr(e)[:420],
+              "page_js_errors",repr(_page_errors[-2:])[:250],flush=True)
         _close_visual_page()
         raise
 
