@@ -1,0 +1,47 @@
+{
+  "experiment": "046",
+  "date_utc": "2026-12-15",
+  "original_run": "bd873088-c812-4392-9098-ba608f3a338a",
+  "question": "Can the frozen, compact, original-eye representation retrieve a previously seen visual experience from a new genuine camera frame, and does that memory improve native neural-state association?",
+  "evidence": {
+    "new_eye": 24,
+    "eye_utc": "2026-12-15T17:27:26.207Z",
+    "eye_verified_motor_authority": true,
+    "visual_description_by_human_inspection_only": "wall/corner view with small floor blocks; description NOT used as training labels"
+  },
+  "chronological_retrieval": {
+    "test_eye_id": 24,
+    "frozen_model_revision": 15,
+    "model_trained_through_eye_id": 23,
+    "learned_8d_recall": 16,
+    "raw_48d_recall": 16,
+    "immediate_previous_image_id": 23,
+    "full_image_perceptual_hamming_bits": {
+      "learned_recalled": 7,
+      "raw_feature_recalled": 7,
+      "previous": 37
+    },
+    "learned_beats_raw": false,
+    "learned_beats_untrained_random_not_proven": true
+  },
+  "native_neural_transfer_after_24_images": {
+    "tests": 18,
+    "visual_recalled_rmse": 0.0095165,
+    "visual_historical_average_rmse": 0.00724723,
+    "visual_wins_vs_mean": 1,
+    "executive_recalled_rmse": 0.01054881,
+    "executive_historical_average_rmse": 0.00821373,
+    "executive_wins_vs_mean": 2,
+    "conclusion": "FAIL: visual retrieval does not outperform prior neural-state average; not promoted"
+  },
+  "scientific_status": "Visual similarity retrieval works in narrow wall-scene case; no demonstrated learning-specific superiority, scene semantics, future-action prediction or native-language grounding.",
+  "safety": {
+    "no_new_original_neural_weights": false,
+    "no_original_controller_mutation": true,
+    "no_original_autobiography_mutation": true,
+    "no_pretrained_external_llm": true,
+    "private_pixels_not_committed": true
+  },
+  "active_one_shot_run": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49602250248",
+  "next_gate": "At least five fully verified prospective single-action eye pairs across varied viewpoints, before train/holdout of a compact motion predictor. Recheck original neural alignment against shuffled controls separately."
+}
