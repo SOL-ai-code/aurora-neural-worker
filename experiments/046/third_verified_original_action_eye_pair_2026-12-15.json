@@ -1,0 +1,98 @@
+{
+  "experiment": "046",
+  "date_utc": "2026-12-15",
+  "original_run": "bd873088-c812-4392-9098-ba608f3a338a",
+  "status": "third_fully_verified_prospective_native_action_eye_pair",
+  "workflow": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49602250248",
+  "evidence": {
+    "background_schedule_created": false,
+    "before_after_rgb48_change_mse": 0.0093476889,
+    "experiment": "046",
+    "external_pretrained_llm_used": false,
+    "motor_goal_at_pre_action_eye": 329,
+    "native_future_visual_prediction_proven": false,
+    "next_scientific_gate": "Collect >=5 distinct valid pre/post action pairs. Train only a shadow predictor frozen before new actions and compare on unseen holdouts.",
+    "no_model_promoted": true,
+    "observed_optical_motion": {
+      "camera_translation_m": 0.2650316,
+      "forward_direction_change_radians": 0.4000155,
+      "head_pitch_change_radians": 0.4,
+      "movement_directly_measured_not_predicted": true,
+      "native_body_yaw_delta_radians": 0
+    },
+    "one_shot_event_window": true,
+    "original_autobiography_modified": false,
+    "original_language_model_modified": false,
+    "original_native_action": {
+      "created_at": "2026-12-15T17:34:00.134Z",
+      "id": 330,
+      "kind": "walk_to",
+      "original_motor_goal_id": 152,
+      "original_neural_cycle_id": 1133,
+      "verified_native_128_channel_origin": true
+    },
+    "original_neural_weights_modified": false,
+    "original_run": "bd873088-c812-4392-9098-ba608f3a338a",
+    "post_action_eye": {
+      "capture_utc": "2026-12-15T17:35:14.602000+00:00",
+      "id": 25,
+      "jpeg_checksum_prefix": "478c1073a8de",
+      "pose_offset_m": 0.00991,
+      "yaw_offset_rad": 0.01243
+    },
+    "post_capture_cooldown_checked_against_live_ingestion": true,
+    "pre_action_eye": {
+      "capture_utc": "2026-12-15T17:27:26.207000+00:00",
+      "id": 24,
+      "jpeg_checksum_prefix": "c77060dbd2c4",
+      "pose_offset_m": 0.00527,
+      "yaw_offset_rad": 0.00843
+    },
+    "qualifying_original_native_single_action_pair": true,
+    "raw_rgb_or_jpeg_uploaded_to_ci_artifact": false,
+    "scene_digest_change_proves_object_layout_changed": false,
+    "scene_state_digest_changed": true,
+    "status": "one_genuine_synchronized_original_native_action_eye_pair",
+    "synthetic_or_viewer_motor_commands": 0,
+    "unchanged_image_prediction_error_mse": 0.0093476889,
+    "view_information": {
+      "after": {
+        "information_heuristic_only_not_semantics": true,
+        "rgb_patch_variance": 0.006417965,
+        "unique_rounded_rgb_cells": 8
+      },
+      "before": {
+        "information_heuristic_only_not_semantics": true,
+        "rgb_patch_variance": 0.013377207,
+        "unique_rounded_rgb_cells": 12
+      }
+    }
+  },
+  "interpretation": "One actual original-Aurora self-chosen walk action between two independently saved, original-motor-synchronized eye frames. The full image after movement differs from before; this is experience collection, not learned future-image prediction.",
+  "novel_action_kind": "walk_to",
+  "physical_action_path_distance_world_units": 1.04,
+  "optic_to_body_scale_meters_per_world_unit": 0.25,
+  "independent_visual_and_world_confounder_evidence": {
+    "scene_state_digest_changed": true,
+    "digest_change_does_not_prove_object_layout_changed": true,
+    "before_rounded_patch_color_cells": 12,
+    "after_rounded_patch_color_cells": 8,
+    "low_scene_information_caution": "Both views are largely walls/corners, do not mistake visual change for object recognition.",
+    "measured_camera_yaw_delta_radians": 0,
+    "measured_forward_direction_change_radians": 0.4000155,
+    "independent_head_pitch_change_radians": 0.4,
+    "explanation": "Original body moved without yaw change, but the articulated eye's head pitch changed; forward-vector angle is not exclusively caused by walking."
+  },
+  "measured_progress": {
+    "successful_complete_one_shot_prospective_eye_action_pairs": 3,
+    "minimum_before_shadow_learning": 5,
+    "strict_extra_reconciled_20_309_21_pair_not_counted_as_same_workflow": true,
+    "original_eye_images": 25,
+    "original_native_motor_or_executive_weights_changed": false,
+    "original_autobiography_changed": false,
+    "original_language_model_changed": false,
+    "pretrained_llm_used": false
+  },
+  "existing_code": "tests/aurora_043_original_action_eye_pair.py",
+  "next_gate": "Collect at least two more successful full original action-eye workflows with diverse camera views; then train only an isolated original compact motion predictor, with prospective holdout and shuffled-action controls before any neural executive integration."
+}
