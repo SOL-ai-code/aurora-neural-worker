@@ -1,0 +1,99 @@
+{
+  "experiment": "039",
+  "created_utc": "2026-12-15",
+  "original_run": "bd873088-c812-4392-9098-ba608f3a338a",
+  "objective": "Train an original compact linear bridge from frozen mental imagery codes to original 128-channel region firings, then check whether it predicts never-before-trained neural states better than temporal and randomized baselines.",
+  "architecture": {
+    "input": "8 or fewer PCA-derived learned mental image dimensions from original RGB patches",
+    "target": "128 native neural firing channels per region",
+    "trainable_weights_max": 1024,
+    "learned_method": "ridge regularization lambda=1.0 with train-only centering",
+    "external_pretrained_llm": false,
+    "secondary_agent": false
+  },
+  "protocol": {
+    "holdouts": "chronological original-eye observations 7-13 (7 trials)",
+    "prior_eye_neural_training_pair_counts": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11
+    ],
+    "frozen_visual_basis_before_test": true,
+    "target_neural_values_excluded_from_training": true,
+    "model_reg_lambda_chosen_before_assessment": 1,
+    "controls": [
+      "earlier neural mean",
+      "last neural state",
+      "recalled episode neural state",
+      "4096 independently shuffled training visual/neural associations"
+    ],
+    "shuffled_control_seed": "mulberry32(0xA039)",
+    "no_private_data_committed": true
+  },
+  "results": [
+    {
+      "region": "visual",
+      "bridge_rmse": 0.006782581283836219,
+      "prior_mean_rmse": 0.006655184470663474,
+      "recalled_rmse": 0.008601795715040777,
+      "shuffled_mean_rmse": 0.006970794575026543,
+      "unpermuted_wins_vs_mean": 3,
+      "shuffle_permutations": 4096,
+      "shuffles_beating_or_equal": 747,
+      "empirical_one_sided_tail": 0.1825726141078838
+    },
+    {
+      "region": "spatial",
+      "bridge_rmse": 0.002087618725125579,
+      "prior_mean_rmse": 0.002065506327366257,
+      "recalled_rmse": 0.0025014577751260878,
+      "shuffled_mean_rmse": 0.0021642319088162353,
+      "unpermuted_wins_vs_mean": 3,
+      "shuffle_permutations": 4096,
+      "shuffles_beating_or_equal": 412,
+      "empirical_one_sided_tail": 0.10080546741518184
+    },
+    {
+      "region": "hippocampus",
+      "bridge_rmse": 0.01468855796859098,
+      "prior_mean_rmse": 0.014622685985034677,
+      "recalled_rmse": 0.019088178721771314,
+      "shuffled_mean_rmse": 0.015298791255496658,
+      "unpermuted_wins_vs_mean": 3,
+      "shuffle_permutations": 4096,
+      "shuffles_beating_or_equal": 453,
+      "empirical_one_sided_tail": 0.11081278984622894
+    },
+    {
+      "region": "executive",
+      "bridge_rmse": 0.007173785276468776,
+      "prior_mean_rmse": 0.007228814356815066,
+      "recalled_rmse": 0.00912507666273652,
+      "shuffled_mean_rmse": 0.007573430310352603,
+      "unpermuted_wins_vs_mean": 5,
+      "shuffle_permutations": 4096,
+      "shuffles_beating_or_equal": 254,
+      "empirical_one_sided_tail": 0.06224066390041494
+    }
+  ],
+  "outcome": "Exploratory executive improvement is below 1% over prior mean, with non-convincing randomized evidence and four regions examined; visual, spatial and hippocampal regions fail prior-mean baseline. NOT promotion-qualified.",
+  "limitation": [
+    "7 tests, 5-11 training samples, 8-to-128 small fit can overfit even with regularization",
+    "neural firing data are timestamp linked to eye frames but do not demonstrate causal image grounding",
+    "optical images include repeated near-wall views and one room",
+    "shuffled control estimates are exploratory and not pre-registered across four regions",
+    "no native language retrieval or future visual prediction demonstrated"
+  ],
+  "approval": {
+    "live_visual_to_executive_integration": false,
+    "original_controller_unchanged": true,
+    "original_memories_unchanged": true,
+    "zero_llm_pretraining_in_this_experiment": true
+  },
+  "source": "tests/aurora_039_visual_to_neural_bridge.mjs",
+  "next": "Gather balanced distinct authentic eye states across objects and head poses, then pre-register prospective evaluation of learned bridge vs means and independently shuffled controls."
+}
