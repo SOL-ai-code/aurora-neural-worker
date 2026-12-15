@@ -135,7 +135,8 @@
     "Frozen latent retrieval exactly matched raw-patch retrieval but did not outperform it.",
     "Perceptual hashes measure image similarity not object identities or learned causal semantics.",
     "Retrieved prior motor goals are linked by temporal proximity, not proof that the image caused the action.",
-    "No native live-executive, native-language, or original autobiographical memory integration. Do not promote."
+    "No native live-executive, native-language, or original autobiographical memory integration. Do not promote.",
+    "Random 8D projection control: 15 of 128 independent seeds matched 7/7 raw nearest-neighbor choices; superiority attributable to learning is not established."
   ],
   "verified_grants": [
     {
@@ -147,5 +148,21 @@
       "privilege_type": "EXECUTE"
     }
   ],
-  "next_gate": "Larger diverse eye dataset; blinded image-to-object grounding, cross-modal neural alignment vs shuffle, pre-action visual prediction vs still-frame baseline, native language question answer from recalled experience. No promotion until independently passed."
+  "next_gate": "Validate against fixed-seed random projection and raw-pixel retrieval controls across >=30 diverse genuine eye samples, including novel objects and held-out scenes; demonstrate sensorimotor prediction before movement and native language retrieval before executive promotion.",
+  "random_projection_control": {
+    "test": "128 frozen, zero-training Gaussian 48-to-up-to-8 random projections; same chronological eye records and historical ranks",
+    "seed_formula": "mulberry32(seed*1019+37), Box-Muller Gaussian, 48 input weights per rank row; rows L2 normalized",
+    "seeds": 128,
+    "mean_top1_agreement_vs_raw_48d": 5.1015625,
+    "median_agreement": 5,
+    "perfect_7_of_7_seed_count": 15,
+    "random_mean_phash_bits": 14.827008928571423,
+    "learned_top1_agreement_vs_raw_48d": 7,
+    "learned_mean_phash_bits": 12.428571,
+    "empirical_random_tail_frequency_perfect": 0.1171875,
+    "interpretation": "The compact learned representation preserved raw retrieval, but 15/128 independent random projections also achieved 7 of 7. No statistically secure learned-specific superiority is demonstrated.",
+    "reproduction_script": "tests/aurora_037_random_projection_control.mjs",
+    "private_fixture_required": true,
+    "no_private_eye_images_in_repository": true
+  }
 }
