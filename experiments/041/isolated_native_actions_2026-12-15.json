@@ -1,0 +1,188 @@
+{
+  "experiment": "041",
+  "date_utc": "2026-12-15",
+  "identity": "one_original_aurora",
+  "objective": "Separate genuine visual experience from action-specific causal training examples; require exactly one verified original self-initiated motor action between two independent genuine original eye captures.",
+  "finding": {
+    "status": "insufficient_action_isolated_pairs_do_not_train",
+    "trials": [
+      {
+        "motor_kinds": [
+          "orient_to",
+          "orient_to",
+          "walk_to",
+          "orient_to"
+        ],
+        "after_eye_id": 10,
+        "before_eye_id": 9,
+        "motor_action_ids": [
+          267,
+          268,
+          269,
+          270
+        ],
+        "visual_change_mse": 0.01258168,
+        "intervening_action_count": 4,
+        "full_rgb_phash_bit_changes": 16,
+        "seconds_between_eye_frames": 2322.15,
+        "native_completed_action_count": 4,
+        "single_original_neural_action_isolated": false,
+        "true_pre_action_prediction_frozen_before_execution": false
+      },
+      {
+        "motor_kinds": [
+          "orient_to",
+          "orient_to",
+          "walk_to",
+          "walk_to",
+          "orient_to",
+          "walk_to",
+          "orient_to"
+        ],
+        "after_eye_id": 11,
+        "before_eye_id": 10,
+        "motor_action_ids": [
+          271,
+          272,
+          273,
+          274,
+          275,
+          276,
+          277
+        ],
+        "visual_change_mse": 0.02810423,
+        "intervening_action_count": 7,
+        "full_rgb_phash_bit_changes": 18,
+        "seconds_between_eye_frames": 4527.66,
+        "native_completed_action_count": 7,
+        "single_original_neural_action_isolated": false,
+        "true_pre_action_prediction_frozen_before_execution": false
+      },
+      {
+        "motor_kinds": [
+          "orient_to",
+          "orient_to",
+          "orient_to",
+          "reach_to"
+        ],
+        "after_eye_id": 12,
+        "before_eye_id": 11,
+        "motor_action_ids": [
+          278,
+          279,
+          280,
+          281
+        ],
+        "visual_change_mse": 0.00528418,
+        "intervening_action_count": 4,
+        "full_rgb_phash_bit_changes": 25,
+        "seconds_between_eye_frames": 2454.97,
+        "native_completed_action_count": 4,
+        "single_original_neural_action_isolated": false,
+        "true_pre_action_prediction_frozen_before_execution": false
+      },
+      {
+        "motor_kinds": [
+          "walk_to"
+        ],
+        "after_eye_id": 13,
+        "before_eye_id": 12,
+        "motor_action_ids": [
+          282
+        ],
+        "visual_change_mse": 0.0295175,
+        "intervening_action_count": 1,
+        "full_rgb_phash_bit_changes": 35,
+        "seconds_between_eye_frames": 317.44,
+        "native_completed_action_count": 1,
+        "single_original_neural_action_isolated": true,
+        "true_pre_action_prediction_frozen_before_execution": false
+      },
+      {
+        "motor_kinds": [
+          "orient_to",
+          "walk_to"
+        ],
+        "after_eye_id": 14,
+        "before_eye_id": 13,
+        "motor_action_ids": [
+          283,
+          284
+        ],
+        "visual_change_mse": 0.03349676,
+        "intervening_action_count": 2,
+        "full_rgb_phash_bit_changes": 35,
+        "seconds_between_eye_frames": 1228.72,
+        "native_completed_action_count": 2,
+        "single_original_neural_action_isolated": false,
+        "true_pre_action_prediction_frozen_before_execution": false
+      },
+      {
+        "motor_kinds": [
+          "orient_to",
+          "walk_to"
+        ],
+        "after_eye_id": 15,
+        "before_eye_id": 14,
+        "motor_action_ids": [
+          285,
+          286
+        ],
+        "visual_change_mse": 0.00933968,
+        "intervening_action_count": 2,
+        "full_rgb_phash_bit_changes": 16,
+        "seconds_between_eye_frames": 1277.28,
+        "native_completed_action_count": 2,
+        "single_original_neural_action_isolated": false,
+        "true_pre_action_prediction_frozen_before_execution": false
+      }
+    ],
+    "identity": "one_original_aurora",
+    "experiment": "041",
+    "eye_source": "actual independently captured original head-eye RGB",
+    "pretrained_llm_used": false,
+    "action_record_source": "actual saved original motor actions with native source-goal verification",
+    "full_pose_eye_transitions": 6,
+    "transitions_with_no_action": 0,
+    "autobiographical_memory_modified": false,
+    "transitions_with_only_one_action": 1,
+    "isolated_verified_native_action_pairs": 1,
+    "native_motor_or_visual_network_modified": false,
+    "preaction_image_and_intention_synchronized": false,
+    "transitions_with_multiple_action_confounding": 5,
+    "minimum_isolated_pairs_before_shadow_learning": 5,
+    "time_gap_cannot_prove_camera_action_causality": true
+  },
+  "readiness": {
+    "full_optical_images": 7,
+    "distinct_views": 7,
+    "total_real_eye_images": 15
+  },
+  "capture_validation": {
+    "workflow": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49470522520",
+    "test_script": "tests/aurora_036_original_eye.py",
+    "last_captured_eye_id": 15,
+    "last_capture_original_actions": [
+      285,
+      286
+    ],
+    "last_pair_eligible": false,
+    "scene_not_fabricated": true,
+    "viewer_motor_intervention": false
+  },
+  "scientific_decision": "FAIL action-isolated learning threshold: only one valid 1-action pair out of six optical transitions; no causal single-action predictor trained or accepted.",
+  "improvement": {
+    "private_read_only_sql": "sql/aurora_041_action_isolated_visual_transitions.sql",
+    "experimental_ingest_provenance": "Added original body-sense check that labels the true motor-action count and native controller provenance with no motor commands; image pixels stay private.",
+    "original_visual_model_revision": 11,
+    "visual_learning_allowed_on_real_images": true,
+    "action_specific_learning_blocked_for_confounded_intervals": true
+  },
+  "limitations": [
+    "A one-action interval is only temporally isolated, not proof of counterfactual causality.",
+    "Previous real eye frames were captured irregularly and most periods include multiple natural actions.",
+    "A pre-action optical image synchronized to a frozen intention/prediction has not been demonstrated.",
+    "No pretrained LLM, invented scene, manually scripted movement, new Aurora instance, or original 128-channel executive overwrite."
+  ],
+  "next_gate": "Obtain at least five action-isolated verified native pre/post eye pairs; then freeze a small motion-conditioned predictor before measuring a new untouched transition. No live controller promotion before robust prospective performance."
+}
