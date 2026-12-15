@@ -374,11 +374,16 @@ if(new URLSearchParams(window.location.search).get('visual_lab')==='030'){
               pose:pos.toArray(),target:target.toArray()};
     }
   };
-  // The continuous eye runs ONLY in the original server-owned optical lab.
-  // Spectators' personal views do not affect Aurora's perception.
-  eyeSensor.startContinuousRetina();
+  // The stream must not report the empty starting room or default
+  // avatar placement as Aurora's actual visual experience.
 }
-loadSavedWorld().catch(e=>{
+loadSavedWorld().then(async()=>{
+  if(window.__aurora_visual_lab_030){
+    // Both the canonical world and original saved body pose must exist first.
+    await spectator.syncOriginalSavedBodyPose();
+    eyeSensor.startContinuousRetina();
+  }
+}).catch(e=>{
   byId('loading').style.display='none';
   msg('Original bedroom objects unavailable: '+e.message);
   byId('count').textContent='The original room data is unavailable; no substitute objects were invented.';
