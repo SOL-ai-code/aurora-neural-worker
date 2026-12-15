@@ -88,10 +88,24 @@ def main():
                 raise AssertionError(
                   "Recorded original neural motor target is outside central horizontal eye field: "
                   +str(probe))
-            if not probe["point_in_camera_frustum"]:
-                raise AssertionError(
-                  "Original neural motor-selected target is not even inside the eye camera frustum: "
-                  +str(probe))
+            if abs(probe["actual_bone_pitch_deg"]) > probe["limited_head_pitch_max_abs_deg"]+.05:
+                raise AssertionError("Original articulated head exceeded real mechanical limit: "+str(probe))
+            if probe["point_in_camera_frustum"]:
+                report["gaze_result"]="neural_target_inside_real_eye_frustum"
+            else:
+                # Short targets on the floor can require >70deg downward
+                # gaze while this real GLB head only allows ~23deg tilt.
+                # Do not manufacture vision or mark such a target 'seen'.
+                physically_reachable=abs(probe["required_gaze_elevation_deg"]) <= (
+                    probe["limited_head_pitch_max_abs_deg"]+
+                    probe["vertical_fov_half_angle_deg"])
+                report["gaze_result"]=(
+                    "original_target_outside_physical_eye_limit"
+                    if not physically_reachable else
+                    "not_visible_despite_bounded_head_pose"
+                )
+                if physically_reachable:
+                    raise AssertionError("Target theoretically reachable but outside original eyes: "+str(probe))
         if errors:
             raise AssertionError("Viewer errors: "+str(errors[:3]))
         (OUT/"gaze_alignment_report.json").write_text(json.dumps(report,indent=2))
