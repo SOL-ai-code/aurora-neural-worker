@@ -1,0 +1,43 @@
+{
+  "experiment": "044",
+  "date_utc": "2026-12-15",
+  "run_id": 49561888042,
+  "url": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49561888042",
+  "verdict": "failed_no_second_original_action_eye_pair",
+  "pre_eye": {
+    "id": 21,
+    "captured_utc": "2026-12-15T14:23:40.254Z",
+    "motor_sync_pose_verified": true,
+    "yaw_error_rad": 0.00606,
+    "position_error_m": 0.01581
+  },
+  "intervening_original_action": {
+    "id": 310,
+    "kind": "reach_to",
+    "created_utc": "2026-12-15T14:30:00.026801Z",
+    "executed": false,
+    "source_motor_goal_id": null
+  },
+  "post_eye": {
+    "persisted": false
+  },
+  "why": "The next detected original motor action was a reach_to attempt that was not executed, with no verified completed motor goal. The experiment correctly rejected it and never captured or counted a prospective post-action training pair.",
+  "audit_note": "The database's broader time-isolated frame counter can report 20->21 as an additional qualifying interval around action 309, but that interval was not verified by the complete prospective Experiment 044 workflow and is not included in the accepted dataset.",
+  "training_gate": {
+    "accepted_prospective_pairs": 1,
+    "minimum": 5,
+    "no_model_train_or_promotion": true
+  },
+  "fix": {
+    "commit": "c525962e074617b09b8407004aca9759ef0af6f2",
+    "description": "Explicitly reject unexecuted actions and report why they were rejected without causing additional brain/motor changes.",
+    "next_one_shot_run": 49580623632
+  },
+  "unchanged": {
+    "original_neural_controller": true,
+    "autobiographical_memory": true,
+    "native_language": true,
+    "no_scripted_actions": true,
+    "no_recurring_schedule": true
+  }
+}
