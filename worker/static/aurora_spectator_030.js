@@ -181,6 +181,29 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
     if(typeof avatarRig.applyRecordedJoints==='function'){
       avatarRig.applyRecordedJoints(actualJoints);
     }
+    // A successful ORIGINAL neurally selected orient_to carries a target.
+    // Mechanical eye/neck IK is a renderer consequence of THAT recorded
+    // action; the viewer neither chooses a target nor issues a motor goal.
+    // Clamp the head at the GLB's authentic +-0.40 rad joint limit. If the
+    // target is too close/below the eyes, it remains OUT of view: do not
+    // invent crouching, camera teleportation or a successful recognition.
+    const isOriginalNeuralLook=lastMotor?.neural_origin_verified===true &&
+      lastMotor?.kind==='orient_to' &&
+      (lastMotor?.executed===true||lastMotor?.executed==='true');
+    if(isOriginalNeuralLook && typeof lastMotor.object_id==='string' &&
+       typeof avatarRig.setHeadPose==='function'){
+      const item=getObjects().find(o=>o.id===lastMotor.object_id);
+      if(item){
+        avatarRig.root.updateMatrixWorld(true);
+        const eye=avatarRig.head.getWorldPosition(new T.Vector3());
+        const target=item.mesh.getWorldPosition(new T.Vector3());
+        const planar=Math.hypot(target.x-eye.x,target.z-eye.z);
+        if(planar>.02){
+          const pitch=Math.atan2(target.y-eye.y,planar);
+          avatarRig.setHeadPose(0,clamp(pitch,-.40,.40),0);
+        }
+      }
+    }
     playerBody.position.set(avatar.position.x,.78,avatar.position.z);
     for(const item of getObjects()){
       const goal=objectDestinations.get(item.id);
