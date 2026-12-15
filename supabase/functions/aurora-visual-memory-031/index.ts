@@ -54,8 +54,11 @@ Deno.serve(async(req:Request)=>{
    ||v.neural_model_trained_on_this_frame!==false
    ||v.autobiographical_memory_promoted!==false
    ||v.body_actions_requested!==0
-   ||v.room_or_motor_state_modified!==false)
-   return reply(409,{error:'original_eye_provenance_failed'});
+   ||v.room_or_motor_state_modified!==false
+   ||v.motor_authority_pose_sync_verified!==true
+   ||v.motor_authority_before_after_stable!==true
+   ||v.sensor_pose_sync_version!=='original_body_authority_settled_v042')
+   return reply(409,{error:'original_eye_provenance_failed_or_body_not_settled'});
   if(!/^[a-f0-9]{64}$/.test(v.rgb_jpeg_sha256)
    ||!/^[a-f0-9]{64}$/.test(v.scene_state_digest)
    ||!/^[0-9a-f]{16}$/.test(v.rgb_perceptual_hash_64||'')
@@ -129,10 +132,19 @@ Deno.serve(async(req:Request)=>{
     }
   }
   const array48='{'+v.rgb48_patch_rgb.map((n:number)=>n.toFixed(6)).join(',')+'}';
+  // Persist the motor-authority attestation beside the actual articulated
+  // camera pose so later motion benchmarks can exclude legacy mid-interpolation
+  // frames. Never update original memories, controller or physical actions.
+  const provenancePose={
+    ...v.eye_pose,
+    motor_authority_pose_sync_verified:true,
+    motor_authority_before_after_stable:true,
+    sensor_pose_sync_version:v.sensor_pose_sync_version
+  };
   // Atomic: never create a visual memory whose compact code failed to save.
   const insert="with saved as (insert into aurora_v2.visual_observations_031 (run_id,basis,captured_at,source,eye_pose,scene_sha256,rgb_jpeg_sha256,rgb48_png_base64,block_count,image_phash_64,rgb320_jpeg_base64) select $1::uuid,$2::text,$3::timestamptz,$4::text,($5::jsonb#>>'{}')::jsonb,$6::text,$7::text,$8::text,$9::int,$10::char(16),$11::text where not exists(select 1 from aurora_v2.visual_observations_031 where run_id=$1::uuid and stored_at>now()-interval '4 minutes') on conflict(run_id,rgb_jpeg_sha256) do nothing returning id,captured_at), codes as (insert into aurora_v2.visual_features_032(observation_id,run_id,basis,patch_rgb,nearest_prior_observation_id,nearest_prior_distance) select saved.id,$1::uuid,$12::text,$13::real[],$14::bigint,$15::real from saved returning observation_id) select saved.id,saved.captured_at from saved join codes on codes.observation_id=saved.id";
   const saved=await sql.unsafe(insert,[RUN,v.visual_basis,v.captured_at,v.source,
-   JSON.stringify(v.eye_pose),v.scene_state_digest,v.rgb_jpeg_sha256,
+   JSON.stringify(provenancePose),v.scene_state_digest,v.rgb_jpeg_sha256,
    v.rgb48_png_b64,v.block_count,v.rgb_perceptual_hash_64,v.rgb_jpeg_b64,
    v.rgb48_patch_basis,array48,nearestId,nearestDistance]);
   if(!saved.length)return reply(200,{status:'duplicate_or_rate_limited',no_new_memory:true});
