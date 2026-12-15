@@ -57,6 +57,11 @@ def main():
   assert after["observations"]>=before["observations"]
   # One explicit capture request must never create a burst of artificial eye memories.
   assert after["observations"]<=before["observations"]+1, "Unexpected multiple eye memories"
+  # Capture outcomes must be internally consistent, even when rate limited.
+  if result["status"]=="provisional_original_eye_saved":
+    assert after["observations"]==before["observations"]+1, "Saved eye image not reflected in status"
+  else:
+    assert after["observations"]==before["observations"], "Unreported eye image appeared"
   if result["status"]=="provisional_original_eye_saved":
     assert int(result["observation_id"])>0
     assert result.get("checksum")
@@ -72,6 +77,10 @@ def main():
     "actual_eye_position":[eye["eye_x"],eye["eye_y"],eye["eye_z"]],
     "actual_eye_forward":[eye["forward_x"],eye["forward_y"],eye["forward_z"]],
     "original_head_pitch_radians":eye["head_pitch"],
+    "original_head_yaw_radians":eye["head_yaw"],
+    "original_head_roll_radians":eye["head_roll"],
+    "original_eye_quaternion":q,
+    "full_optical_pose_unit_quaternion_verified":True,
     "new_observation_id":result.get("observation_id"),
     "authentic_original_eye_source":True,
     "visitor_or_manual_motor_actions":0,
