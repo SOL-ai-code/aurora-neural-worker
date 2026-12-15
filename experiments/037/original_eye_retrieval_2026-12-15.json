@@ -1,0 +1,151 @@
+{
+  "experiment": "037",
+  "date": "2026-12-15",
+  "run": "bd873088-c812-4392-9098-ba608f3a338a",
+  "question": "Can a frozen, compact visual representation retrieve a previous authentic eye image at least as consistently as the raw sensory features, without using future images or object names?",
+  "method": {
+    "holdout_type": "chronological",
+    "model": "visual subspace 48 RGB patch means to at most 8 learned dimensions",
+    "control": "nearest neighbor in original 48D RGB patches; immediate-previous image",
+    "score": "64-bit full-image perceptual hash Hamming distance, never available to retrieval selection",
+    "historical_model_rule": "latest immutable snapshot trained strictly before each target eye observation",
+    "memory_candidate_rule": "only genuine original eye images captured before each target",
+    "no_pretrained_llm": true
+  },
+  "result": {
+    "status": "frozen_mental_image_retrieval_scored",
+    "trials": [
+      {
+        "test_eye_id": 7,
+        "previous_eye_id": 6,
+        "raw_phash_distance": 16,
+        "raw_48d_retrieval_id": 3,
+        "frozen_model_revision": 3,
+        "learned_phash_distance": 16,
+        "learned_8d_retrieval_id": 3,
+        "previous_eye_phash_distance": 22,
+        "weights_trained_through_eye_id": 6
+      },
+      {
+        "test_eye_id": 8,
+        "previous_eye_id": 7,
+        "raw_phash_distance": 21,
+        "raw_48d_retrieval_id": 6,
+        "frozen_model_revision": 4,
+        "learned_phash_distance": 21,
+        "learned_8d_retrieval_id": 6,
+        "previous_eye_phash_distance": 19,
+        "weights_trained_through_eye_id": 7
+      },
+      {
+        "test_eye_id": 9,
+        "previous_eye_id": 8,
+        "raw_phash_distance": 9,
+        "raw_48d_retrieval_id": 5,
+        "frozen_model_revision": 4,
+        "learned_phash_distance": 9,
+        "learned_8d_retrieval_id": 5,
+        "previous_eye_phash_distance": 53,
+        "weights_trained_through_eye_id": 7
+      },
+      {
+        "test_eye_id": 10,
+        "previous_eye_id": 9,
+        "raw_phash_distance": 16,
+        "raw_48d_retrieval_id": 9,
+        "frozen_model_revision": 5,
+        "learned_phash_distance": 16,
+        "learned_8d_retrieval_id": 9,
+        "previous_eye_phash_distance": 16,
+        "weights_trained_through_eye_id": 9
+      },
+      {
+        "test_eye_id": 11,
+        "previous_eye_id": 10,
+        "raw_phash_distance": 21,
+        "raw_48d_retrieval_id": 5,
+        "frozen_model_revision": 6,
+        "learned_phash_distance": 21,
+        "learned_8d_retrieval_id": 5,
+        "previous_eye_phash_distance": 18,
+        "weights_trained_through_eye_id": 10
+      },
+      {
+        "test_eye_id": 12,
+        "previous_eye_id": 11,
+        "raw_phash_distance": 4,
+        "raw_48d_retrieval_id": 5,
+        "frozen_model_revision": 7,
+        "learned_phash_distance": 4,
+        "learned_8d_retrieval_id": 5,
+        "previous_eye_phash_distance": 25,
+        "weights_trained_through_eye_id": 11
+      },
+      {
+        "test_eye_id": 13,
+        "previous_eye_id": 12,
+        "raw_phash_distance": 0,
+        "raw_48d_retrieval_id": 3,
+        "frozen_model_revision": 8,
+        "learned_phash_distance": 0,
+        "learned_8d_retrieval_id": 3,
+        "previous_eye_phash_distance": 35,
+        "weights_trained_through_eye_id": 12
+      }
+    ],
+    "identity": "one_original_aurora",
+    "experiment": "037",
+    "pretrained_llm_used": false,
+    "chronological_holdouts": 7,
+    "mean_raw_48d_phash_distance": 12.428571,
+    "mean_learned_8d_phash_distance": 12.428571,
+    "autobiographical_memory_unchanged": true,
+    "learned_top1_agrees_with_raw_top1": 7,
+    "neural_motor_controller_unchanged": true,
+    "object_identity_recognition_proven": false,
+    "images_held_out_from_model_training": true,
+    "perceptual_hash_not_used_in_retrieval": true,
+    "mean_immediate_previous_phash_distance": 26.857143,
+    "true_future_movement_prediction_proven": false,
+    "native_language_uses_recalled_eye_memory": false,
+    "visual_knowledge_changes_original_thinking": false
+  },
+  "latest_retrieval": {
+    "status": "provisional_vision_to_existing_episode_retrieval",
+    "experiment": "037",
+    "current_eye_id": 13,
+    "source_verified": true,
+    "temporal_link_basis": "independent_timestamps_only",
+    "frozen_model_revision": 8,
+    "retrieved_prior_eye_id": 3,
+    "retrieved_prior_motor_goal": "orient_to",
+    "retrieved_prior_motor_goal_id": 76,
+    "original_neural_weights_changed": false,
+    "retrieved_prior_neural_cycle_id": 425,
+    "visual_object_recognition_proven": false,
+    "native_language_generated_from_this": false,
+    "causal_link_to_native_executive_proven": false,
+    "seconds_between_prior_eye_and_motor_goal": 553.975548,
+    "seconds_between_prior_eye_and_neural_cycle": 13.786798,
+    "new_original_autobiographical_memory_created": false
+  },
+  "caveats": [
+    "Seven tests only, one original bedroom, often repeated views.",
+    "An 8-element latent vector has active rank 4-8 across historical snapshots.",
+    "Frozen latent retrieval exactly matched raw-patch retrieval but did not outperform it.",
+    "Perceptual hashes measure image similarity not object identities or learned causal semantics.",
+    "Retrieved prior motor goals are linked by temporal proximity, not proof that the image caused the action.",
+    "No native live-executive, native-language, or original autobiographical memory integration. Do not promote."
+  ],
+  "verified_grants": [
+    {
+      "grantee": "postgres",
+      "privilege_type": "EXECUTE"
+    },
+    {
+      "grantee": "postgres",
+      "privilege_type": "EXECUTE"
+    }
+  ],
+  "next_gate": "Larger diverse eye dataset; blinded image-to-object grounding, cross-modal neural alignment vs shuffle, pre-action visual prediction vs still-frame baseline, native language question answer from recalled experience. No promotion until independently passed."
+}
