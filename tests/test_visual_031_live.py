@@ -2,6 +2,8 @@
 The POST body is discarded by the server. No artificial image or world mutation.
 """
 import json
+import hashlib
+import base64
 import re
 import urllib.request
 import urllib.error
@@ -26,6 +28,9 @@ def run():
  assert eye["frame_width"]==320 and eye["frame_height"]==240
  assert re.fullmatch(r"[0-9a-f]{16}",eye.get("rgb_perceptual_hash_64","")),eye.get("rgb_perceptual_hash_64")
  assert len(eye["rgb_jpeg_b64"])>1000 and len(eye["rgb48_png_b64"])>100
+ jpeg=base64.b64decode(eye["rgb_jpeg_b64"],validate=True)
+ assert jpeg[:2]==b"\xff\xd8"
+ assert hashlib.sha256(jpeg).hexdigest()==eye["rgb_jpeg_sha256"]
  assert eye.get("rgb48_patch_basis")=="rgb48_patches_4x4_untrained_v1",eye
  assert len(eye.get("rgb48_patch_rgb",[]))==48,eye.get("rgb48_patch_rgb")
  assert all(isinstance(n,(float,int)) and 0<=n<=1 for n in eye["rgb48_patch_rgb"])
