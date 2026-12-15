@@ -19,6 +19,7 @@ import json
 import os
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
 from fastapi import FastAPI, HTTPException
@@ -35,6 +36,74 @@ lock = threading.Lock()
 cached = None
 cached_mono = 0.0
 failures = 0
+# One browser in ONE rendering thread: retain original 3D room and avatar
+# between event-triggered camera requests. No second Aurora or new brain.
+eye_executor=ThreadPoolExecutor(max_workers=1,thread_name_prefix="OriginalEyeCamera")
+_page_pw=None
+_page_browser=None
+_page=None
+_page_errors=[]
+
+def _close_visual_page():
+    global _page_pw,_page_browser,_page
+    try:
+        if _page is not None: _page.close()
+    except Exception: pass
+    try:
+        if _page_browser is not None: _page_browser.close()
+    except Exception: pass
+    try:
+        if _page_pw is not None: _page_pw.stop()
+    except Exception: pass
+    _page_pw=None
+    _page_browser=None
+    _page=None
+
+def _original_live_page():
+    global _page_pw,_page_browser,_page
+    if _page is not None:
+        try:
+            if _page.evaluate("() => window.__aurora_visual_lab_030?.runId")==RUN:
+                return _page
+        except Exception:
+            _close_visual_page()
+    _page_pw=sync_playwright().start()
+    try:
+        _page_browser=_page_pw.chromium.launch(
+            headless=True,
+            args=["--no-sandbox","--disable-gpu-sandbox","--enable-webgl",
+                  "--use-gl=angle","--use-angle=swiftshader",
+                  "--disable-web-security"])
+        _page=_page_browser.new_page(viewport={"width":1080,"height":850},
+                                    device_scale_factor=1)
+        _page.on("pageerror",lambda err:_page_errors.append(str(err)))
+        _page.goto(VIEWER,wait_until="domcontentloaded",timeout=60000)
+        _page.wait_for_function("""
+          () => {
+            const lab=window.__aurora_visual_lab_030;
+            const body=document.getElementById('autonomyStatus');
+            const objects=document.getElementById('count');
+            return lab && lab.runId==='bd873088-c812-4392-9098-ba608f3a338a'
+              && lab.source==='original_aurora_v2_world'
+              && lab.list().length>=18
+              && body?.textContent?.startsWith('Original Aurora')
+              && objects?.textContent?.includes('saved objects represented in 3D');
+          }""",timeout=60000)
+        _page.wait_for_function(
+          "() => document.getElementById('modelStatus')?.textContent?.includes('skinned GLB body active')",
+          timeout=60000)
+        return _page
+    except Exception:
+        _close_visual_page()
+        raise
+
+# Pre-load the real original Three.js visual world when service starts.
+# This is NOT periodic storage: images are still rendered/saved only for
+# actual selected motor/sensory events.
+@app.on_event("startup")
+def warm_original_visual_world():
+    eye_executor.submit(_original_live_page)
+
 
 
 def _capture(target_id: str | None = None, expected_pose: dict | None = None) -> dict:
@@ -54,32 +123,10 @@ def _capture(target_id: str | None = None, expected_pose: dict | None = None) ->
                 math.isfinite(float(rot["yaw"]))):
             raise RuntimeError("Missing authoritative original body heading")
         expected_pose = {"x": pos["x"], "y": pos["y"], "yaw": rot["yaw"]}
-    with sync_playwright() as pw:
-        browser = pw.chromium.launch(
-            headless=True,
-            args=["--no-sandbox", "--disable-gpu-sandbox", "--enable-webgl",
-                  "--use-gl=angle", "--use-angle=swiftshader",
-                  "--disable-web-security"])
-        try:
-            page = browser.new_page(viewport={"width": 1080, "height": 850},
-                                    device_scale_factor=1)
-            errors = []
-            page.on("pageerror", lambda err: errors.append(str(err)))
-            page.goto(VIEWER, wait_until="domcontentloaded", timeout=60000)
-            page.wait_for_function(
-                """() => {
-                   const lab=window.__aurora_visual_lab_030;
-                   const body=document.getElementById('autonomyStatus');
-                   const objects=document.getElementById('count');
-                   return lab && lab.runId==='bd873088-c812-4392-9098-ba608f3a338a'
-                     && lab.source==='original_aurora_v2_world'
-                     && lab.list().length>=18
-                     && body?.textContent?.startsWith('Original Aurora')
-                     && objects?.textContent?.includes('saved objects represented in 3D');
-                }""", timeout=60000)
-            page.wait_for_function(
-                "() => document.getElementById('modelStatus')?.textContent?.includes('skinned GLB body active')",
-                timeout=60000)
+    page = _original_live_page()
+    _page_errors.clear()
+    errors = _page_errors
+    try:
             frame = page.evaluate(
                 "() => window.__aurora_visual_lab_030.captureEye()")
             if expected_pose is None:
@@ -216,8 +263,14 @@ def _capture(target_id: str | None = None, expected_pose: dict | None = None) ->
                 "room_or_motor_state_modified":False,
                 "original_neural_motor_target_probe":probe,
             }
-        finally:
-            browser.close()
+    except Exception:
+        # Preserve an otherwise healthy world across a transient motor-pose
+        # change; discard/reinitialize only if the browser context broke.
+        try:
+            page.evaluate("() => window.__aurora_visual_lab_030?.runId")
+        except Exception:
+            _close_visual_page()
+        raise
 
 
 @app.get("/health")
@@ -236,7 +289,9 @@ def capture():
     # A lock prevents parallel Chromium sessions from racing for the same eye.
     with lock:
         try:
-            result=_capture()
+            # Execute all Playwright operations in its owning browser thread.
+            # The original camera stays warm, but pixels are NEVER cached.
+            result=eye_executor.submit(_capture).result(timeout=175)
             cached=result
             cached_mono=time.monotonic()
             return {**result,"cached":False}
