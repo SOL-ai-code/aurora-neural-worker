@@ -127,6 +127,39 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
       observing=false;button.disabled=false;
     }
   }
+  // Experiment 033: read-only quality check for ORIGINAL motor-selected gaze.
+  // This does not move her camera or assign any attention target. Evaluation
+  // metadata NEVER becomes part of neural sensory input or her memory.
+  function inspectWorldPoint(point){
+    if(!Array.isArray(point)||point.length!==3||
+       !point.every(Number.isFinite))throw new Error('Invalid 3D gaze probe');
+    avatarRig.root.updateMatrixWorld(true);
+    setPose();
+    const targetPoint=new T.Vector3(...point);
+    const ray=targetPoint.clone().sub(camera.position);
+    const distance=ray.length();
+    if(distance<.02)throw new Error('Probe too near eye');
+    const direction=new T.Vector3(0,0,-1)
+      .applyQuaternion(camera.quaternion).normalize();
+    const alignment=T.MathUtils.clamp(direction.dot(ray.normalize()),-1,1);
+    const projected=targetPoint.clone().project(camera);
+    const inFrustum=projected.x>=-1&&projected.x<=1&&
+      projected.y>=-1&&projected.y<=1&&
+      projected.z>=-1&&projected.z<=1;
+    return {
+      source:'same_original_aurora_head_eye_camera',
+      eye_position:camera.position.toArray(),
+      eye_forward:direction.toArray(),
+      viewing_angle_deg:Number((Math.acos(alignment)*180/Math.PI).toFixed(3)),
+      normalized_screen_point:[Number(projected.x.toFixed(4)),
+        Number(projected.y.toFixed(4))],
+      target_distance_m:Number(distance.toFixed(3)),
+      point_in_camera_frustum:inFrustum,
+      occlusion_tested:false,
+      model_recognized_object:false,
+      viewer_or_body_motor_commands:0
+    };
+  }
   // EXPERIMENT 030 ONLY: Counterfactual lab optics, never Aurora's body.
   // This renders the exact same real THREE.Scene and saved objects; the lab
   // camera is varied to create held-out viewpoints for learning experiments.
@@ -169,5 +202,5 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
       source:'actual rendered 3D Aurora bedroom',
       learning_claim:'none: additional scene-specific training and persistence are required'};
   }
-  return {capture,captureLaboratoryView,toggleAuto,update,observe,summary};
+  return {capture,inspectWorldPoint,captureLaboratoryView,toggleAuto,update,observe,summary};
 }
