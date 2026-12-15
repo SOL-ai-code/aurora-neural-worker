@@ -478,7 +478,9 @@ function loop(now){
   controls.target.add(shift);camera.position.add(shift);
   controls.update();
  }
- renderer.render(scene,camera);
+ // No second full-screen spectator render in server-side eye lab.
+ // The original head-anchored retina still renders genuine room pixels.
+ if(!retinaLabRenderer)renderer.render(scene,camera);
  eyeSensor.update(now);
 }
 requestAnimationFrame(loop);
