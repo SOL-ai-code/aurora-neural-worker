@@ -58,10 +58,28 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
     }
     ctx.putImageData(image,0,0);
     const jpeg=canvas.toDataURL('image/jpeg',.79);
+    // 036: Preserve the FULL actual optical pose, not just the body's
+    // horizontal position/heading. The articulated head can pitch/yaw
+    // independently: two frames at the same body pose may see different
+    // parts of the room. This sensor reads bones; it never commands them.
+    const p3 = camera.position;
+    const q3 = camera.getWorldQuaternion(new T.Quaternion());
+    const dir = new T.Vector3(0,0,-1).applyQuaternion(q3).normalize();
+    const up = new T.Vector3(0,1,0).applyQuaternion(q3).normalize();
+    const round=(v)=>Number(v.toFixed(6));
     const pose={
       x:Number(avatarRig.root.position.x.toFixed(3)),
       z:Number(avatarRig.root.position.z.toFixed(3)),
-      yaw:Number(avatarRig.root.rotation.y.toFixed(3))
+      yaw:Number(avatarRig.root.rotation.y.toFixed(3)),
+      optical_pose_version:'original_articulated_head_eye_036_v1',
+      eye_x:round(p3.x), eye_y:round(p3.y), eye_z:round(p3.z),
+      forward_x:round(dir.x), forward_y:round(dir.y),
+      forward_z:round(dir.z),
+      up_x:round(up.x), up_y:round(up.y), up_z:round(up.z),
+      head_pitch:round(avatarRig.head.rotation.x),
+      head_yaw:round(avatarRig.head.rotation.y),
+      head_roll:round(avatarRig.head.rotation.z),
+      eye_quaternion:[round(q3.x),round(q3.y),round(q3.z),round(q3.w)]
     };
     previous=latest;latest={jpeg,pose,createdAt:new Date().toISOString(),encoded:null};
     history.push(latest);
