@@ -131,7 +131,7 @@ Deno.serve(async(req:Request)=>{
       prior_eye_memory_id:retrieval?.nearest_prior_observation_id??null,
       visual_patch_distance:retrieval?.euclidean_rgb_patch_distance??null,
       learned_semantic_object_identity:false,
-      occlusion_tested:false,neural_object_recognition_proven:false,
+      occlusion_tested:probe.occlusion_tested===true,neural_object_recognition_proven:false,
       visual_model_promoted:false,original_memory_modified:false,
       motor_decisions_modified:false});
  }catch(e){
