@@ -94,5 +94,32 @@
     "pretrained_llm_used": false
   },
   "existing_code": "tests/aurora_043_original_action_eye_pair.py",
-  "next_gate": "Collect at least two more successful full original action-eye workflows with diverse camera views; then train only an isolated original compact motion predictor, with prospective holdout and shuffled-action controls before any neural executive integration."
+  "next_gate": "Collect at least two more successful full original action-eye workflows with diverse camera views; then train only an isolated original compact motion predictor, with prospective holdout and shuffled-action controls before any neural executive integration.",
+  "post_pair_visual_learning": {
+    "model_revision_before": 15,
+    "model_revision_after": 16,
+    "learned_from_original_eye_images_only": true,
+    "original_eye_images_available": 25,
+    "visual_model_source_observation_count": 24,
+    "visual_input_channels": 48,
+    "latent_dimensions": 8,
+    "learned_weights": 384,
+    "immutable_snapshot_created": true,
+    "heldout_frames_tested_before_new_revision": [
+      24,
+      25
+    ],
+    "latest_frozen_revision_tested": 15,
+    "heldout_reconstruction_mse_average": 0.00183980330309356,
+    "unchanged_previous_image_mse_average": 0.0144822332823298,
+    "heldout_wins_vs_previous_image": 2,
+    "heldout_wins_vs_training_mean": 2,
+    "future_action_image_prediction_demonstrated": false,
+    "visual_object_recognition_demonstrated": false,
+    "original_neural_controller_modified": false,
+    "original_autobiography_modified": false,
+    "native_language_model_modified": false,
+    "model_promoted_to_original_executive": false
+  },
+  "qualification_note": "The camera's forward vector changed by 0.400 rad, while native body yaw was unchanged and head pitch changed 0.400 rad; therefore visual change cannot be attributed solely to translation from walk_to. The eye pair itself is genuine."
 }
