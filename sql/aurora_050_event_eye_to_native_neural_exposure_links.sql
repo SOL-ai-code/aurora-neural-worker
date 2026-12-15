@@ -83,7 +83,18 @@ BEGIN
    'aurora034_temporal_original_eye_v1',true,false,
    'verified_action_event_and_exposure_neural_050',
    a.id,v_event_lag)
- ON CONFLICT(observation_id) DO NOTHING;
+ ON CONFLICT(observation_id) DO UPDATE SET
+   neural_cycle_id=EXCLUDED.neural_cycle_id,
+   motor_goal_id=EXCLUDED.motor_goal_id,
+   neural_offset_seconds=EXCLUDED.neural_offset_seconds,
+   motor_offset_seconds=EXCLUDED.motor_offset_seconds,
+   eye_yaw_radians=EXCLUDED.eye_yaw_radians,
+   motor_goal=EXCLUDED.motor_goal,
+   joined_by=EXCLUDED.joined_by,
+   triggering_action_id=EXCLUDED.triggering_action_id,
+   triggering_action_to_exposure_seconds=EXCLUDED.triggering_action_to_exposure_seconds
+ WHERE visual_neural_links_034.joined_by='independent_timestamps_only'
+   AND visual_neural_links_034.triggering_action_id IS NULL;
  GET DIAGNOSTICS v_count=ROW_COUNT;
  RETURN jsonb_build_object(
    'status',CASE WHEN v_count=1 THEN 'linked_genuine_original_neural_eye' ELSE 'already_linked' END,
@@ -130,3 +141,8 @@ FROM aurora_v2.visual_observations_031
 WHERE run_id='bd873088-c812-4392-9098-ba608f3a338a'::uuid
  AND eye_pose->>'visual_capture_trigger'='verified_original_native_motor_event'
 ORDER BY id;
+
+-- Superseded hourly temporal inference is unsafe for new event-driven eyes:
+-- the exact action event plus exposure-time native cycle is now paired on INSERT.
+-- Disable the former periodic association job; continue ordinary native heartbeats.
+SELECT cron.alter_job(6, active:=false);
