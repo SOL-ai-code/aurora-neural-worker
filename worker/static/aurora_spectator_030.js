@@ -222,21 +222,46 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
   // At 2-second original neural cadence the normal spectator interpolation
   // is too slow to serve as a faithful camera exposure.
   async function syncOriginalSavedBodyPose(){
-    await bodyPoll();
-    await roomPoll();
-    if(!positionReady)throw new Error('Original body authority unavailable');
-    avatar.position.x=destination.x;
-    avatar.position.z=destination.z;
-    avatar.rotation.y=heading;
+    // One authoritative motor READ, then one local, read-only 3D snapshot.
+    // Do not separately read the body afterward: at a 2-second heartbeat
+    // Aurora may already have chosen another motor goal. That does not
+    // invalidate the true earlier saved pose represented in this photograph.
+    const response=await fetch(BODY,{cache:'no-store'});
+    if(!response.ok)throw new Error('Original motor authority HTTP '+response.status);
+    const data=await response.json();
+    verify(data,'Original eye snapshot');
+    if(data.read_only!==true ||
+       data.avatar_motion_authority!=='original_supabase_motor_records_only')
+       throw new Error('Camera authority source is not read-only');
+    const p=data.run?.avatar_position;
+    const roomX=safeNum(p?.x),roomY=safeNum(p?.y);
+    const yaw=safeNum(data.run?.avatar_orientation?.yaw);
+    if(roomX===null||roomY===null||yaw===null||
+       roomX<0||roomX>26||roomY<0||roomY>18||Math.abs(yaw)>360)
+       throw new Error('Original native motor pose invalid');
+    const physicalX=clamp(roomX*gridMetres,.23,roomWidth-.23);
+    const physicalZ=clamp(roomY*gridMetres,.23,roomDepth-.23);
+    const originalHeading=originalMotorBearingToThreeYaw(yaw);
+    destination.set(physicalX,0,physicalZ);
+    heading=originalHeading;positionReady=true;
+    avatar.position.x=physicalX;
+    avatar.position.z=physicalZ;
+    avatar.rotation.y=originalHeading;
+    actualJoints=Array.isArray(data.joints)?data.joints:[];
+    lastMotor=data.latest_motor_actions?.[0]||null;
+    tick=data.run?.tick;
     avatarRig.setWalkCycle(gait,false);
+    await roomPoll();
     for(const item of getObjects()){
       const goal=objectDestinations.get(item.id);
-      if(goal && item.mesh.parent===scene) item.mesh.position.copy(goal);
+      if(goal && item.mesh.parent===scene)item.mesh.position.copy(goal);
     }
     tickFrame(0);
     avatarRig.root.updateMatrixWorld(true);
     return {run_id:RUN,source:'original_supabase_motor_records_only',
-      motor_tick:tick, body_x:avatar.position.x,body_z:avatar.position.z,
+      motor_tick:tick,original_world_grid_x:roomX,original_world_grid_y:roomY,
+      original_world_yaw_degrees:yaw,
+      body_x:avatar.position.x,body_z:avatar.position.z,
       body_yaw:avatar.rotation.y,renderer_only:true,motor_commands_issued:0};
   }
   function start(){
