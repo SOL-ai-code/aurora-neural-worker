@@ -34,7 +34,7 @@ Deno.serve(async(req:Request)=>{
   const latest=await sql.unsafe('select captured_at,scene_sha256,image_phash_64,eye_pose from aurora_v2.visual_observations_031 where run_id=$1::uuid order by stored_at desc limit 1',[RUN]);
   if(latest.length&&Date.now()-new Date(latest[0].captured_at).getTime()<240000)
    return reply(200,{status:'rate_limited',no_new_memory:true});
-  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),55000);
+  const stop=new AbortController(),timer=setTimeout(()=>stop.abort(),110000);
   let response:Response;
   try{response=await fetch(SENSOR,{signal:stop.signal,cache:'no-store'})}
   finally{clearTimeout(timer)}
@@ -52,6 +52,10 @@ Deno.serve(async(req:Request)=>{
   if(!/^[a-f0-9]{64}$/.test(v.rgb_jpeg_sha256)
    ||!/^[a-f0-9]{64}$/.test(v.scene_state_digest)
    ||!/^[0-9a-f]{16}$/.test(v.rgb_perceptual_hash_64||'')
+   ||v.rgb48_patch_basis!=='rgb48_patches_4x4_untrained_v1'
+   ||!Array.isArray(v.rgb48_patch_rgb)
+   ||v.rgb48_patch_rgb.length!==48
+   ||v.rgb48_patch_rgb.some((n:unknown)=>typeof n!=='number'||!Number.isFinite(n)||n<0||n>1)
    ||typeof v.rgb_jpeg_b64!=='string'||typeof v.rgb48_png_b64!=='string'
    ||!v.eye_pose||!Number.isFinite(v.eye_pose.x)
    ||!Number.isFinite(v.eye_pose.z)||!Number.isFinite(v.eye_pose.yaw))
@@ -81,14 +85,40 @@ Deno.serve(async(req:Request)=>{
        new_memory_created:false,original_neural_weights_changed:false});
    }
   }
-  const insert='insert into aurora_v2.visual_observations_031 (run_id,basis,captured_at,source,eye_pose,scene_sha256,rgb_jpeg_sha256,rgb48_png_base64,block_count,image_phash_64) select $1::uuid,$2::text,$3::timestamptz,$4::text,$5::jsonb,$6::text,$7::text,$8::text,$9::int,$10::char(16) where not exists(select 1 from aurora_v2.visual_observations_031 where run_id=$1::uuid and stored_at>now()-interval \'4 minutes\') on conflict(run_id,rgb_jpeg_sha256) do nothing returning id,captured_at';
+  // 48 RGB patch means are an UNTRAINED sensory compression, not a learned
+  // mental image. The source image remains private and version-identified.
+  const candidates=await sql.unsafe(
+    'select observation_id,patch_rgb from aurora_v2.visual_features_032 where run_id=$1::uuid order by created_at desc limit 32',[RUN]);
+  let nearestId:null|string=null,nearestDistance:null|number=null;
+  for(const candidate of candidates){
+    let prior:number[];
+    if(Array.isArray(candidate.patch_rgb))prior=candidate.patch_rgb.map(Number);
+    else if(typeof candidate.patch_rgb==='string')
+      prior=candidate.patch_rgb.replace(/^[{]|[}]$/g,'').split(',').map(Number);
+    else continue;
+    if(prior.length!==48||prior.some(n=>!Number.isFinite(n)))continue;
+    const distance=Math.sqrt(prior.reduce(
+      (sum,n,i)=>sum+(n-v.rgb48_patch_rgb[i])**2,0));
+    if(nearestDistance===null||distance<nearestDistance){
+      nearestDistance=distance;
+      nearestId=String(candidate.observation_id);
+    }
+  }
+  const array48='{'+v.rgb48_patch_rgb.map((n:number)=>n.toFixed(6)).join(',')+'}';
+  // Atomic: never create a visual memory whose compact code failed to save.
+  const insert="with saved as (insert into aurora_v2.visual_observations_031 (run_id,basis,captured_at,source,eye_pose,scene_sha256,rgb_jpeg_sha256,rgb48_png_base64,block_count,image_phash_64,rgb320_jpeg_base64) select $1::uuid,$2::text,$3::timestamptz,$4::text,$5::jsonb,$6::text,$7::text,$8::text,$9::int,$10::char(16),$11::text where not exists(select 1 from aurora_v2.visual_observations_031 where run_id=$1::uuid and stored_at>now()-interval '4 minutes') on conflict(run_id,rgb_jpeg_sha256) do nothing returning id,captured_at), codes as (insert into aurora_v2.visual_features_032(observation_id,run_id,basis,patch_rgb,nearest_prior_observation_id,nearest_prior_distance) select saved.id,$1::uuid,$12::text,$13::real[],$14::bigint,$15::real from saved returning observation_id) select saved.id,saved.captured_at from saved join codes on codes.observation_id=saved.id";
   const saved=await sql.unsafe(insert,[RUN,v.visual_basis,v.captured_at,v.source,
-   JSON.stringify(v.eye_pose),v.scene_state_digest,v.rgb_jpeg_sha256,v.rgb48_png_b64,v.block_count,v.rgb_perceptual_hash_64]);
+   JSON.stringify(v.eye_pose),v.scene_state_digest,v.rgb_jpeg_sha256,
+   v.rgb48_png_b64,v.block_count,v.rgb_perceptual_hash_64,v.rgb_jpeg_b64,
+   v.rgb48_patch_basis,array48,nearestId,nearestDistance]);
   if(!saved.length)return reply(200,{status:'duplicate_or_rate_limited',no_new_memory:true});
   return reply(200,{status:'provisional_original_eye_saved',
    observation_id:String(saved[0].id),captured_at:saved[0].captured_at,
    checksum:v.rgb_jpeg_sha256,visual_basis:v.visual_basis,
-   storage:'private_48x48_original_eye_pixel_memory',
+   storage:'private_original_full_320x240_rgb_and_48x48_thumbnail',
+   untrained_sensory_code_dimensions:48,
+   nearest_prior_observation_id:nearestId,
+   nearest_prior_visual_distance:nearestDistance,
    original_neural_weights_changed:false,original_motor_state_changed:false,
    no_external_pretrained_llm:true,recognized_objects_validated:false});
  }catch(e){
