@@ -42,3 +42,32 @@ does not warrant promotion.
 - Sensor: worker/visual_sensor_031.py
 - Prior findings: experiments/042/body_authority_eye_sync_2026-12-15.json
 - All original images and image vectors remain outside this repository.
+
+
+## Experiment 044 — single-action replication and cooldown correction
+
+The initial replication run https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49560753865
+correctly rejected original neural action 309 as an incomplete optical pair:
+pre-action image 20 was authentic, but the second capture was requested before
+the existing four-minute image-ingestion interval had elapsed. No second eye
+frame existed, so the attempt must not be counted as learning evidence.
+The failed run and original neural action provenance are archived at
+experiments/044/rate_limit_rejected_action_309_2026-12-15.json.
+
+The revised bounded one-shot script requires at least 260 seconds between
+accepted original eye images (240-second persisted minimum plus margin).
+Throughout the interval, the run repeatedly verifies that original Aurora's
+neural action ID and authoritative body position/heading have not changed.
+Any new movement aborts the pair instead of silently attributing a later image
+to the wrong action. The revision also records the actual head-eye translation,
+forward viewing-direction rotation, head pitch delta, and motor-authority yaw
+change alongside the prospective unchanged-image baseline.
+
+Second experiment run: https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49561888042
+
+Five genuine isolated pairs are only a minimal **shadow feasibility gate**, not a
+claim of robust generalization. A much larger diverse prospective collection,
+including more than repeated orientations toward the same room features, is
+needed before interpreting any learned predictor as sensorimotor understanding.
+Keep every original neural weight, autobiographical record and native language
+system unchanged unless a separate independently validated promotion gate passes.
