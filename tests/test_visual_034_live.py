@@ -30,6 +30,9 @@ def main():
         assert after["matched_original_motor_eye_events"]>=prev["matched_original_motor_eye_events"]+1
         assert now["motor_decisions_modified"] is False
         assert now["neural_object_recognition_proven"] is False
+        assert isinstance(now.get("target_center_unobstructed"),bool),now
+        assert now.get("learned_semantic_object_identity") is False,now
+        assert now.get("prior_eye_memory_id") is not None,now
         print("VERIFIED_NEURAL_ACTION_TO_TRUE_EYE_IMAGE",json.dumps(now,sort_keys=True))
     else:
         print("NO_VALID_NEURAL_EYE_ASSOCIATION_YET",json.dumps(now,sort_keys=True))
