@@ -427,7 +427,7 @@ spectator.start();
 function setEyes(){
  viewMode='eye';focusMode='eyes';controls.enabled=false;
  byId('eye').classList.add('on');byId('orbit').classList.remove('on');
- msg('Observing the actual 3D view from Aurora’s eyes; her visual model has limited recognition');
+ msg('Actual head-eye view of Aurora’s 3D room. Visual feedback is NOT yet connected to her neural decision system.');
 }
 function setThird(){
  viewMode='third';focusMode='body';controls.enabled=true;
