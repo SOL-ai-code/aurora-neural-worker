@@ -27,6 +27,10 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
     if(onStatus)onStatus(text);
   }
   function setPose(){
+    // Ensure all parent, root, and articulated bone transforms are current
+    // BEFORE computing the eye's world-space position and orientation.
+    // This changes sensor timing only; it never sets any motor target.
+    avatarRig.root.updateWorldMatrix(true,true);
     const eye=avatarRig.head.localToWorld((avatarRig.eyeOffset || new T.Vector3(0,.115,-.192)).clone());
     const orientation=new T.Quaternion();
     avatarRig.head.getWorldQuaternion(orientation);
@@ -39,7 +43,6 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
   function capture(){
     if(!renderer.getContext())return null;
     setPose();
-    avatarRig.root.updateMatrixWorld(true);
     // Render to a dedicated target rather than screen/backbuffer. Screenshot
     // is not dependent on mobile preserveDrawingBuffer or UI overlays.
     const previousTarget=renderer.getRenderTarget();
