@@ -140,6 +140,37 @@ def _capture(target_id: str | None = None, expected_pose: dict | None = None) ->
     _page_errors.clear()
     errors = _page_errors
     try:
+            if target_id is None:
+                # A 2-second original neural action cadence is faster than
+                # normal spectator mesh interpolation. Settle ONLY the
+                # private read-only renderer to Aurora's CURRENT saved
+                # original motor pose. This does NOT actuate her real body.
+                for _ in range(3):
+                    snapshot=page.evaluate(
+                        "async () => window.__aurora_visual_lab_030.syncOriginalSavedBodyPose()")
+                    if (snapshot.get("run_id")!=RUN or
+                        snapshot.get("source")!="original_supabase_motor_records_only" or
+                        snapshot.get("renderer_only") is not True or
+                        snapshot.get("motor_commands_issued")!=0):
+                        raise RuntimeError("Renderer snapshot lacks original motor provenance")
+                    authority_before=_read_original_body()
+                    original_run=authority_before.get("run") or {}
+                    pos=original_run.get("avatar_position") or {}
+                    rot=original_run.get("avatar_orientation") or {}
+                    if not all(isinstance(pos.get(k),(int,float)) for k in ("x","y")):
+                        raise RuntimeError("Original motor position unavailable at exposure")
+                    expected_pose={"x":pos["x"],"y":pos["y"],"yaw":rot["yaw"]}
+                    ex=float(pos["x"])*.25
+                    ez=float(pos["y"])*.25
+                    eyaw=-math.pi/2-math.radians(float(rot["yaw"]))
+                    mismatch=math.hypot(snapshot["body_x"]-ex,snapshot["body_z"]-ez)
+                    yaw_error=abs(math.atan2(
+                        math.sin(snapshot["body_yaw"]-eyaw),
+                        math.cos(snapshot["body_yaw"]-eyaw)))
+                    if mismatch<.04 and yaw_error<.06:
+                        break
+                else:
+                    raise RuntimeError("Original saved motor state changed during read-only eye snapshot")
             frame = page.evaluate(
                 "() => window.__aurora_visual_lab_030.captureEye()")
             if expected_pose is None:
@@ -261,6 +292,7 @@ def _capture(target_id: str | None = None, expected_pose: dict | None = None) ->
                 "motor_authority_yaw_tolerance_radians":0.06,
                 "motor_authority_before_after_stable":authority_before is None or authority_after is not None,
                 "sensor_pose_sync_version":"original_body_authority_settled_v042",
+                "event_frame_rendered_from_original_saved_pose":target_id is None,
                 "scene_state_digest":scene_digest,
                 "block_count":len(scene["blocks"]),
                 "frame_width":320,"frame_height":240,
