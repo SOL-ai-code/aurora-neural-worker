@@ -294,6 +294,14 @@ def aurora_gltf_build_diagnostics():
             "source":"Aurora original, skinned 3D body asset; no second AI"}
 
 
+@app.get("/world3d/pose033.mjs")
+def aurora_original_neural_body_pose_033():
+    """Read-only mapping of original Aurora's motor bearings into the world."""
+    path = Path(__file__).resolve().parent / "static" / "aurora_body_pose_033.mjs"
+    return Response(path.read_text(encoding="utf-8"), media_type="application/javascript",
+                    headers={"Cache-Control":"no-store", "X-Content-Type-Options":"nosniff"})
+
+
 @app.get("/world3d/model.js")
 def aurora_skinned_model_controller():
     """GLB loader for Aurora's original 3D bedroom."""
