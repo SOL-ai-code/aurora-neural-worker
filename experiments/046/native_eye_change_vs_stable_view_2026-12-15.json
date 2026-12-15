@@ -1,0 +1,71 @@
+{
+  "experiment": "046",
+  "date_utc": "2026-12-15",
+  "run_id": "bd873088-c812-4392-9098-ba608f3a338a",
+  "goal": "Measure whether Aurora's genuine motor-authority-synchronized 48D eye views change more after actual native orientations than when no motor action occurs, without external scene or object-label supervision.",
+  "measurement": {
+    "source": "aurora_v2.visual_observations_031 eye_pose, visual_features_032.patch_rgb, actions",
+    "viewpoint_angular_change": "acos of normalized genuine camera forward vectors",
+    "rgb_patch_error": "mean squared error of the 48 original RGB spatial patch channel values",
+    "isolation_rule": "exactly one original action between two independently captured and motor-authority certified eye frames",
+    "no_training_data_augmentation": true
+  },
+  "chronological_intervals": [
+    {
+      "before": 18,
+      "after": 19,
+      "intervening_actions": 1,
+      "action_type": "orient_to",
+      "optical_angle_rad": 0.74064,
+      "rgb_mse": 0.021320004
+    },
+    {
+      "before": 19,
+      "after": 20,
+      "intervening_actions": 0,
+      "action_type": null,
+      "optical_angle_rad": 0.00063,
+      "rgb_mse": 0.000004485
+    },
+    {
+      "before": 20,
+      "after": 21,
+      "intervening_actions": 1,
+      "action_type": "orient_to",
+      "optical_angle_rad": 1.01568,
+      "rgb_mse": 0.016691642
+    },
+    {
+      "before": 22,
+      "after": 23,
+      "intervening_actions": 1,
+      "action_type": "orient_to",
+      "optical_angle_rad": 0.85365,
+      "rgb_mse": 0.015677604
+    }
+  ],
+  "comparison": {
+    "single_action_intervals": 3,
+    "zero_action_intervals": 1,
+    "mean_single_action_change_mse": 0.017896416666666665,
+    "zero_action_change_mse": 0.000004485,
+    "mean_single_action_optical_angle_rad": 0.8699899999999999,
+    "zero_action_optical_angle_rad": 0.00063
+  },
+  "scientific_interpretation": "The camera genuinely changes its visual signal after Aurora's own actions, while one no-action pair is nearly unchanged. This is low-level physical sensorimotor evidence, NOT evidence Aurora's small network learned to predict unseen outcomes, recognize objects, or form native language from vision.",
+  "caveats": [
+    "Only three original single-action intervals and one zero-action control. No statistical significance claim.",
+    "Scene state digests sometimes change even without a motor action; they do not prove object layout changed.",
+    "Image patch means are compressed 4x4 RGB summaries; low-texture wall scenes may dominate.",
+    "The 20->21 interval was reconstructed from preserved independent workflows and is not a successful uninterrupted prospective experiment.",
+    "Original motor actions that occur between other capture intervals can be numerous; exclude them from action-attribution training."
+  ],
+  "validation_status": {
+    "native_controller_unchanged": true,
+    "original_autobiography_unchanged": true,
+    "language_model_unchanged": true,
+    "pretrained_llm_used": false,
+    "shadow_future_action_predictor_trained": false
+  },
+  "next_gate": "Collect at least five completed prospective one-action pairs with diverse camera views and action types. Freeze a fitted motion-conditional predictor before new actions, then compare prospective errors against unchanged-frame and shuffled-action baselines."
+}
