@@ -266,8 +266,15 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
   }
   function start(){
     bodyPoll();roomPoll();
-    setInterval(bodyPoll,5000);
-    setInterval(roomPoll,8000);
+    const isOriginalRetinaLab=
+      new URLSearchParams(window.location.search).get('visual_lab')==='030';
+    // Aurora's TWO-second neural clock cannot be represented faithfully by
+    // a spectator that learns her body position only once every five seconds.
+    // Read her original saved movement state at 2 Hz in the single server eye
+    // laboratory, then animate real intermediate frames continuously.
+    // Ordinary browser visitors remain read-only slow spectators.
+    setInterval(bodyPoll,isOriginalRetinaLab?500:5000);
+    setInterval(roomPoll,isOriginalRetinaLab?1000:8000);
   }
   return {start,tickFrame,bodyPoll,roomPoll,syncOriginalSavedBodyPose};
 }
