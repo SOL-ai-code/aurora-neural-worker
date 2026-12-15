@@ -47,7 +47,10 @@ def main():
   for k in ("x","z","yaw"):
     assert isinstance(eye.get(k),(int,float)) and math.isfinite(eye[k]),(k,eye)
   root_eye_distance=math.hypot(eye["eye_x"]-eye["x"],eye["eye_z"]-eye["z"])
-  assert root_eye_distance<2.0,("Eye disconnected from avatar",root_eye_distance)
+  # Original articulations put the head-mounted eye about 0.13 m from the root.
+  # Reject gross camera detachment while tolerating realistic neck movement.
+  assert root_eye_distance<0.50,("Eye disconnected from avatar",root_eye_distance)
+  assert 0.75<eye["eye_y"]<2.25,("Implausible eye height",eye["eye_y"])
   direction=(eye["forward_x"]**2+eye["forward_y"]**2+
              eye["forward_z"]**2)**0.5
   assert abs(direction-1)<0.015,direction
