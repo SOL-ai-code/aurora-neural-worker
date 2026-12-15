@@ -309,6 +309,8 @@ if(new URLSearchParams(window.location.search).get('visual_lab')==='030'){
       const frame=eyeSensor.capture();
       return frame?{image:frame.jpeg,pose:frame.pose,createdAt:frame.createdAt}:null;
     },
+    retinalStatus:()=>eyeSensor.retinaStatus(),
+    retinalFrames:(afterSeq=0,limit=12)=>eyeSensor.retinaFrames(afterSeq,limit),
     // Only syncs the isolated renderer to Aurora's independently saved body
     // authority. No external user may choose a pose or issue a motor action.
     syncOriginalSavedBodyPose:()=>spectator.syncOriginalSavedBodyPose(),
@@ -366,6 +368,9 @@ if(new URLSearchParams(window.location.search).get('visual_lab')==='030'){
               pose:pos.toArray(),target:target.toArray()};
     }
   };
+  // The continuous eye runs ONLY in the original server-owned optical lab.
+  // Spectators' personal views do not affect Aurora's perception.
+  eyeSensor.startContinuousRetina();
 }
 loadSavedWorld().catch(e=>{
   byId('loading').style.display='none';
