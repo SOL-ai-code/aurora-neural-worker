@@ -139,6 +139,8 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
     const ray=targetPoint.clone().sub(camera.position);
     const distance=ray.length();
     if(distance<.02)throw new Error('Probe too near eye');
+    const planar=Math.hypot(ray.x,ray.z);
+    const requiredPitchDeg=Math.atan2(ray.y,Math.max(planar,.00001))*180/Math.PI;
     const direction=new T.Vector3(0,0,-1)
       .applyQuaternion(camera.quaternion).normalize();
     const alignment=T.MathUtils.clamp(direction.dot(ray.normalize()),-1,1);
@@ -154,6 +156,10 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
       normalized_screen_point:[Number(projected.x.toFixed(4)),
         Number(projected.y.toFixed(4))],
       target_distance_m:Number(distance.toFixed(3)),
+      required_gaze_elevation_deg:Number(requiredPitchDeg.toFixed(3)),
+      actual_bone_pitch_deg:Number((avatarRig.head.rotation.x*180/Math.PI).toFixed(3)),
+      limited_head_pitch_max_abs_deg:Number((.40*180/Math.PI).toFixed(3)),
+      vertical_fov_half_angle_deg:67/2,
       point_in_camera_frustum:inFrustum,
       occlusion_tested:false,
       model_recognized_object:false,
