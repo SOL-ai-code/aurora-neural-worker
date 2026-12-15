@@ -309,6 +309,15 @@ if(new URLSearchParams(window.location.search).get('visual_lab')==='030'){
       const frame=eyeSensor.capture();
       return frame?{image:frame.jpeg,pose:frame.pose,createdAt:frame.createdAt}:null;
     },
+    // Read-only optical alignment of an original motor-selected room
+    // object. Only used as experiment QA; never feeds a label to her brain.
+    inspectEyeTarget:(id)=>{
+      const item=objects.find(o=>o.id===id);
+      if(!item)throw new Error('Recorded motor target not in original world');
+      const center=item.mesh.getWorldPosition(new THREE.Vector3());
+      return {...eyeSensor.inspectWorldPoint(center.toArray()),
+        source_object_id_for_evaluation_only:id};
+    },
     captureRelocated:(id,angle,deltaX,deltaZ)=>{
       const o=objects.find(o=>o.id===id&&o.kind==='block');
       if(!o)throw new Error('Original room block unavailable');
