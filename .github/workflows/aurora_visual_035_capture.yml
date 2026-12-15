@@ -1,0 +1,28 @@
+name: Aurora 035 - capture genuine next eye before learning
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tests/test_visual_035_live.py'
+      - '.github/workflows/aurora_visual_035_capture.yml'
+permissions:
+  contents: read
+jobs:
+  original-eye-heldout:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Collect actual original Aurora head-eye pixels with no new motor command
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python tests/test_visual_035_live.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aurora-035-genuine-eye-capture-provenance
+          path: visual-lab-035/
+          retention-days: 30
