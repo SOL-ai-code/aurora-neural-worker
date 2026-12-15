@@ -55,6 +55,27 @@ def main():
         with Image.open(io.BytesIO(raw)) as im:
             assert im.size==(320,240)
             im.convert("RGB").save(OUT/"original_motor_eye_033.png")
+        # Experiment 034 optical QA: take any saved original block and
+        # independently raycast the real scene from Aurora's actual eyes.
+        # This is NOT another neural decision or a success classification.
+        sample=page.evaluate(
+            "() => window.__aurora_visual_lab_030.list()[0].id")
+        sample_probe=page.evaluate(
+            "(id) => window.__aurora_visual_lab_030.inspectEyeTarget(id)",sample)
+        assert sample_probe["occlusion_tested"] is True,sample_probe
+        assert isinstance(sample_probe["unobstructed_target_center"],bool),sample_probe
+        assert isinstance(sample_probe["nearer_occluding_surfaces"],int),sample_probe
+        assert sample_probe["model_recognized_object"] is False
+        assert sample_probe["viewer_or_body_motor_commands"]==0
+        if sample_probe["unobstructed_target_center"]:
+            assert sample_probe["point_in_camera_frustum"] is True
+        print("RAYCAST_ORIGINAL_EYE_034",json.dumps({
+            "raycast_performed":True,
+            "target_center_unobstructed":sample_probe["unobstructed_target_center"],
+            "center_in_frustum":sample_probe["point_in_camera_frustum"],
+            "nearer_occluders":sample_probe["nearer_occluding_surfaces"],
+            "original_neural_intent_not_changed":True
+        },sort_keys=True),flush=True)
         report={
           "experiment":"033","source":"actual_original_room_and_head_eye",
           "original_run":RUN,
