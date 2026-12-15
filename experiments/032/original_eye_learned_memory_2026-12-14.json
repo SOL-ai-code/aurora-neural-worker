@@ -1,0 +1,54 @@
+{
+  "experiment": "032 — original-eye associative and linear subspace visual memory",
+  "original_aurora_run_id": "bd873088-c812-4392-9098-ba608f3a338a",
+  "tested_at_utc": "2026-12-15T00:18:30Z",
+  "architecture": "one original Aurora; neural executive unchanged; a private low-dimensional visual memory adaptation associated with her original run",
+  "observation_stats": {
+    "total_captured": 3,
+    "legacy_thumbnail_only": 1,
+    "full_320x240_rgb_available": 2,
+    "stored_compact_48d_pixel_derived_vectors": 2,
+    "full_frame_checksum_verified": 2
+  },
+  "actual_eye_memory_retrieval": {
+    "latest_observation_id": 3,
+    "nearest_prior_observation_id": 2,
+    "raw_48d_patch_distance": 0.8538581378976252,
+    "method": "Euclidean nearest-neighbor on untrained 4x4 RGB mean patches; does not prove object recognition"
+  },
+  "learned_visual_subspace": {
+    "source": "two original-eye visual code vectors",
+    "version": 1,
+    "input_dimensions": 48,
+    "latent_dimensions": 8,
+    "active_learned_directions": 1,
+    "learned_weights": 384,
+    "algorithm": "centering + Gram-Schmidt learned linear projection from actual images (not pretrained)",
+    "training_mse": 1.34413860702026e-34,
+    "important_caveat": "Two points always lie within a 1D subspace, so near-zero training reconstruction error is trivial and says nothing about unseen-image generalization.",
+    "persistence": "private Supabase visual_subspace_model_032 and visual_subspace_codes_032",
+    "repeated_training_behavior": "up_to_date — did not create redundant checkpoint"
+  },
+  "schedule": {
+    "image_capture": "hourly at minute 17 via GitHub Actions",
+    "conditional_visual_subspace_learning": "hourly at minute 25 via Supabase pg_cron job 5",
+    "guards": "no-op if no new observations; 1 original run only; no original-brain, language, avatar or motor mutations"
+  },
+  "safety_and_rigor": {
+    "original_128_channel_neural_weights_changed": false,
+    "original_autobiographical_memories_changed": false,
+    "original_motor_state_changed": false,
+    "external_pretrained_llm_used": false,
+    "viewer_controls_added": false,
+    "new_agent_created": false,
+    "learned_model_promoted_to_original_cognition": false,
+    "generalization_approved": false
+  },
+  "other_experiment": "032 held-out object retrieval fails raw pixel baseline on viewpoint task; GitHub Actions run 49425475598 and experiment check 73",
+  "next_research_steps": [
+    "Collect varied original-eye observations while original Aurora autonomously moves and sees useful objects.",
+    "Evaluate reconstruction and retrieval on later, truly unseen frames without retraining on them.",
+    "Test whether the learned code improves object and scene recognition compared with simple RGB pixel baselines.",
+    "Only promote an independently validated visual code to original neural processing, with reversible checkpoint."
+  ]
+}
