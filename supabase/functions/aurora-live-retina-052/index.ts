@@ -68,7 +68,7 @@ Deno.serve(async req=>{
    return reply(200,{status:'stale_original_retinal_exposure',age_ms:delay});
   const saved=await sql.unsafe(
     "select aurora_v2.ingest_verified_retina_052($1::uuid,$2::bigint,$3::timestamptz,$4::smallint[],$5::jsonb) result",
-    [RUN,f.seq,f.at,f.rgb,JSON.stringify(f.pose)]);
+    [RUN,f.seq,f.at,f.rgb,sql.json(f.pose)]);
   return reply(200,{...saved[0]?.result,source_age_ms:delay,
     input_source:'actual_3d_avatar_head_eye_pixels',
     label_oracle_used:false,neural_motor_authority_unchanged:true});
