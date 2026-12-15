@@ -380,12 +380,26 @@ if(new URLSearchParams(window.location.search).get('visual_lab')==='030'){
   // The stream must not report the empty starting room or default
   // avatar placement as Aurora's actual visual experience.
 }
-loadSavedWorld().then(async()=>{
-  if(window.__aurora_visual_lab_030){
-    // Both the canonical world and original saved body pose must exist first.
-    await spectator.syncOriginalSavedBodyPose();
-    eyeSensor.startContinuousRetina();
-  }
+// Room geometry readiness and retina motor-pose synchronization are distinct
+// dependencies. Failure to settle an eye pose must NEVER erase the real
+// saved room or claim the original geometry was unavailable.
+loadSavedWorld().then(()=>{
+  if(!window.__aurora_visual_lab_030)return;
+  let retries=0;
+  const establishActualEye=async()=>{
+    try{
+      await spectator.syncOriginalSavedBodyPose();
+      eyeSensor.startContinuousRetina();
+      msg('Original saved room and native body pose verified for head-eye retina');
+    }catch(error){
+      retries++;
+      if(retries<=3)console.warn('Original retinal authority sync',error);
+      // Retrying observation is not moving her body or storing an image.
+      // Fail closed: NEVER create retinal frames at an unverified pose.
+      setTimeout(establishActualEye,Math.min(1500,retries*200+400));
+    }
+  };
+  void establishActualEye();
 }).catch(e=>{
   byId('loading').style.display='none';
   msg('Original bedroom objects unavailable: '+e.message);
