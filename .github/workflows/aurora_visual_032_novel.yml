@@ -1,0 +1,43 @@
+name: Aurora 032 - novel-object mental image retrieval
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tests/visual_032_novel_retrieval.py'
+      - '.github/workflows/aurora_visual_032_novel.yml'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  original-3d-novel-object:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Retrieve immutable real 3D bedroom images
+        uses: actions/download-artifact@v4
+        with:
+          name: aurora-experiment-030-evidence
+          run-id: 49420793261
+          repository: SOL-ai-code/aurora-neural-worker
+          github-token: ${{ github.token }}
+          path: visual-lab-030
+      - name: Install pinned CPU trainer
+        run: |
+          python -m pip install --no-cache-dir "numpy==2.2.6" "Pillow==11.2.1"
+          python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.6.0"
+      - name: Test unseen-block visual representation from scratch, against raw pixel retrieval
+        env:
+          PYTHONUNBUFFERED: "1"
+          OMP_NUM_THREADS: "2"
+        run: python tests/visual_032_novel_retrieval.py
+      - name: Retain reproducible summary, model analysis and fold results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: aurora-032-novel-object-visual-memory
+          path: visual-lab-032/
+          retention-days: 30
