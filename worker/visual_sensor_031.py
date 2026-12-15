@@ -93,6 +93,14 @@ def _capture() -> dict:
                 preview = io.BytesIO()
                 thumb.save(preview, format="PNG", optimize=True)
                 small = preview.getvalue()
+                # Spatial sensory grid; not a learned network or a claim
+                # of visual understanding. Exact sampled RGB only.
+                reduced = thumb.resize((4,4),Image.Resampling.BOX)
+                patch_rgb = [round(v / 255.0,6)
+                             for pixel in reduced.getdata()
+                             for v in pixel]
+                if len(patch_rgb)!=48:
+                    raise RuntimeError("Incorrect compact eye RGB dimensions")
                 gray = thumb.convert("L")
                 pixels = list(gray.getdata())
                 tiny = gray.resize((8,8),Image.Resampling.BILINEAR)
@@ -126,6 +134,8 @@ def _capture() -> dict:
                 "rgb_jpeg_sha256":hashlib.sha256(raw).hexdigest(),
                 "rgb_perceptual_hash_64":perceptual_hash,
                 "rgb48_png_b64":base64.b64encode(small).decode("ascii"),
+                "rgb48_patch_rgb":patch_rgb,
+                "rgb48_patch_basis":"rgb48_patches_4x4_untrained_v1",
                 "neural_model_trained_on_this_frame":False,
                 "autobiographical_memory_promoted":False,
                 "body_actions_requested":0,
