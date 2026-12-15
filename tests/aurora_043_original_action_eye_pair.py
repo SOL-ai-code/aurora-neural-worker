@@ -116,7 +116,10 @@ def original_eye_capture(expected_native: dict) -> dict:
         "checksum": optical["rgb_jpeg_sha256"],
         "position_error_m": offset,
         "yaw_error_rad": angle,
-        "scene_hash": optical["scene_state_digest"]
+        "scene_hash": optical["scene_state_digest"],
+        # Keep the 3-D optical camera pose local to this one-shot run. Only
+        # derived kinematic measurements, never private RGB arrays, are logged.
+        "eye_pose": optical["eye_pose"]
     }
 
 def public_evidence(eye: dict) -> dict:
@@ -206,6 +209,32 @@ def main() -> None:
     mse = sum((a-b)**2 for a, b in zip(
         post_eye["patch"], before_eye["patch"])) / 48
     evidence["post_action_eye"] = public_evidence(post_eye)
+    # The 042 pose attestation prevents confusing transient spectator
+    # interpolation with the original avatar's completed neural action.
+    p0, p1 = before_eye["eye_pose"], post_eye["eye_pose"]
+    optical_translation = math.sqrt(sum(
+        (float(p1[k]) - float(p0[k]))**2
+        for k in ("eye_x", "eye_y", "eye_z")))
+    f0 = [float(p0[k]) for k in ("forward_x", "forward_y", "forward_z")]
+    f1 = [float(p1[k]) for k in ("forward_x", "forward_y", "forward_z")]
+    cos_angle = sum(a*b for a, b in zip(f0, f1)) / (
+        math.hypot(*f0) * math.hypot(*f1))
+    optical_rotation = math.acos(max(-1.0, min(1.0, cos_angle)))
+    b0 = start_body["run"]["avatar_orientation"]["yaw"]
+    b1 = final_body["run"]["avatar_orientation"]["yaw"]
+    native_yaw_change = math.atan2(
+        math.sin(math.radians(float(b1)-float(b0))),
+        math.cos(math.radians(float(b1)-float(b0))))
+    evidence["observed_optical_motion"] = {
+        "camera_translation_m": round(optical_translation, 7),
+        "forward_direction_change_radians": round(optical_rotation, 7),
+        "head_pitch_change_radians": round(
+            float(p1["head_pitch"]) - float(p0["head_pitch"]), 7),
+        "native_body_yaw_delta_radians": round(native_yaw_change, 7),
+        "movement_directly_measured_not_predicted": True
+    }
+    evidence["room_object_layout_changed"] = (
+        post_eye["scene_hash"] != before_eye["scene_hash"])
     evidence["before_after_rgb48_change_mse"] = round(mse, 10)
     evidence["unchanged_image_prediction_error_mse"] = round(mse, 10)
     evidence["qualifying_original_native_single_action_pair"] = True
