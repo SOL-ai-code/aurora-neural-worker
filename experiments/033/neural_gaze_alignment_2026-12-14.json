@@ -1,0 +1,34 @@
+{
+  "experiment": "033",
+  "date": "2026-12-14",
+  "run_id": "bd873088-c812-4392-9098-ba608f3a338a",
+  "goal": "Align Aurora's actual original 3D head-eye pixels to her own neurally selected motor targets, without scripts or visitor motor authority.",
+  "discovery": "Original execute_orientation_v5 uses degrees(atan2(room_dy,room_dx)); viewer incorrectly guessed radians for bearings within +-2pi and rendered her 3D forward axis with a different convention.",
+  "applied_changes": [
+    "Explicit canonical original room bearing (degrees) -> Three.js forward vector conversion, including near-zero angle.",
+    "Read-only real head-eye optical target projection and mechanical visibility diagnostics.",
+    "Bounded original-motor-only head pitch of +-0.40 rad; renderer cannot aim at objects outside physical range.",
+    "Original 128-channel motor candidate selector now rejects 'orient_to' targets physically unseeable by fixed, bounded head camera.",
+    "Archived exact pre-gating SQL for reversible rollback. No second Aurora, no scripted camera pan."
+  ],
+  "independent_tests": {
+    "geometry_node": "Passed. Tested original recorded -4.07 degree bearing and ten canonical headings; original horizontal motor direction aligns with Three.js model heading.",
+    "threejs_live_eye": "Browser test passed capture/render and a read-only original eye frame; latest available action was walk_to, so no simultaneous live orient_to target was validated in the passing browser test.",
+    "historical_neural_orient_targets": "Original physics/gaze feasibility measured, 0.4387 m ground distance to one block implies -72.63 degree elevation, beyond modeled head 22.918 degree motion plus 33.5 degree half vertical FOV. Other distant blocks are physically possible.",
+    "new_controller_dry_run": "Returned neural_motor_refractory_window; no action forced.",
+    "live_motor_activity": "Original run remains awake with continuing original heartbeat and independently executed motor goals.",
+    "ci": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49430781625",
+    "full_neural_visual_attention_passed": false
+  },
+  "limitations": [
+    "Real continuous target-in-pixels recognition not yet demonstrated; live test did not coincide with a verified fresh orient_to action.",
+    "Target frustum inclusion is not occlusion handling, object recognition or semantic perception.",
+    "Current visual memory still does not inform original 128-channel decision-making.",
+    "Original motor attention selection uses database object positions/properties, not its trained visual latent.",
+    "A physically unreachable near-floor block needs independently learned and selected posture/camera movement, not scripted bending."
+  ],
+  "original_neural_state_overwritten": false,
+  "autobiographical_memories_overwritten": false,
+  "motor_control_manual_override": false,
+  "next": "Observe fresh real neural orient_to event with stable pose, compare original target with eye pixels, learn model-based gaze contingencies and train image attention without semantic metadata leaks."
+}
