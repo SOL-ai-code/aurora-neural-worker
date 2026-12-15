@@ -17,6 +17,7 @@ import urllib.error
 RUN="bd873088-c812-4392-9098-ba608f3a338a"
 BASE="https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-visual-memory-031"
 SENSOR="https://aurora-original-eye-sensor-031-production.up.railway.app/api/visual031/capture"
+BODY="https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-body-sense-v1"
 
 def query(path,post=False):
   req=urllib.request.Request(BASE+path, data=b"{}" if post else None,
@@ -25,6 +26,46 @@ def query(path,post=False):
              "user-agent":"Aurora-036-Original-Eye-Only"})
   with urllib.request.urlopen(req,timeout=150 if post else 25) as resp:
     return json.load(resp)
+def original_motor_span(earlier_eye_time, new_eye_time):
+  """Inspect ORIGINAL action provenance without issuing any movement.
+  The original read-only sensor exposes five recent actions. If all five
+  follow the earlier eye frame we cannot prove completeness: reject.
+  """
+  req=urllib.request.Request(BODY,headers={"user-agent":"Aurora-041-Passive-Motor-Study"})
+  with urllib.request.urlopen(req,timeout=25) as resp:
+    state=json.load(resp)
+  assert state.get("run_id")==RUN and state.get("read_only") is True
+  assert state.get("avatar_motion_authority")=="original_supabase_motor_records_only"
+  assert state.get("browser_can_issue_motor_actions") is False
+  start=datetime.fromisoformat(str(earlier_eye_time).replace("Z","+00:00"))
+  stop=datetime.fromisoformat(str(new_eye_time).replace("Z","+00:00"))
+  assert start.tzinfo and stop.tzinfo and stop>=start
+  actions=state.get("latest_motor_actions") or []
+  assert isinstance(actions,list)
+  selected=[]
+  historical_witness=False
+  for act in actions:
+    at=datetime.fromisoformat(str(act["created_at"]).replace("Z","+00:00"))
+    if at<=start:
+      historical_witness=True
+    elif at<=stop:
+      selected.append(act)
+  # With the API's last-five limit, a witness from before the previous eye,
+  # or fewer than five returned actions, is required to certify completeness.
+  complete=len(actions)<5 or historical_witness
+  native=all(act.get("executed") in (True,"true") and
+      act.get("neural_origin_verified") is True and
+      act.get("controller_version")=="neural_body_gate_v2"
+      for act in selected)
+  return {
+    "complete_action_history_since_last_eye":complete,
+    "intervening_action_count_when_complete":len(selected) if complete else None,
+    "original_motor_action_ids":[int(act["id"]) for act in reversed(selected)],
+    "native_128_channel_action_origin_verified":native and complete,
+    "one_unconfounded_original_native_action":complete and len(selected)==1 and native,
+    "no_visitor_motor_commands":True
+  }
+
 def main():
   before=query("/status")
   assert before["original_run_id"]==RUN
@@ -33,6 +74,8 @@ def main():
     "provisional_original_eye_saved","rate_limited",
     "duplicate_or_rate_limited","unchanged_visual_scene"},result
   after=query("/status")
+  eye_cutoff=result.get("captured_at") or after.get("last_capture") or before["last_capture"]
+  action_span=original_motor_span(before["last_capture"],eye_cutoff)
   assert after["original_run_id"]==RUN
   # A cached GET returns the same original server-side rendered eye pixels
   # without moving Aurora, and exposes the full articulated camera pose.
@@ -124,6 +167,11 @@ def main():
     "low_scene_information_heuristic_only":low_scene_information,
     "new_observation_id":result.get("observation_id"),
     "authentic_original_eye_source":True,
+    "native_motor_actions_between_genuine_eyes":action_span,
+    "experiment_041_single_action_pair_candidate":bool(
+      result["status"]=="provisional_original_eye_saved" and
+      action_span["one_unconfounded_original_native_action"]),
+    "unconfounded_pair_is_not_proof_of_causal_visual_prediction":True,
     "visitor_or_manual_motor_actions":0,
     "new_model_promoted":False,
     "original_memories_modified":False,
