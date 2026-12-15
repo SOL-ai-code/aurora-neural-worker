@@ -1,0 +1,42 @@
+name: Aurora 033 - original neural gaze alignment
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'worker/static/aurora_body_pose_033.mjs'
+      - 'worker/static/aurora_spectator_030.js'
+      - 'worker/static/aurora_eye_sensor_028.js'
+      - 'worker/static/world3d.js'
+      - 'tests/aurora_033_pose.test.mjs'
+      - 'tests/browser_aurora_033.py'
+      - '.github/workflows/aurora_neural_gaze_033.yml'
+permissions:
+  contents: read
+jobs:
+  verify-gaze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verify original bearing-to-eye physical coordinate alignment
+        run: node tests/aurora_033_pose.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install original Three.js room browser verifier
+        run: |
+          python -m pip install --no-cache-dir 'playwright==1.58.0' 'Pillow==11.2.1'
+          python -m playwright install --with-deps chromium
+      - name: Inspect original neural-motor gaze in real head-eye camera
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python tests/browser_aurora_033.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aurora-033-original-head-eye-evidence
+          path: visual-lab-033/
+          retention-days: 30
