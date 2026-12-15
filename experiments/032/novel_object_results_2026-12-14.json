@@ -1,0 +1,47 @@
+{
+  "experiment": "032",
+  "tested_at": "2026-12-15T00:04:40Z",
+  "original_aurora_run": "bd873088-c812-4392-9098-ba608f3a338a",
+  "question": "Can compact image features learned on original 3D room views recognize new block identities from one stored support image, better than raw RGB matching?",
+  "dataset": "Original Aurora 3D bedroom rendered image dataset (Experiment 030 immutable artifact)",
+  "source_workflow": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49425475598",
+  "model": "Trainable small CNN, initialized from scratch",
+  "trainable_weights": 54262,
+  "visual_code_size": 48,
+  "protocol": {
+    "folds": 3,
+    "independent_seeds": 3,
+    "repeat_evaluations": 9,
+    "source_blocks": 9,
+    "never_seen_during_weight_training": 3,
+    "support_images_per_novel_identity": 1,
+    "heldout_query_images_per_fold_angles": 6,
+    "heldout_query_images_per_fold_relocations": 6,
+    "train_labels": "Only source-instance correspondence for lab; no semantic words, object names or pretrained embeddings"
+  },
+  "unseen_viewpoint": {
+    "neural_accuracy": 0.8704,
+    "raw_pixel_nearest_neighbor": 0.8889,
+    "advantage_percentage_points": -1.85,
+    "winning_repeat_evaluations": 0
+  },
+  "unseen_relocation": {
+    "neural_accuracy": 0.7222,
+    "raw_pixel_nearest_neighbor": 0.6667,
+    "advantage_percentage_points": 5.56,
+    "winning_repeat_evaluations": 3
+  },
+  "pass_criteria": "Neural visual retrieval must beat raw pixel baseline on at least 7/9 repeats for BOTH withheld-angle and withheld-relocation tests.",
+  "passed": false,
+  "live_neural_weights_promoted": false,
+  "original_autobiographical_memories_changed": false,
+  "original_motor_control_changed": false,
+  "critical_limitations": [
+    "Nine original room objects, and just three withheld identities per fold.",
+    "One-shot reference images are provided to identify each withheld object; this is not label-free semantic understanding.",
+    "Lab images are counterfactual camera viewpoints, not autonomous Aurora experiences.",
+    "Raw pixel baseline wins on untrained object viewpoint variation; learned representation not reliable enough for live promotion.",
+    "Only one complete 032 compact sensory eye-code currently stored; real-time recall cannot be evaluated yet."
+  ],
+  "next_safe_work": "Continue collecting genuine original-eye images with timestamp and pose; verify associative retrieval, then train on multiple diverse frames and compare to raw image matching before promotion."
+}
