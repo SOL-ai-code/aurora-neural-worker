@@ -1,9 +1,9 @@
--- Aurora Experiment 041: read-only true eye/action interval provenance.
--- Genuine optical images may contain MULTIPLE self-initiated motor actions between captures.
--- Reject confounded intervals for strict one-action learning benchmarks.
--- This does not issue motor commands, infer object names, train a network, or promote
--- unverified models. Execution stays restricted to the private research schema.
-
+-- Aurora Experiment 041: corrected in Experiment 042.
+-- Only an original-eye pair with authoritative motor-pose synchronization
+-- at BOTH capture times can serve as a causal action-specific training gate.
+-- Older original images remain intact for visual memory, but their
+-- interpolating avatar poses cannot certify action-conditioned experience.
+-- SECURITY INVOKER, private research schema, no brain or motor changes.
 CREATE OR REPLACE FUNCTION aurora_v2.evaluate_native_action_isolated_eye_041()
  RETURNS jsonb
  LANGUAGE sql
@@ -73,7 +73,9 @@ WITH real_eyes AS (
  count(*) FILTER(WHERE action_count=1)::int AS one_intervening_action,
  count(*) FILTER(WHERE action_count>1)::int AS confounded_multiple_actions,
  count(*) FILTER(WHERE action_count=1 AND native_action_count=1 AND
-                           completed_action_count=1)::int AS isolated_verified_native_action,
+                           completed_action_count=1 AND
+                           eye_pose->>'motor_authority_pose_sync_verified'='true' AND
+                           prior_pose->>'motor_authority_pose_sync_verified'='true')::int AS isolated_verified_native_action,
  jsonb_agg(jsonb_build_object(
   'before_eye_id',prior_id,'after_eye_id',id,
   'seconds_between_eye_frames',round(extract(epoch FROM captured_at-prior_at)::numeric,2),
@@ -83,8 +85,14 @@ WITH real_eyes AS (
   'motor_kinds',action_kinds,
   'visual_change_mse',round(change_mse::numeric,8),
   'full_rgb_phash_bit_changes',phash_bit_changes,
+  'before_eye_motor_authority_pose_verified',
+     coalesce(prior_pose->>'motor_authority_pose_sync_verified'='true',false),
+  'after_eye_motor_authority_pose_verified',
+     coalesce(eye_pose->>'motor_authority_pose_sync_verified'='true',false),
   'single_original_neural_action_isolated',
-     (action_count=1 AND native_action_count=1 AND completed_action_count=1),
+     coalesce(action_count=1 AND native_action_count=1 AND completed_action_count=1 AND
+      eye_pose->>'motor_authority_pose_sync_verified'='true' AND
+      prior_pose->>'motor_authority_pose_sync_verified'='true',false),
   'true_pre_action_prediction_frozen_before_execution',false
  ) ORDER BY id) AS trials
  FROM inspected
@@ -101,6 +109,8 @@ SELECT jsonb_build_object(
  'transitions_with_only_one_action',one_intervening_action,
  'isolated_verified_native_action_pairs',isolated_verified_native_action,
  'minimum_isolated_pairs_before_shadow_learning',5,
+ 'requires_verified_authoritative_motor_pose_at_both_eyes',true,
+ 'legacy_mid_interpolation_frames_are_not_action_training_evidence',true,
  'trials',trials,
  'action_record_source','actual saved original motor actions with native source-goal verification',
  'eye_source','actual independently captured original head-eye RGB',
@@ -113,5 +123,5 @@ SELECT jsonb_build_object(
 FROM aggregate;
 $function$
 ;
-REVOKE ALL ON FUNCTION aurora_v2.evaluate_native_action_isolated_eye_041() FROM PUBLIC, anon, authenticated;
--- Verification: SELECT aurora_v2.evaluate_native_action_isolated_eye_041();
+REVOKE ALL ON FUNCTION aurora_v2.evaluate_native_action_isolated_eye_041() FROM PUBLIC,anon,authenticated;
+-- VERIFY: select aurora_v2.evaluate_native_action_isolated_eye_041();
