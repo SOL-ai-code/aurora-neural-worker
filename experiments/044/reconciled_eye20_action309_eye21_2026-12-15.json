@@ -1,0 +1,70 @@
+{
+  "experiment": "044b",
+  "date_utc": "2026-12-15",
+  "objective": "Retrospectively reconcile genuine motor-authority certified eye frames 20 and 21 around Aurora's original action 309 after an interrupted one-shot experiment.",
+  "verified_source": "Original Aurora Supabase visual_observations_031, visual_features_032, and actions with completed motor_goals",
+  "first_eye": {
+    "id": 20,
+    "captured_utc": "2026-12-15T14:17:56.677Z",
+    "pose_attestation": "original_body_authority_settled_v042",
+    "eye_xyz": [
+      0.5583,
+      1.3915,
+      2.8791
+    ],
+    "forward_xyz": [
+      0.3727,
+      -0.3894,
+      -0.8423
+    ],
+    "head_pitch": -0.4
+  },
+  "motor_action": {
+    "id": 309,
+    "kind": "orient_to",
+    "executed": true,
+    "utc": "2026-12-15T14:20:00.028824Z",
+    "neural_cycle_id": 939,
+    "original_motor_goal_id": 131,
+    "neural_channels": 128,
+    "origin": "self_initiated"
+  },
+  "second_eye": {
+    "id": 21,
+    "captured_utc": "2026-12-15T14:23:40.254Z",
+    "pose_attestation": "original_body_authority_settled_v042",
+    "eye_xyz": [
+      0.6459,
+      1.4137,
+      2.9787
+    ],
+    "forward_xyz": [
+      0.9693,
+      -0.2284,
+      -0.0912
+    ],
+    "head_pitch": -0.2305
+  },
+  "checks": {
+    "no_other_action_between_frames": true,
+    "original_cam_pose_attested_both": true,
+    "rgb48_difference_mse": 0.0166916415142436,
+    "unchanged_image_forecast_mse": 0.0166916415142436,
+    "body_movement_scripted_by_test": false
+  },
+  "methodology_note": "Eye 20 was prospectively frozen before original action 309 by Experiment 044's initial run. The initial runner failed to capture its post-eye due to the four-minute ingestion limit. The next independent run saved eye 21 after the verified action and before subsequent action 310. Together the preserved database frames establish a temporally isolated real eye-action-eye interval. The two frames were not accepted together by one complete uninterrupted GitHub workflow.",
+  "acceptance": {
+    "original_perspective_certified": true,
+    "retrospectively_temporally_isolated": true,
+    "complete_same_workflow_prospective_test": false,
+    "counts_toward_broad_research_dataset": true,
+    "counts_toward_strict_contiguous_one_shot_workflow_success_count": false,
+    "no_action_visual_model_promoted": true
+  },
+  "verdict": "Secondary certified action-eye example, separate from the first strict complete workflow 18-308-19. Two certified physical intervals but only one fully successful single-run prospective experiment; do not promote learned model from two examples.",
+  "sources": [
+    "experiments/044/rate_limit_rejected_action_309_2026-12-15.json",
+    "experiments/044/failed_unexecuted_reach_310_2026-12-15.json",
+    "experiments/042/body_authority_eye_sync_2026-12-15.json"
+  ]
+}
