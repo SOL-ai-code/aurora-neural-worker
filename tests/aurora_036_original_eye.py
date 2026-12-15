@@ -87,6 +87,11 @@ def main():
   with urllib.request.urlopen(SENSOR,timeout=110) as response:
     optical=json.load(response)
   assert optical["run_id"]==RUN
+  # Experiment 042: the sensor must prove the rendered avatar actually reached
+  # her saved original-motor pose, not just that the 3D model was loaded.
+  assert optical.get("motor_authority_pose_sync_verified") is True, "Unsynchronized original eye image"
+  assert optical.get("motor_authority_before_after_stable") is True, "Original body changed during exposure"
+  assert optical.get("sensor_pose_sync_version")=="original_body_authority_settled_v042"
   # Verify that the original sensor image bytes actually match its fingerprint.
   # Record only image complexity metadata; do not write private images to CI.
   jpeg_base64=optical.get("rgb_jpeg_b64")
@@ -155,6 +160,9 @@ def main():
     "after_image_count":after["observations"],
     "capture_status":result["status"],
     "articulated_eye_pose_verified":True,
+    "original_motor_pose_settled_before_exposure":True,
+    "original_motor_pose_stable_during_exposure":True,
+    "sensor_pose_sync_version":optical.get("sensor_pose_sync_version"),
     "actual_eye_position":[eye["eye_x"],eye["eye_y"],eye["eye_z"]],
     "actual_avatar_root":[eye["x"],eye["z"],eye["yaw"]],
     "eye_to_root_horizontal_distance_m":round(root_eye_distance,6),
