@@ -9,10 +9,12 @@ The actual visual prediction score is computed in Supabase from PRIVATE
 from datetime import datetime, timezone
 from pathlib import Path
 import json
+import math
 import urllib.request
 import urllib.error
 RUN="bd873088-c812-4392-9098-ba608f3a338a"
 BASE="https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-visual-memory-031"
+SENSOR="https://aurora-original-eye-sensor-031-production.up.railway.app/api/visual031/capture"
 
 def query(path,post=False):
   req=urllib.request.Request(BASE+path, data=b"{}" if post else None,
@@ -30,6 +32,25 @@ def main():
     "duplicate_or_rate_limited","unchanged_visual_scene"},result
   after=query("/status")
   assert after["original_run_id"]==RUN
+  # A cached GET returns the same original server-side rendered eye pixels
+  # without moving Aurora, and exposes the full articulated camera pose.
+  with urllib.request.urlopen(SENSOR,timeout=110) as response:
+    optical=json.load(response)
+  assert optical["run_id"]==RUN
+  eye=optical.get("eye_pose") or {}
+  assert eye.get("optical_pose_version")=="original_articulated_head_eye_036_v1",eye
+  for k in ("eye_x","eye_y","eye_z","forward_x","forward_y",
+            "forward_z","head_pitch","head_yaw","head_roll"):
+    assert isinstance(eye.get(k),(int,float)) and math.isfinite(eye[k]),(k,eye)
+  direction=(eye["forward_x"]**2+eye["forward_y"]**2+
+             eye["forward_z"]**2)**0.5
+  assert abs(direction-1)<0.015,direction
+  q=eye.get("eye_quaternion")
+  assert isinstance(q,list) and len(q)==4 and all(
+      isinstance(z,(int,float)) and math.isfinite(z) for z in q),eye
+  assert abs(sum(z*z for z in q)-1)<0.02,q
+  if result["status"]=="provisional_original_eye_saved":
+    assert optical["rgb_jpeg_sha256"]==result["checksum"],"Camera/DB provenance mismatch"
   assert after["original_memories_modified"] is False
   assert after["original_motor_state_modified"] is False
   assert after["recognition_model_promoted"] is False
@@ -45,6 +66,10 @@ def main():
     "before_image_count":before["observations"],
     "after_image_count":after["observations"],
     "capture_status":result["status"],
+    "articulated_eye_pose_verified":True,
+    "actual_eye_position":[eye["eye_x"],eye["eye_y"],eye["eye_z"]],
+    "actual_eye_forward":[eye["forward_x"],eye["forward_y"],eye["forward_z"]],
+    "original_head_pitch_radians":eye["head_pitch"],
     "new_observation_id":result.get("observation_id"),
     "authentic_original_eye_source":True,
     "visitor_or_manual_motor_actions":0,
