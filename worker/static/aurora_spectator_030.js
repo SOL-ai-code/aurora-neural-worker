@@ -216,10 +216,33 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
       if(item.body)item.body.position.set(item.mesh.position.x,item.mesh.position.y,item.mesh.position.z);
     }
   }
+  // Sensor-only snapshot of the ORIGINAL SAVED motor authority. This only
+  // settles meshes inside the isolated read-only renderer; it never issues a
+  // motor action, changes Aurora's Supabase pose or teaches a fabricated view.
+  // At 2-second original neural cadence the normal spectator interpolation
+  // is too slow to serve as a faithful camera exposure.
+  async function syncOriginalSavedBodyPose(){
+    await bodyPoll();
+    await roomPoll();
+    if(!positionReady)throw new Error('Original body authority unavailable');
+    avatar.position.x=destination.x;
+    avatar.position.z=destination.z;
+    avatar.rotation.y=heading;
+    avatarRig.setWalkCycle(gait,false);
+    for(const item of getObjects()){
+      const goal=objectDestinations.get(item.id);
+      if(goal && item.mesh.parent===scene) item.mesh.position.copy(goal);
+    }
+    tickFrame(0);
+    avatarRig.root.updateMatrixWorld(true);
+    return {run_id:RUN,source:'original_supabase_motor_records_only',
+      motor_tick:tick, body_x:avatar.position.x,body_z:avatar.position.z,
+      body_yaw:avatar.rotation.y,renderer_only:true,motor_commands_issued:0};
+  }
   function start(){
     bodyPoll();roomPoll();
     setInterval(bodyPoll,5000);
     setInterval(roomPoll,8000);
   }
-  return {start,tickFrame,bodyPoll,roomPoll};
+  return {start,tickFrame,bodyPoll,roomPoll,syncOriginalSavedBodyPose};
 }
