@@ -49,7 +49,7 @@ CREATE OR REPLACE FUNCTION aurora_v2.archive_visual_model_035(
 LANGUAGE plpgsql SET search_path TO ''
 AS $fn$
 DECLARE v_model aurora_v2.visual_subspace_model_032%rowtype;
-DECLARE v_added integer:=0;
+        v_added integer:=0;
 BEGIN
  SELECT * INTO v_model FROM aurora_v2.visual_subspace_model_032
  WHERE run_id='bd873088-c812-4392-9098-ba608f3a338a'::uuid;
@@ -131,8 +131,10 @@ BEGIN
         WHERE h.observation_id=f.observation_id)
    ORDER BY f.observation_id
  LOOP
-   v_recon:=ARRAY(SELECT v_model.input_mean[z]::double precision
-                    FROM generate_series(1,48) z);
+   v_recon:=array_fill(0.0::double precision,ARRAY[48]);
+   FOR j IN 1..48 LOOP
+     v_recon[j]:=v_model.input_mean[j]::double precision;
+   END LOOP;
    FOR k IN 1..v_model.active_rank LOOP
      v_projection:=0;
      FOR j IN 1..48 LOOP
