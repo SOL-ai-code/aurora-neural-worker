@@ -10,6 +10,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 import json
 import math
+import hashlib
+import base64
 import urllib.request
 import urllib.error
 RUN="bd873088-c812-4392-9098-ba608f3a338a"
@@ -37,6 +39,20 @@ def main():
   with urllib.request.urlopen(SENSOR,timeout=110) as response:
     optical=json.load(response)
   assert optical["run_id"]==RUN
+  # Verify that the original sensor image bytes actually match its fingerprint.
+  # Record only image complexity metadata; do not write private images to CI.
+  jpeg_base64=optical.get("rgb_jpeg_b64")
+  assert isinstance(jpeg_base64,str) and len(jpeg_base64)>1000,"Missing original eye RGB"
+  jpeg_bytes=base64.b64decode(jpeg_base64,validate=True)
+  assert hashlib.sha256(jpeg_bytes).hexdigest()==optical.get("rgb_jpeg_sha256"),"Original eye JPEG integrity failed"
+  patch=optical.get("rgb48_patch_rgb")
+  assert isinstance(patch,list) and len(patch)==48,"Missing native 48D image patches"
+  assert all(isinstance(v,(float,int)) and math.isfinite(v) and 0<=v<=1 for v in patch),"Invalid original-eye patch"
+  patch_color_cells=len(set(tuple(round(patch[i+j],2) for j in range(3)) for i in range(0,48,3)))
+  patch_rgb_variance=sum((v-sum(patch)/48)**2 for v in patch)/48
+  # Low texture/low color diversity is an evidence flag, NEVER a synthetic
+  # pose command or a reason to fabricate or delete a genuine observation.
+  low_scene_information=(patch_color_cells<=3)
   eye=optical.get("eye_pose") or {}
   assert eye.get("optical_pose_version")=="original_articulated_head_eye_036_v1",eye
   for k in ("eye_x","eye_y","eye_z","forward_x","forward_y",
@@ -101,6 +117,11 @@ def main():
     "original_eye_quaternion":q,
     "full_optical_pose_unit_quaternion_verified":True,
     "eye_forward_up_orthogonality_verified":True,
+    "sensor_jpeg_integrity_verified":True,
+    "sensor_jpeg_byte_count":len(jpeg_bytes),
+    "unique_rounded_rgb_patch_cells":patch_color_cells,
+    "patch_rgb_variance":round(patch_rgb_variance,8),
+    "low_scene_information_heuristic_only":low_scene_information,
     "new_observation_id":result.get("observation_id"),
     "authentic_original_eye_source":True,
     "visitor_or_manual_motor_actions":0,
