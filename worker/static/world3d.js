@@ -309,6 +309,9 @@ if(new URLSearchParams(window.location.search).get('visual_lab')==='030'){
       const frame=eyeSensor.capture();
       return frame?{image:frame.jpeg,pose:frame.pose,createdAt:frame.createdAt}:null;
     },
+    // Only syncs the isolated renderer to Aurora's independently saved body
+    // authority. No external user may choose a pose or issue a motor action.
+    syncOriginalSavedBodyPose:()=>spectator.syncOriginalSavedBodyPose(),
     // Read-only optical alignment of an original motor-selected room
     // object. Only used as experiment QA; never feeds a label to her brain.
     inspectEyeTarget:(id)=>{
