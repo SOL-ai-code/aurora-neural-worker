@@ -130,7 +130,10 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
   // Experiment 033: read-only quality check for ORIGINAL motor-selected gaze.
   // This does not move her camera or assign any attention target. Evaluation
   // metadata NEVER becomes part of neural sensory input or her memory.
-  function inspectWorldPoint(point){
+  // Experiment 034: independent raycast checks that the chosen surface
+  // actually has an unobstructed optical path through the rendered room.
+  // Pure observer measurement; no target ID or mesh is given to the model.
+  function inspectWorldPoint(point,targetMesh=null){
     if(!Array.isArray(point)||point.length!==3||
        !point.every(Number.isFinite))throw new Error('Invalid 3D gaze probe');
     avatarRig.root.updateMatrixWorld(true);
@@ -148,6 +151,28 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
     const inFrustum=projected.x>=-1&&projected.x<=1&&
       projected.y>=-1&&projected.y<=1&&
       projected.z>=-1&&projected.z<=1;
+    let firstHitIsTarget=null,occluderCount=0;
+    if(targetMesh){
+      const descendants=(node,ancestor)=>{
+        for(let n=node;n;n=n.parent)if(n===ancestor)return true;
+        return false;
+      };
+      const visible=(node)=>{
+        for(let n=node;n;n=n.parent)if(n.visible===false)return false;
+        return true;
+      };
+      const raycaster=new T.Raycaster(camera.position,
+        targetPoint.clone().sub(camera.position).normalize(),.035,distance+.03);
+      scene.updateMatrixWorld(true);
+      const hits=raycaster.intersectObjects(scene.children,true).filter(hit=>
+        visible(hit.object)&&!descendants(hit.object,avatarRig.root)&&
+        hit.distance>.035);
+      const first=hits[0];
+      firstHitIsTarget=!!first&&descendants(first.object,targetMesh);
+      occluderCount=hits.filter(hit=>
+        hit.distance<distance-.02 &&
+        !descendants(hit.object,targetMesh)).length;
+    }
     return {
       source:'same_original_aurora_head_eye_camera',
       eye_position:camera.position.toArray(),
@@ -161,7 +186,10 @@ export function installAuroraEyeSensor(T,renderer,scene,avatarRig,onStatus){
       limited_head_pitch_max_abs_deg:Number((.40*180/Math.PI).toFixed(3)),
       vertical_fov_half_angle_deg:67/2,
       point_in_camera_frustum:inFrustum,
-      occlusion_tested:false,
+      occlusion_tested:targetMesh!==null,
+      unobstructed_target_center:targetMesh?inFrustum&&firstHitIsTarget:null,
+      nearer_occluding_surfaces:targetMesh?occluderCount:null,
+      raycast_only_not_neural_recognition:true,
       model_recognized_object:false,
       viewer_or_body_motor_commands:0
     };
