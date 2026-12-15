@@ -1,0 +1,45 @@
+{
+  "experiment": "044",
+  "status": "valid_native_single_action_optical_interval",
+  "original_run": "bd873088-c812-4392-9098-ba608f3a338a",
+  "before_eye": {
+    "id": 20,
+    "time_utc": "2026-12-15 14:17:56.677+00",
+    "pose_attested": true
+  },
+  "original_action": {
+    "id": 309,
+    "kind": "orient_to",
+    "native_neural_cycle": 939,
+    "native_motor_goal": 131,
+    "verified_origin": true,
+    "time_utc": "2026-12-15T14:20:00.028Z"
+  },
+  "after_eye": {
+    "id": 21,
+    "time_utc": "2026-12-15 14:23:40.254+00",
+    "pose_attested": true
+  },
+  "measured": {
+    "rgb48_mse": 0.01669164,
+    "perceptual_hash_hamming": 21,
+    "eye_translation_m": 0.134486,
+    "eye_forward_rotation_radians": 1.015682,
+    "body_heading_change_radians": -1.060185,
+    "original_actions_between": 1
+  },
+  "interpretation": "This is the second independently verified synchronized image/action/image interval. The first trial workflow had failed because of the 240s ingestion rate limit. The next corrected one-shot run saved eye 21 later, allowing database provenance and visual change to be verified without fabricating a capture. Does not imply pre-action prediction was learned.",
+  "dataset_state": {
+    "verified_isolated_pairs": 2,
+    "threshold_to_evaluate_shadow_model": 5
+  },
+  "original_neural_weights_modified": false,
+  "original_autobiography_modified": false,
+  "original_language_model_modified": false,
+  "new_model_trained_for_action_prediction": false,
+  "model_promoted": false,
+  "no_premade_motor_actions": true,
+  "source": "aurora_v2.evaluate_native_action_isolated_eye_041()",
+  "prior_failed_run": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49560753865",
+  "recovered_post_eye_run": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49561888042"
+}
