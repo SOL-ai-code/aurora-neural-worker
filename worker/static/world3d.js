@@ -315,7 +315,7 @@ if(new URLSearchParams(window.location.search).get('visual_lab')==='030'){
       const item=objects.find(o=>o.id===id);
       if(!item)throw new Error('Recorded motor target not in original world');
       const center=item.mesh.getWorldPosition(new THREE.Vector3());
-      return {...eyeSensor.inspectWorldPoint(center.toArray()),
+      return {...eyeSensor.inspectWorldPoint(center.toArray(),item.mesh),
         source_object_id_for_evaluation_only:id};
     },
     captureRelocated:(id,angle,deltaX,deltaZ)=>{
