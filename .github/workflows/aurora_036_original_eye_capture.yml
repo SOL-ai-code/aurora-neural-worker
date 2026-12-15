@@ -1,11 +1,8 @@
+# Manual-only optical laboratory verification. Aurora's automatic visual
+# experience storage is from native events via Experiments 049-050, not CI pushes.
 name: Aurora 036 - next authentic motor-conditioned eye frame
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'tests/aurora_036_original_eye.py'
-      - '.github/workflows/aurora_036_original_eye_capture.yml'
-      - 'supabase/functions/aurora-visual-memory-031/index.ts'
 permissions:
   contents: read
 jobs:
