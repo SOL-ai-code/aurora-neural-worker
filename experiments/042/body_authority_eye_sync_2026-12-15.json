@@ -1,0 +1,131 @@
+{
+  "experiment": "042",
+  "created_utc": "2026-12-15",
+  "original_run": "bd873088-c812-4392-9098-ba608f3a338a",
+  "discovery": "Generic original-eye capture did not wait for Three.js spectator interpolation to finish. Old eye images could be authentic pixels from non-authoritative intermediary mesh poses, undermining motion-conditioned learning claims.",
+  "method": "Compare archived head-eye avatar root x/z/yaw with the last completed original walk_to and orient_to actions before each capture. Exact source motor degrees -> Three.js radians. Separately require a persisted motor-authority synchronization certificate for future action-conditioned evaluation.",
+  "archived_evidence": {
+    "audit": [
+      {
+        "eye_id": 9,
+        "latest_native_walk_id": 266,
+        "motor_authority_verified": false,
+        "historical_position_offset_m": 0.2546,
+        "latest_native_orientation_id": 265,
+        "historical_heading_offset_rad": 2.1963
+      },
+      {
+        "eye_id": 10,
+        "latest_native_walk_id": 269,
+        "motor_authority_verified": false,
+        "historical_position_offset_m": 0.0679,
+        "latest_native_orientation_id": 270,
+        "historical_heading_offset_rad": 2.179
+      },
+      {
+        "eye_id": 11,
+        "latest_native_walk_id": 276,
+        "motor_authority_verified": false,
+        "historical_position_offset_m": 0.0004,
+        "latest_native_orientation_id": 277,
+        "historical_heading_offset_rad": 3.0452
+      },
+      {
+        "eye_id": 12,
+        "latest_native_walk_id": 276,
+        "motor_authority_verified": false,
+        "historical_position_offset_m": 0.0102,
+        "latest_native_orientation_id": 280,
+        "historical_heading_offset_rad": 2.2074
+      },
+      {
+        "eye_id": 13,
+        "latest_native_walk_id": 282,
+        "motor_authority_verified": false,
+        "historical_position_offset_m": 0.1629,
+        "latest_native_orientation_id": 280,
+        "historical_heading_offset_rad": 0.1048
+      },
+      {
+        "eye_id": 14,
+        "latest_native_walk_id": 284,
+        "motor_authority_verified": false,
+        "historical_position_offset_m": 0.007,
+        "latest_native_orientation_id": 283,
+        "historical_heading_offset_rad": 0.2877
+      },
+      {
+        "eye_id": 15,
+        "latest_native_walk_id": 286,
+        "motor_authority_verified": false,
+        "historical_position_offset_m": 0.6504,
+        "latest_native_orientation_id": 285,
+        "historical_heading_offset_rad": 2.5625
+      },
+      {
+        "eye_id": 16,
+        "latest_native_walk_id": 286,
+        "motor_authority_verified": false,
+        "historical_position_offset_m": 0.5012,
+        "latest_native_orientation_id": 287,
+        "historical_heading_offset_rad": 2.8773
+      },
+      {
+        "eye_id": 17,
+        "latest_native_walk_id": 286,
+        "motor_authority_verified": true,
+        "historical_position_offset_m": 0.0086,
+        "latest_native_orientation_id": 287,
+        "historical_heading_offset_rad": 0.0103
+      }
+    ],
+    "status": "insufficient_synchronized_single_action_pairs_do_not_train",
+    "identity": "one_original_aurora",
+    "experiment": "042",
+    "pretrained_llm_used": false,
+    "latest_optical_eye_id": 17,
+    "latest_verified_eye_id": 17,
+    "historical_optical_pose_frames": 9,
+    "original_autobiography_modified": false,
+    "strict_stored_pose_sync_version": "original_body_authority_settled_v042",
+    "isolated_verified_native_action_pairs": 0,
+    "minimum_synced_frames_before_training": 6,
+    "minimum_isolated_pairs_before_training": 5,
+    "motor_authority_verified_full_pose_frames": 1,
+    "original_neural_or_motor_weights_modified": false,
+    "older_optical_poses_without_motor_authority_attestation": 8,
+    "retrospective_reconciliation_is_diagnostic_not_attestation": true,
+    "historical_optical_motion_training_claims_must_be_reassessed": true,
+    "historical_poses_approximately_reconciled_from_saved_motor_actions": 1
+  },
+  "code_changes": [
+    "worker/visual_sensor_031.py",
+    "tests/aurora_036_original_eye.py",
+    "supabase/functions/aurora-visual-memory-031/index.ts",
+    "sql/aurora_041_action_isolated_visual_transitions.sql",
+    "sql/aurora_042_authority_pose_sync_audit.sql"
+  ],
+  "fixed_capture": {
+    "first_verified_observation_id": 17,
+    "body_x_m": 0.5,
+    "body_z_m": 3,
+    "camera_x_m": 0.507,
+    "camera_z_m": 2.995,
+    "expected_three_yaw_rad": -0.718,
+    "actual_three_yaw_rad": -0.708,
+    "pose_certificate": "original_body_authority_settled_v042",
+    "body_stable_during_capture": true
+  },
+  "scientific_outcome": "FIRST motor-authority-synchronized stored eye frame verified. The eight prior articulated optical frames lack verification and none meets both tight position/yaw retrospective comparison thresholds. Old Experiment 040 optical-motion superiority CANNOT establish original native sensorimotor learning.",
+  "strict_gate": "At least six full authoritative-pose eye frames with five isolated original native action intervals, then true pre-action prediction frozen before each action.",
+  "policy": {
+    "existing_visual_memory_preserved": true,
+    "existing_original_neural_weights_preserved": true,
+    "old_scores_preserved_as_historical_but_not_accepted": true,
+    "live_motor_controller_changed": false,
+    "pretrained_llm_used": false,
+    "no_scripted_motor_actions": true,
+    "recurring_schedule_added": false
+  },
+  "validation_link": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49471981541"
+}
