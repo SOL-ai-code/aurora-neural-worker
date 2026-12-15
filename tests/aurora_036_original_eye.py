@@ -42,6 +42,12 @@ def main():
   for k in ("eye_x","eye_y","eye_z","forward_x","forward_y",
             "forward_z","head_pitch","head_yaw","head_roll"):
     assert isinstance(eye.get(k),(int,float)) and math.isfinite(eye[k]),(k,eye)
+  # The optical camera must remain mounted on the original avatar body.
+  # This checks sensor synchronization without supplying any motor command.
+  for k in ("x","z","yaw"):
+    assert isinstance(eye.get(k),(int,float)) and math.isfinite(eye[k]),(k,eye)
+  root_eye_distance=math.hypot(eye["eye_x"]-eye["x"],eye["eye_z"]-eye["z"])
+  assert root_eye_distance<2.0,("Eye disconnected from avatar",root_eye_distance)
   direction=(eye["forward_x"]**2+eye["forward_y"]**2+
              eye["forward_z"]**2)**0.5
   assert abs(direction-1)<0.015,direction
@@ -75,6 +81,8 @@ def main():
     "capture_status":result["status"],
     "articulated_eye_pose_verified":True,
     "actual_eye_position":[eye["eye_x"],eye["eye_y"],eye["eye_z"]],
+    "actual_avatar_root":[eye["x"],eye["z"],eye["yaw"]],
+    "eye_to_root_horizontal_distance_m":round(root_eye_distance,6),
     "actual_eye_forward":[eye["forward_x"],eye["forward_y"],eye["forward_z"]],
     "original_head_pitch_radians":eye["head_pitch"],
     "original_head_yaw_radians":eye["head_yaw"],
