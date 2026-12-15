@@ -117,7 +117,12 @@ def _original_live_page():
         # Per-frame messages flow in-process to RAM; no HTTP/JPEG backpressure.
         _page.expose_binding("__aurora_retina_delivery_052",_receive_retinal_frame)
         print("ORIGINAL_EYE_049 viewer_navigation_start",flush=True)
-        _page.goto(VIEWER,wait_until="domcontentloaded",timeout=60000)
+        response=_page.goto(VIEWER,wait_until="domcontentloaded",timeout=18000)
+        status=response.status if response is not None else None
+        print("ORIGINAL_EYE_052 original_viewer_http",status,
+              "page_url",_page.url,flush=True)
+        if status!=200:
+            raise RuntimeError("Original 3D world HTML unavailable HTTP "+str(status))
         print("ORIGINAL_EYE_049 viewer_navigation_complete",flush=True)
         _page.wait_for_function("""
           () => {
@@ -163,14 +168,22 @@ def _original_live_page():
 # actual selected motor/sensory events.
 @app.on_event("startup")
 def warm_original_visual_world():
-    def _done(future):
-        try:
-            future.result()
-            print("ORIGINAL_EYE_049 persistent_viewer_ready",flush=True)
-        except Exception as error:
-            print("ORIGINAL_EYE_049 warmup_task_failed",repr(error)[:420],flush=True)
-    future=eye_executor.submit(_original_live_page)
-    future.add_done_callback(_done)
+    def _supervise():
+        attempt=0
+        while True:
+            attempt+=1
+            try:
+                _original_live_page()
+                print("ORIGINAL_EYE_052 persistent_original_eye_ready",
+                      "attempt",attempt,flush=True)
+                return
+            except Exception as error:
+                print("ORIGINAL_EYE_052 warmup_retry",
+                      "attempt",attempt,repr(error)[:350],flush=True)
+                # Restarting a camera is not a motor or image-storage timer.
+                # A missing original world must never be replaced by fake pixels.
+                time.sleep(min(5.0,attempt))
+    eye_executor.submit(_supervise)
 
 
 
