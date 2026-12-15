@@ -77,7 +77,9 @@ def _original_live_page():
         _page=_page_browser.new_page(viewport={"width":1080,"height":850},
                                     device_scale_factor=1)
         _page.on("pageerror",lambda err:_page_errors.append(str(err)))
+        print("ORIGINAL_EYE_049 viewer_navigation_start",flush=True)
         _page.goto(VIEWER,wait_until="domcontentloaded",timeout=60000)
+        print("ORIGINAL_EYE_049 viewer_navigation_complete",flush=True)
         _page.wait_for_function("""
           () => {
             const lab=window.__aurora_visual_lab_030;
@@ -89,11 +91,14 @@ def _original_live_page():
               && body?.textContent?.startsWith('Original Aurora')
               && objects?.textContent?.includes('saved objects represented in 3D');
           }""",timeout=60000)
+        print("ORIGINAL_EYE_049 world_geometry_ready",flush=True)
         _page.wait_for_function(
           "() => document.getElementById('modelStatus')?.textContent?.includes('skinned GLB body active')",
           timeout=60000)
+        print("ORIGINAL_EYE_049 original_skinned_avatar_ready",flush=True)
         return _page
-    except Exception:
+    except Exception as e:
+        print("ORIGINAL_EYE_049 viewer_warmup_failed",repr(e)[:420],flush=True)
         _close_visual_page()
         raise
 
@@ -102,7 +107,14 @@ def _original_live_page():
 # actual selected motor/sensory events.
 @app.on_event("startup")
 def warm_original_visual_world():
-    eye_executor.submit(_original_live_page)
+    def _done(future):
+        try:
+            future.result()
+            print("ORIGINAL_EYE_049 persistent_viewer_ready",flush=True)
+        except Exception as error:
+            print("ORIGINAL_EYE_049 warmup_task_failed",repr(error)[:420],flush=True)
+    future=eye_executor.submit(_original_live_page)
+    future.add_done_callback(_done)
 
 
 
@@ -124,6 +136,7 @@ def _capture(target_id: str | None = None, expected_pose: dict | None = None) ->
             raise RuntimeError("Missing authoritative original body heading")
         expected_pose = {"x": pos["x"], "y": pos["y"], "yaw": rot["yaw"]}
     page = _original_live_page()
+    print("ORIGINAL_EYE_049 rendering_genuine_event_frame",flush=True)
     _page_errors.clear()
     errors = _page_errors
     try:
