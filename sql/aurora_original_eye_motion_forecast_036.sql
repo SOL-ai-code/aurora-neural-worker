@@ -179,7 +179,7 @@ BEGIN
    -- transitions only. No semantic labels or target database properties.
    FOR i IN 1..5 LOOP
       v_norm:=v_xx[(i-1)*5+i];
-      IF abs(v_norm)<0.00000001 OR NOT isfinite(v_norm) THEN
+      IF abs(v_norm)<0.00000001 OR v_norm='NaN'::double precision THEN
         RAISE EXCEPTION 'Original eye ridge regressor is singular';
       END IF;
       FOR k IN 1..5 LOOP
