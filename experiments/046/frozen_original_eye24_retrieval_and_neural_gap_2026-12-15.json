@@ -36,7 +36,7 @@
   },
   "scientific_status": "Visual similarity retrieval works in narrow wall-scene case; no demonstrated learning-specific superiority, scene semantics, future-action prediction or native-language grounding.",
   "safety": {
-    "no_new_original_neural_weights": false,
+    "no_new_original_neural_weights": true,
     "no_original_controller_mutation": true,
     "no_original_autobiography_mutation": true,
     "no_pretrained_external_llm": true,
