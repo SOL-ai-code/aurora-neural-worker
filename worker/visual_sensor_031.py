@@ -29,7 +29,6 @@ RUN = "bd873088-c812-4392-9098-ba608f3a338a"
 VIEWER = "https://aurora-neural-worker-production.up.railway.app/world3d?visual_lab=030"
 BODY = "https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-body-sense-v1"
 LIMIT_BYTES = 240_000
-CAPTURE_INTERVAL_SEC = 100
 app = FastAPI(title="Aurora 031 Original Eye Sensor", docs_url=None,
               openapi_url=None, redoc_url=None)
 lock = threading.Lock()
@@ -232,9 +231,10 @@ def health():
 @app.get("/api/visual031/capture")
 def capture():
     global cached, cached_mono, failures
+    # Every invocation renders fresh original-eye pixels for an observed event.
+    # Never reuse a 100-second cached image as a new sensory experience.
+    # A lock prevents parallel Chromium sessions from racing for the same eye.
     with lock:
-        if cached is not None and time.monotonic()-cached_mono < CAPTURE_INTERVAL_SEC:
-            return {**cached,"cached":True}
         try:
             result=_capture()
             cached=result
