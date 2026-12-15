@@ -1,0 +1,95 @@
+{
+  "experiment": "045",
+  "date_utc": "2026-12-15",
+  "original_aurora_run": "bd873088-c812-4392-9098-ba608f3a338a",
+  "related_protocol": "experiments/043/PROTOCOL.md",
+  "completed_workflow": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49580623632",
+  "outcome": "second_full_uninterrupted_prospective_original_aurora_single_neural_action_eye_pair",
+  "evidence": {
+    "background_schedule_created": false,
+    "before_after_rgb48_change_mse": 0.0156776041,
+    "experiment": "044",
+    "external_pretrained_llm_used": false,
+    "motor_goal_at_pre_action_eye": 318,
+    "next_scientific_gate": "Collect >=5 distinct valid pre/post action pairs. Train only a shadow predictor frozen before new actions and compare on unseen holdouts.",
+    "no_model_promoted": true,
+    "observed_optical_motion": {
+      "camera_translation_m": 0.1137873,
+      "forward_direction_change_radians": 0.8536475,
+      "head_pitch_change_radians": -0.171522,
+      "movement_directly_measured_not_predicted": true,
+      "native_body_yaw_delta_radians": -0.8551764
+    },
+    "one_shot_event_window": true,
+    "original_autobiography_modified": false,
+    "original_language_model_modified": false,
+    "original_native_action": {
+      "created_at": "2026-12-15T15:52:00.022Z",
+      "id": 319,
+      "kind": "orient_to",
+      "original_motor_goal_id": 141,
+      "original_neural_cycle_id": 1031,
+      "verified_native_128_channel_origin": true
+    },
+    "original_neural_weights_modified": false,
+    "original_run": "bd873088-c812-4392-9098-ba608f3a338a",
+    "post_action_eye": {
+      "capture_utc": "2026-12-15T15:54:53.532000+00:00",
+      "id": 23,
+      "jpeg_checksum_prefix": "4c0fee5531ba",
+      "pose_offset_m": 0,
+      "yaw_offset_rad": 0.01373
+    },
+    "post_capture_cooldown_checked_against_live_ingestion": true,
+    "pre_action_eye": {
+      "capture_utc": "2026-12-15T15:49:18.251000+00:00",
+      "id": 22,
+      "jpeg_checksum_prefix": "cea9611618ee",
+      "pose_offset_m": 0,
+      "yaw_offset_rad": 0.01528
+    },
+    "qualifying_original_native_single_action_pair": true,
+    "raw_rgb_or_jpeg_uploaded_to_ci_artifact": false,
+    "room_object_layout_changed": true,
+    "status": "one_genuine_synchronized_original_native_action_eye_pair",
+    "synthetic_or_viewer_motor_commands": 0,
+    "unchanged_image_prediction_error_mse": 0.0156776041
+  },
+  "checks": {
+    "before_eye_frozen_pre_movement": true,
+    "action_executes_from_original_128_channel_neural_cycle": true,
+    "original_action_id": 319,
+    "both_eye_frames_authority_synchronized": true,
+    "exactly_one_intervening_original_motor_action": true,
+    "camera_pose_forward_angle_matches_native_body_yaw_change_radians_to_0_003": true,
+    "image_bytes_not_committed": true,
+    "visual_mse_nonzero": true,
+    "independent_body_motor_commands_issued_by_experiment": 0,
+    "pretrained_external_llm_used": false,
+    "original_neural_weights_changed": false,
+    "original_autobiographical_memory_changed": false,
+    "native_language_model_changed": false,
+    "no_recurring_schedule_added": true
+  },
+  "scene_confounder": {
+    "scene_state_hash_changed_between_images": true,
+    "block_count_before": 64,
+    "block_count_after": 64,
+    "observation": "Scene state digest changed even during some no-motor-action intervals (for example 19->20). Therefore image change cannot be attributed exclusively to eye rotation, although the large measured 0.854-radian camera direction change and original motor action are directly verified.",
+    "interpretation": "This is a genuine natural sensory experience with one native action, not a controlled static-world causal intervention. Any predictor must handle independent world changes."
+  },
+  "training_gate": {
+    "strict_successful_uninterrupted_prospective_pairs_now": 2,
+    "minimum_shadow_model_pairs": 5,
+    "secondary_historical_one_action_20_309_21_not_counted_as_successful_same_workflow": true,
+    "eligibility_to_train_live_visual_executive": false,
+    "demonstrated_future_prediction": false
+  },
+  "implementation": {
+    "single_run_test": "tests/aurora_043_original_action_eye_pair.py",
+    "new_optical_fields_added_commit": "03bfa64c4aa8db98adcec09ff3075dbe75298085",
+    "later_failure_diagnostic_commit": "c525962e074617b09b8407004aca9759ef0af6f2",
+    "cooldown_correction_commit": "6a4406ae8af1f481aa4d7ee7dcefd1b4e5e3ef62"
+  },
+  "next": "Collect at least three more completed, independently initiated action/eye pairs across varied room viewpoints; pre-register a frozen motion-conditioned predictor before testing previously unseen actions and compare against unchanged-image and shuffled-action controls."
+}
