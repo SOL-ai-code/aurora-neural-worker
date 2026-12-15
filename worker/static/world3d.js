@@ -27,13 +27,17 @@ scene.background=new THREE.Color(0xb6c4cc);
 scene.fog=new THREE.Fog(0xb6c4cc,9,20);
 const camera=new THREE.PerspectiveCamera(56,window.innerWidth/window.innerHeight,.025,35);
 camera.position.set(5.3,3.5,6.1);
-const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+const retinaLabRenderer=new URLSearchParams(window.location.search).get('visual_lab')==='030';
+// Render pixels from exactly the SAME physical 3D room in the server-owned
+// retina. Limit the hidden debug viewport and shadow-map cost on Railway's
+// CPU SwiftShader; public visitor graphics retain their original quality.
+const renderer=new THREE.WebGLRenderer({antialias:!retinaLabRenderer,powerPreference:'high-performance'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
 renderer.setSize(window.innerWidth,window.innerHeight);
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.07;
-renderer.shadowMap.enabled=true;
+renderer.shadowMap.enabled=true; // Same physical shading, reduced lab shadow resolution below.
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 byId('world').appendChild(renderer.domElement);
 const controls=new OrbitControls(camera,renderer.domElement);
@@ -44,7 +48,9 @@ scene.add(new THREE.HemisphereLight(0xfff6e5,0x9facb6,1.50));
 const roomBounce=new THREE.PointLight(0xffd9a6,.55,7,2);
 roomBounce.position.set(5.8,2.10,2.3);scene.add(roomBounce);
 const sun=new THREE.DirectionalLight(0xffe6be,1.95);
-sun.position.set(2.6,7,5.1);sun.castShadow=true;sun.shadow.mapSize.set(window.innerWidth>800?2048:1024,window.innerWidth>800?2048:1024);
+sun.position.set(2.6,7,5.1);sun.castShadow=true;
+const shadowPixels=retinaLabRenderer?256:(window.innerWidth>800?2048:1024);
+sun.shadow.mapSize.set(shadowPixels,shadowPixels);
 sun.shadow.camera.left=-8;sun.shadow.camera.right=8;
 sun.shadow.camera.top=8;sun.shadow.camera.bottom=-8;sun.shadow.bias=-.00025;scene.add(sun);
 const world=new CANNON.World({gravity:new CANNON.Vec3(0,-9.81,0)});
