@@ -1,0 +1,44 @@
+{
+  "experiment": "044",
+  "date_utc": "2026-12-15",
+  "run_id": 49560753865,
+  "run_url": "https://github.com/SOL-ai-code/aurora-neural-worker/actions/runs/49560753865",
+  "status": "failed_no_qualifying_pair",
+  "reason": "Post-action original-eye ingestion was correctly rate-limited by the existing 240-second minimum between stored eye frames; no post-action frame was saved.",
+  "before_original_eye": {
+    "id": 20,
+    "captured_utc": "2026-12-15T14:17:56.677Z",
+    "motor_authority_pose_sync_verified": true,
+    "body_offset_m": 0.0086,
+    "yaw_offset_rad": 0.00719
+  },
+  "original_self_initiated_action": {
+    "id": 309,
+    "kind": "orient_to",
+    "executed_utc": "2026-12-15T14:20:00.028Z",
+    "neural_cycle_id": 939,
+    "motor_goal_id": 131,
+    "original_128_channel_source_verified": true
+  },
+  "rejected_after": {
+    "requested_utc": "2026-12-15T14:20:04Z",
+    "ingestion_response": "rate_limited",
+    "ingestion_minimum_interval_seconds": 240,
+    "after_observation_id": null
+  },
+  "research_interpretation": "Genuine preaction image and independently executed action, but no verified postaction image. Do not count as sensorimotor training pair or infer optical consequences.",
+  "correction": {
+    "code_commit": "6a4406ae8af1f481aa4d7ee7dcefd1b4e5e3ef62",
+    "script": "tests/aurora_043_original_action_eye_pair.py",
+    "change": "Bounded wait until >260 seconds since previous stored capture, continuously check original motor action ID and body pose, abort if any intervening movement. No rate-limit bypass.",
+    "separate_one_shot_run_id": 49561888042
+  },
+  "unchanged": {
+    "original_controller_weights": true,
+    "original_autobiography": true,
+    "language_model": true,
+    "trained_visual_predictor": false,
+    "scripted_motor_actions": 0,
+    "recurring_schedule_created": false
+  }
+}
