@@ -91,5 +91,29 @@
     "later_failure_diagnostic_commit": "c525962e074617b09b8407004aca9759ef0af6f2",
     "cooldown_correction_commit": "6a4406ae8af1f481aa4d7ee7dcefd1b4e5e3ef62"
   },
-  "next": "Collect at least three more completed, independently initiated action/eye pairs across varied room viewpoints; pre-register a frozen motion-conditioned predictor before testing previously unseen actions and compare against unchanged-image and shuffled-action controls."
+  "next": "Collect at least three more completed, independently initiated action/eye pairs across varied room viewpoints; pre-register a frozen motion-conditioned predictor before testing previously unseen actions and compare against unchanged-image and shuffled-action controls.",
+  "post_pair_visual_learning": {
+    "visual_model_revision": 15,
+    "trained_through_original_eye_observation_id": 23,
+    "immutable_snapshot_saved": true,
+    "trained_input": "original RGB48 sensory patch summaries",
+    "learned_dimensions": 8,
+    "learned_weights": 384,
+    "frozen_prior_revision": 14,
+    "heldout_test_observation_id": 23,
+    "heldout_reconstruction_mse": 0.000748077360155398,
+    "unchanged_prior_image_mse": 0.0156776041749004,
+    "trained_mean_baseline_mse": 0.00637850758689531,
+    "scene_object_recognition_proven": false,
+    "pre_action_future_image_prediction_proven": false,
+    "promoted_to_original_brain": false,
+    "original_neural_controller_unchanged": true,
+    "original_autobiography_unchanged": true
+  },
+  "pair_accounting": {
+    "strict_one_shot_workflow_successes": 2,
+    "certified_temporally_isolated_original_action_eye_intervals": 3,
+    "verified_full_motor_authority_pose_eye_frames": 7,
+    "notes": "Two uninterrupted prospective workflows completed successfully (18/308/19 and 22/319/23). Third pair (20/309/21) is only retrospectively verified across interrupted experiment runs. No accepted action-conditioned predictor exists."
+  }
 }
