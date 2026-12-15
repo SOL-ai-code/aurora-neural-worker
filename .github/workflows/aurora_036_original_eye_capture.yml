@@ -1,0 +1,29 @@
+name: Aurora 036 - next authentic motor-conditioned eye frame
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'tests/aurora_036_original_eye.py'
+      - '.github/workflows/aurora_036_original_eye_capture.yml'
+permissions:
+  contents: read
+jobs:
+  capture-original-eye:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Capture next original Aurora eye frame with no motor commands
+        env:
+          PYTHONUNBUFFERED: "1"
+        run: python tests/aurora_036_original_eye.py
+      - name: Save provenance evidence only (images remain private)
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: aurora-036-genuine-eye-capture-evidence
+          path: visual-lab-036/
+          retention-days: 30
