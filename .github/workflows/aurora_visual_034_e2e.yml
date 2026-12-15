@@ -1,10 +1,8 @@
+# Manual-only optical laboratory verification. Aurora's automatic visual
+# experience storage is from native events via Experiments 049-050, not CI pushes.
 name: Aurora 034 - original neural motor eye-memory integration test
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'tests/test_visual_034_live.py'
-      - '.github/workflows/aurora_visual_034_e2e.yml'
 permissions:
   contents: read
 jobs:
