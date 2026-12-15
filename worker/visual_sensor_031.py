@@ -295,6 +295,41 @@ def health():
             "has_captured_frame":cached is not None}
 
 
+# Experiment 051: inspect the continuously sampled ORIGINAL eye.
+# This is short-lived true pixel perception, NOT event memory and NOT
+# presently wired into original 128-channel neural executive decisions.
+# One authoritative renderer thread owns the camera for all requests.
+@app.get("/api/retina051/status")
+def retina051_status():
+    try:
+        def inspect():
+            return _original_live_page().evaluate(
+                "() => window.__aurora_visual_lab_030?.retinalStatus()")
+        result=eye_executor.submit(inspect).result(timeout=25)
+        if not isinstance(result,dict) or not result.get("enabled"):
+            raise RuntimeError("Original continuous retina is unavailable")
+        return {"original_run":RUN,"kind":"real_eye_pixel_stream",
+                "brain_receiving_retina":False,**result}
+    except Exception as exc:
+        raise HTTPException(status_code=503,detail="Original retina unavailable: "+str(exc)[:150]) from exc
+
+@app.get("/api/retina051/frames")
+def retina051_frames(after:int=0,limit:int=8):
+    try:
+        def fetch_frames():
+            return _original_live_page().evaluate(
+                "({after,limit}) => window.__aurora_visual_lab_030.retinalFrames(after,limit)",
+                {"after":max(0,after),"limit":max(1,min(limit,12))})
+        frames=eye_executor.submit(fetch_frames).result(timeout=25)
+        if not isinstance(frames,list):
+            raise RuntimeError("Original retina did not return authentic frames")
+        return {"original_run":RUN,"source":"actual_original_avatar_eye_render",
+                "brain_receiving_retina":False,
+                "frames":frames}
+    except Exception as exc:
+        raise HTTPException(status_code=503,detail="Original retinal frames unavailable: "+str(exc)[:150]) from exc
+
+
 @app.get("/api/visual031/capture")
 def capture():
     global cached, cached_mono, failures
