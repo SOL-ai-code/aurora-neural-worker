@@ -61,6 +61,11 @@ def original_motor_span(earlier_eye_time, new_eye_time):
     "complete_action_history_since_last_eye":complete,
     "intervening_action_count_when_complete":len(selected) if complete else None,
     "original_motor_action_ids":[int(act["id"]) for act in reversed(selected)],
+    "original_motor_action_kinds":[str(act.get("kind")) for act in reversed(selected)],
+    "original_neural_cycle_ids":[str(act.get("neural_cycle_id")) for act in reversed(selected)],
+    "seconds_after_last_original_action":round(
+      (stop-max(datetime.fromisoformat(str(act["created_at"]).replace("Z","+00:00"))
+        for act in selected)).total_seconds(),3) if selected else None,
     "native_128_channel_action_origin_verified":native and complete,
     "one_unconfounded_original_native_action":complete and len(selected)==1 and native,
     "no_visitor_motor_commands":True
