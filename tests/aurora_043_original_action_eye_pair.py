@@ -188,6 +188,7 @@ def main() -> None:
     evidence["pre_action_eye"] = public_evidence(before_eye)
     evidence["motor_goal_at_pre_action_eye"] = start_motor_id
     evidence["status"] = "pre_action_eye_frozen_awaiting_one_native_action"
+    evidence["post_capture_cooldown_checked_against_live_ingestion"] = True
     report(evidence)
 
     # ONE bounded observation window (not a scheduled repeating task).
@@ -206,11 +207,22 @@ def main() -> None:
         time.sleep(15)
     if selected is None:
         raise RuntimeError("No original native action within one-shot window")
-    assert selected["neural_origin_verified"] is True
-    assert selected["controller_version"] == "neural_body_gate_v2"
-    assert str(selected["neural_channels"]) == "128"
-    assert selected["executed"] in (True, "true")
-    assert parse_time(selected["created_at"]) > before_eye["capture_time"]
+    # Every new original action counts for isolation, including an
+    # unsuccessful reach attempt. Reject that attempt with explicit provenance
+    # rather than silently treating it as a successful neural movement.
+    if selected.get("executed") not in (True, "true"):
+        raise RuntimeError(
+            "Intervening original motor action did not execute: "
+            f"id={selected.get('id')} kind={selected.get('kind')}; "
+            "not a valid completed movement-to-eye training pair")
+    if selected.get("neural_origin_verified") is not True or (
+       selected.get("controller_version") != "neural_body_gate_v2"
+       or str(selected.get("neural_channels")) != "128"):
+        raise RuntimeError(
+            "Intervening original action has unverified 128-channel native origin: "
+            f"id={selected.get('id')} kind={selected.get('kind')}")
+    if parse_time(selected["created_at"]) <= before_eye["capture_time"]:
+        raise RuntimeError("Native action did not occur strictly after frozen eye image")
     evidence["original_native_action"] = {
         "id": int(selected["id"]),
         "kind": str(selected.get("kind")),
