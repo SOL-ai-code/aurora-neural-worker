@@ -1,11 +1,8 @@
+# Manual-only optical laboratory verification. Aurora's automatic visual
+# experience storage is from native events via Experiments 049-050, not CI pushes.
 name: Aurora 031 - original eye end-to-end verification
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'tests/test_visual_031_live.py'
-      - 'worker/visual_sensor_031.py'
-      - '.github/workflows/aurora_visual_031_e2e.yml'
 permissions:
   contents: read
 jobs:
