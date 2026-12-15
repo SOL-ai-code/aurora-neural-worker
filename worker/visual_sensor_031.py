@@ -74,7 +74,7 @@ def _original_live_page():
             args=["--no-sandbox","--disable-gpu-sandbox","--enable-webgl",
                   "--use-gl=angle","--use-angle=swiftshader",
                   "--disable-web-security"])
-        _page=_page_browser.new_page(viewport={"width":1080,"height":850},
+        _page=_page_browser.new_page(viewport={"width":480,"height":360},
                                     device_scale_factor=1)
         _page.on("pageerror",lambda err:_page_errors.append(str(err)))
         print("ORIGINAL_EYE_049 viewer_navigation_start",flush=True)
