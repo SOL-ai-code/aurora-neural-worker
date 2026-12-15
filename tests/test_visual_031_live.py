@@ -26,6 +26,9 @@ def run():
  assert eye["frame_width"]==320 and eye["frame_height"]==240
  assert re.fullmatch(r"[0-9a-f]{16}",eye.get("rgb_perceptual_hash_64","")),eye.get("rgb_perceptual_hash_64")
  assert len(eye["rgb_jpeg_b64"])>1000 and len(eye["rgb48_png_b64"])>100
+ assert eye.get("rgb48_patch_basis")=="rgb48_patches_4x4_untrained_v1",eye
+ assert len(eye.get("rgb48_patch_rgb",[]))==48,eye.get("rgb48_patch_rgb")
+ assert all(isinstance(n,(float,int)) and 0<=n<=1 for n in eye["rgb48_patch_rgb"])
  print("VERIFIED_ACTUAL_EYE",json.dumps({
     "sha256":eye["rgb_jpeg_sha256"],"scene_hash":eye["scene_state_digest"],
     "pose":eye["eye_pose"],"blocks":eye["block_count"],
@@ -40,7 +43,13 @@ def run():
  print("PERSISTENCE_RESULT",json.dumps(saved),flush=True)
  status,summary=get(INGEST+"/status")
  assert status==200 and summary["original_run_id"]==RUN,summary
- assert summary["observations"]>=1,summary
+ assert summary["observations"]>=2,summary
+ assert summary["preserved_original_full_rgb_frames"]>=1,summary
+ assert summary["provisional_compact_visual_codes"]>=1,summary
+ if saved["status"]=="provisional_original_eye_saved":
+  assert summary["provisional_compact_visual_codes"]>=2,summary
+  assert str(saved.get("nearest_prior_observation_id")) in ("2","3"),saved
+ assert summary["recognition_model_promoted"] is False
  assert summary["original_memories_modified"] is False
  print("DATABASE_VALIDATED",json.dumps(summary),flush=True)
 if __name__=="__main__":run()
