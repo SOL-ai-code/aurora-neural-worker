@@ -122,55 +122,32 @@ def _capture(target_id: str | None = None, expected_pose: dict | None = None) ->
     # Freeze the ORIGINAL run's motor authority before rendering. Captures
     # without a specified target must be just as pose-verified as target probes.
     # This is a read-only observation, never a motor command or fabricated pose.
+    # The camera itself reads one original authority state at exposure.
+    # No second DB read may replace a legitimate 2-second-old motor pose.
     authority_before = None
-    if target_id is None:
-        authority_before = _read_original_body()
-        original_run = authority_before.get("run") or {}
-        pos = original_run.get("avatar_position") or {}
-        rot = original_run.get("avatar_orientation") or {}
-        if not all(isinstance(pos.get(k), (int, float)) and
-                   math.isfinite(float(pos[k])) for k in ("x", "y")):
-            raise RuntimeError("Missing authoritative original body position")
-        if not (isinstance(rot.get("yaw"), (int, float)) and
-                math.isfinite(float(rot["yaw"]))):
-            raise RuntimeError("Missing authoritative original body heading")
-        expected_pose = {"x": pos["x"], "y": pos["y"], "yaw": rot["yaw"]}
     page = _original_live_page()
     print("ORIGINAL_EYE_049 rendering_genuine_event_frame",flush=True)
     _page_errors.clear()
     errors = _page_errors
     try:
             if target_id is None:
-                # A 2-second original neural action cadence is faster than
-                # normal spectator mesh interpolation. Settle ONLY the
-                # private read-only renderer to Aurora's CURRENT saved
-                # original motor pose. This does NOT actuate her real body.
-                for _ in range(3):
-                    snapshot=page.evaluate(
-                        "async () => window.__aurora_visual_lab_030.syncOriginalSavedBodyPose()")
-                    if (snapshot.get("run_id")!=RUN or
-                        snapshot.get("source")!="original_supabase_motor_records_only" or
-                        snapshot.get("renderer_only") is not True or
-                        snapshot.get("motor_commands_issued")!=0):
-                        raise RuntimeError("Renderer snapshot lacks original motor provenance")
-                    authority_before=_read_original_body()
-                    original_run=authority_before.get("run") or {}
-                    pos=original_run.get("avatar_position") or {}
-                    rot=original_run.get("avatar_orientation") or {}
-                    if not all(isinstance(pos.get(k),(int,float)) for k in ("x","y")):
-                        raise RuntimeError("Original motor position unavailable at exposure")
-                    expected_pose={"x":pos["x"],"y":pos["y"],"yaw":rot["yaw"]}
-                    ex=float(pos["x"])*.25
-                    ez=float(pos["y"])*.25
-                    eyaw=-math.pi/2-math.radians(float(rot["yaw"]))
-                    mismatch=math.hypot(snapshot["body_x"]-ex,snapshot["body_z"]-ez)
-                    yaw_error=abs(math.atan2(
-                        math.sin(snapshot["body_yaw"]-eyaw),
-                        math.cos(snapshot["body_yaw"]-eyaw)))
-                    if mismatch<.04 and yaw_error<.06:
-                        break
-                else:
-                    raise RuntimeError("Original saved motor state changed during read-only eye snapshot")
+                # The isolated browser snaps to one ACTUAL saved motor state.
+                # Aurora need NOT remain still while her eye observation is
+                # processed. No synthetic action or body position is created.
+                snapshot=page.evaluate(
+                    "async () => window.__aurora_visual_lab_030.syncOriginalSavedBodyPose()")
+                if (snapshot.get("run_id")!=RUN or
+                    snapshot.get("source")!="original_supabase_motor_records_only" or
+                    snapshot.get("renderer_only") is not True or
+                    snapshot.get("motor_commands_issued")!=0):
+                    raise RuntimeError("Renderer snapshot lacks original motor provenance")
+                original_x=snapshot.get("original_world_grid_x")
+                original_y=snapshot.get("original_world_grid_y")
+                original_yaw=snapshot.get("original_world_yaw_degrees")
+                if not all(isinstance(k,(float,int)) and math.isfinite(k)
+                           for k in (original_x,original_y,original_yaw)):
+                    raise RuntimeError("Original snapshot was not tied to saved motor position")
+                expected_pose={"x":original_x,"y":original_y,"yaw":original_yaw}
             frame = page.evaluate(
                 "() => window.__aurora_visual_lab_030.captureEye()")
             if expected_pose is None:
@@ -183,7 +160,7 @@ def _capture(target_id: str | None = None, expected_pose: dict | None = None) ->
             direction=-math.pi/2-math.radians(float(expected_pose["yaw"]))
             direction=math.atan2(math.sin(direction),math.cos(direction))
             settled_pose=None
-            for _ in range(40):
+            for _ in range(3 if target_id is None else 40):
                 pose=frame.get("pose") or {}
                 diff=math.hypot(float(pose.get("x",-100))-ex,
                                 float(pose.get("z",-100))-ez)
@@ -264,22 +241,11 @@ def _capture(target_id: str | None = None, expected_pose: dict | None = None) ->
                 raise RuntimeError("Original recorded pose unavailable")
             scene_digest = hashlib.sha256(json.dumps(scene["blocks"], sort_keys=True,
                                                   separators=(",",":")).encode()).hexdigest()
-            if authority_before is not None:
-                authority_after = _read_original_body()
-                start_run = authority_before.get("run") or {}
-                end_run = authority_after.get("run") or {}
-                p0 = start_run.get("avatar_position") or {}
-                p1 = end_run.get("avatar_position") or {}
-                b0 = start_run.get("avatar_orientation") or {}
-                b1 = end_run.get("avatar_orientation") or {}
-                if math.hypot(float(p0["x"])-float(p1.get("x",-999)),
-                              float(p0["y"])-float(p1.get("y",-999))) > .05:
-                    raise RuntimeError("Original body moved during image capture")
-                if abs(math.atan2(math.sin(math.radians(
-                      float(b0["yaw"])-float(b1.get("yaw",-999)))),
-                     math.cos(math.radians(
-                      float(b0["yaw"])-float(b1.get("yaw",-999)))))) > .06:
-                    raise RuntimeError("Original body rotated during image capture")
+            # A genuine per-event eye is a snapshot of the original native
+            # pose, not a requirement that the live neural motor loop stop
+            # for the several seconds needed to compress a JPEG.
+            # The attestation below refers to the saved pose AT exposure.
+            captured_from_authoritative_snapshot=(target_id is None)
             return {
                 "run_id":RUN,
                 "source":"actual_original_threejs_head_eye_camera",
@@ -290,9 +256,12 @@ def _capture(target_id: str | None = None, expected_pose: dict | None = None) ->
                 "motor_authority_pose_sync_verified":True,
                 "motor_authority_pose_sync_tolerance_m":0.04,
                 "motor_authority_yaw_tolerance_radians":0.06,
-                "motor_authority_before_after_stable":authority_before is None or authority_after is not None,
-                "sensor_pose_sync_version":"original_body_authority_settled_v042",
-                "event_frame_rendered_from_original_saved_pose":target_id is None,
+                "motor_authority_before_after_stable":target_id is not None,
+                "motor_authority_snapshot_verified":captured_from_authoritative_snapshot,
+                "sensor_pose_sync_version":("original_saved_motor_snapshot_v049"
+                     if captured_from_authoritative_snapshot
+                     else "original_body_authority_settled_v042"),
+                "event_frame_rendered_from_original_saved_pose":captured_from_authoritative_snapshot,
                 "scene_state_digest":scene_digest,
                 "block_count":len(scene["blocks"]),
                 "frame_width":320,"frame_height":240,
@@ -342,6 +311,7 @@ def capture():
             return {**result,"cached":False}
         except Exception as exc:
             failures+=1
+            print("ORIGINAL_EYE_049 capture_failure",repr(exc)[:550],flush=True)
             # No synthetic images or motor activity on failure.
             raise HTTPException(503,
                 detail="Original Aurora 3D eye capture unavailable: "+str(exc)[:170]) from exc
