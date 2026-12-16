@@ -198,6 +198,12 @@ updateAppearance();
 
 let selected=null,objects=[],viewMode='third',focusMode='body';
 const dynamic=[],clickable=[],materials=[];
+// Optional external world-scene renderer, strictly read-only; no authority over the avatar.
+let externalSceneLayer=null;
+const externalSceneReady=import(API+'?asset=world-lessons-v1').then(m=>{
+ externalSceneLayer=m.createWorldLessonRenderer(THREE,{scene,getObjects:()=>objects,api:API});
+ return externalSceneLayer;
+}).catch(error=>{console.warn('Optional world scene layer unavailable',error);return null;});
 const sourceColors=kind=>({book:0x557c9a,toy:0xc98b9a,crayon:0xe3be5b,paper:0xf4efe1,
  furniture:0x97795c,instrument:0x7874a6,puzzle:0x73a89f,communication_screen:0x4b8295})[kind]||0x8896a3;
 function disposeObjects(){
@@ -295,6 +301,8 @@ async function loadSavedWorld(){
  if(!Array.isArray(data.objects)||!data.room?.geometry)throw Error('Missing world data');
  disposeObjects();
  data.objects.forEach(renderSavedObject);
+ const externalLayer=await externalSceneReady;
+ if(externalLayer){externalLayer.sync(data);externalLayer.start();}
  const kinds=[...new Set(objects.map(o=>o.kind))];
  byId('count').textContent=objects.length+' saved objects represented in 3D; '+objects.filter(o=>o.kind==='block').length+' blocks. '+kinds.length+' object categories.';
  byId('metrics').textContent='Saved grid 26 × 18 × 4 · physical room '+ROOM_W.toFixed(1)+' × '+ROOM_D.toFixed(1)+' × '+ROOM_H.toFixed(2)+' m';
@@ -484,6 +492,7 @@ function loop(now){
  const dt=Math.min((now-before)/1000,.045);before=now;
  spectator.tickFrame(dt);
  avatarRig.tick(dt,now);
+ externalSceneLayer?.tick(now);
  if(viewMode==='eye'){
   camera.position.set(avatar.position.x-Math.sin(avatar.rotation.y)*.20,1.57,avatar.position.z-Math.cos(avatar.rotation.y)*.20);
   camera.lookAt(avatar.position.x-Math.sin(avatar.rotation.y)*2,1.55,avatar.position.z-Math.cos(avatar.rotation.y)*2);
