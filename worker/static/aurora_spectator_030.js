@@ -6,16 +6,36 @@ import {originalMotorBearingToThreeYaw} from '/world3d/pose033.mjs';
 export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene,
     getObjects,gridMetres,blockMetres,roomWidth,roomDepth,byId}){
   const RUN='bd873088-c812-4392-9098-ba608f3a338a';
-  const BODY='https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-body-sense-v1';
+  const originalEyeLab=new URLSearchParams(window.location.search).get('visual_lab')==='030';
+  const BODY='https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-body-sense-v1'+(originalEyeLab?'?pose=live':'');
   const ROOM='https://ouoqxwbuitqonshvryfp.supabase.co/functions/v1/aurora-room-physics-v1';
   const destination=new T.Vector3(avatar.position.x,0,avatar.position.z);
   const objectDestinations=new Map();
   const objectHeld=new Map();
-  const safeNum=n=>Number.isFinite(Number(n))?Number(n):null;
+  const safeNum=n=>n!==null&&n!==undefined&&Number.isFinite(Number(n))?Number(n):null;
   const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
   let lastMotor=null,lastBodyAt=0,lastRoomAt=0,motorBusy=false,roomBusy=false;
   let actualJoints=[],heading=0,positionReady=false,verifiedGrip=null;
   let phase='unknown',tick=null;
+  let observedHeldIds=[], roomHeldIds=[], poseFeedValid=false;
+  function validateLivePose(data){
+    if(!originalEyeLab)return Date.now();
+    const ts=Date.parse(data.pose_snapshot_at);
+    if(data.pose_only!==true || !Array.isArray(data.joints) || data.joints.length<15 || !Number.isFinite(ts) || Date.now()-ts>4000 || ts>Date.now()+1000 || !Array.isArray(data.current_held_ids) || data.current_held_ids.length>1)
+      throw new Error('Fresh original pose and single-hand custody not verified');
+    observedHeldIds=[...data.current_held_ids];
+    if(!observedHeldIds.length){verifiedGrip=null;return ts;}
+    const a=data.latest_motor_actions?.[0],reach=data.run?.avatar_reach_target,side=reach?.ik_solution?.side;
+    if(!a || a.neural_origin_verified!==true || (a.executed!==true&&a.executed!=='true') || a.kind!=='pick_up' || a.object_id!==observedHeldIds[0] || reach?.object_id!==a.object_id || !['left','right'].includes(side))
+      throw new Error('Actual hand custody lacks current verified neural grasp');
+    verifiedGrip={objectId:a.object_id,side};
+    return ts;
+  }
+  function retinalFrameReady(){
+    if(!originalEyeLab)return true;
+    return poseFeedValid && positionReady && Date.now()-lastBodyAt<4000 && Date.now()-lastRoomAt<4000 &&
+      observedHeldIds.length===roomHeldIds.length && observedHeldIds.every((id,i)=>id===roomHeldIds[i]);
+  }
   const setText=(id,text)=>{const node=byId(id);if(node)node.textContent=text;};
   function verify(state,origin){
     if(!state||state.run_id!==RUN||state.identity!=='one-original-Aurora')
@@ -31,6 +51,7 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
       verify(data,'Body feed');
       if(!data.read_only || data.avatar_motion_authority!=='original_supabase_motor_records_only')
         throw new Error('Body feed missing source authority');
+      const snapshotAt=validateLivePose(data);
       const p=data.run?.avatar_position;
       const x=safeNum(p?.x),z=safeNum(p?.y);
       if(x!==null&&z!==null && x>=0&&x<=26&&z>=0&&z<=18){
@@ -49,10 +70,11 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
       // away from real neurally selected targets for small bearings.
       if(yaw!==null && Math.abs(yaw)<=360)
         heading=originalMotorBearingToThreeYaw(yaw);
+      else if(originalEyeLab)positionReady=false;
       actualJoints=Array.isArray(data.joints)?data.joints:[];
       phase=String(data.run?.phase||'unknown');
       tick=data.run?.tick;
-      lastBodyAt=Date.now();
+      lastBodyAt=snapshotAt;poseFeedValid=positionReady;
       const a=data.latest_motor_actions?.[0]||null;
       if(a&&a.id!==lastMotor?.id){
         lastMotor=a;
@@ -95,6 +117,7 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
         '. Read-only spectator: no visitor motor authority. '+
         (positionReady?'Body follows her saved motor state.':'Awaiting saved body pose.'));
     }catch(error){
+      if(originalEyeLab)poseFeedValid=false;
       setText('autonomyStatus','Original motor connection unavailable: '+
         (error instanceof Error?error.message:'unknown error')+
         '. Body controls remain disabled; no movements are invented.');
@@ -103,6 +126,7 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
   async function roomPoll(){
     if(roomBusy)return;
     roomBusy=true;
+    const requestedAt=Date.now();
     try{
       const response=await fetch(ROOM,{cache:'no-store'});
       if(!response.ok)throw new Error('Original world unavailable');
@@ -111,6 +135,7 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
       if(!Array.isArray(data.objects))throw new Error('Missing original world objects');
       const existing=new Map(getObjects().map(o=>[o.id,o]));
       const activeHeld=data.objects.filter(o=>o.held_by==='aurora'&&existing.has(o.id));
+      roomHeldIds=activeHeld.map(o=>o.id);
       // A single body can grasp at most one object. If legacy records report
       // multiple held objects, do not invent which one is currently in hand.
       const oneHeld=activeHeld.length===1?activeHeld[0].id:null;
@@ -120,7 +145,10 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
         const x=safeNum(record.position?.x),z=safeNum(record.position?.y),h=safeNum(record.position?.z);
         if(x===null||z===null||h===null)continue;
         const vertical=item.kind==='block'?blockMetres:gridMetres;
-        const halfHeight=(item.body?.shapes?.[0]?.halfExtents?.y||.04);
+        // Exact rendered geometry center, including thin paper and cylindrical crayons/blocks.
+        item.mesh.geometry.computeBoundingBox();
+        const bb=item.mesh.geometry.boundingBox;
+        const halfHeight=bb?(bb.max.y-bb.min.y)/2:.04;
         const y=clamp(h*vertical,0,1.7)+halfHeight;
         objectDestinations.set(item.id,new T.Vector3(
           clamp(x*gridMetres,.09,roomWidth-.09),
@@ -152,8 +180,9 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
         ?' · Held object recorded; hand assignment not verified.'
         :'';
       setText('selected','Tap a block to inspect original records without moving it.'+collisions);
-      lastRoomAt=Date.now();
+      lastRoomAt=requestedAt;
     }catch(error){
+      if(originalEyeLab)lastRoomAt=0;
       setText('selected','Original object sync unavailable. Saved objects remain visible.');
     }finally{roomBusy=false;}
   }
@@ -233,6 +262,7 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
     if(data.read_only!==true ||
        data.avatar_motion_authority!=='original_supabase_motor_records_only')
        throw new Error('Camera authority source is not read-only');
+    const snapshotAt=validateLivePose(data);
     const p=data.run?.avatar_position;
     const roomX=safeNum(p?.x),roomY=safeNum(p?.y);
     const yaw=safeNum(data.run?.avatar_orientation?.yaw);
@@ -252,6 +282,8 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
     tick=data.run?.tick;
     avatarRig.setWalkCycle(gait,false);
     await roomPoll();
+    lastBodyAt=snapshotAt;poseFeedValid=true;
+    if(originalEyeLab&&!retinalFrameReady())throw new Error('Original room/body snapshot not coherently fresh');
     for(const item of getObjects()){
       const goal=objectDestinations.get(item.id);
       if(goal && item.mesh.parent===scene)item.mesh.position.copy(goal);
@@ -276,5 +308,6 @@ export function createAuroraSpectator(T,{avatarRig,avatar,playerBody,world,scene
     setInterval(bodyPoll,isOriginalRetinaLab?500:5000);
     setInterval(roomPoll,isOriginalRetinaLab?1000:8000);
   }
-  return {start,tickFrame,bodyPoll,roomPoll,syncOriginalSavedBodyPose};
+  return {start,tickFrame,bodyPoll,roomPoll,syncOriginalSavedBodyPose,retinalFrameReady};
 }
+
