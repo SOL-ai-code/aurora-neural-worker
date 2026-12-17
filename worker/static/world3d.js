@@ -323,6 +323,7 @@ if(new URLSearchParams(window.location.search).get('visual_lab')==='030'){
       position:o.mesh.getWorldPosition(new THREE.Vector3()).toArray()
     })),
     captureEye:()=>{
+      if(!spectator.retinalFrameReady())return null;
       const frame=eyeSensor.capture();
       return frame?{image:frame.jpeg,pose:frame.pose,createdAt:frame.createdAt}:null;
     },
@@ -507,7 +508,7 @@ function loop(now){
  // No second full-screen spectator render in server-side eye lab.
  // The original head-anchored retina still renders genuine room pixels.
  if(!retinaLabRenderer)renderer.render(scene,camera);
- eyeSensor.update(now);
+ if(!retinaLabRenderer || spectator.retinalFrameReady())eyeSensor.update(now);
 }
 requestAnimationFrame(loop);
 window.addEventListener('resize',()=>{
