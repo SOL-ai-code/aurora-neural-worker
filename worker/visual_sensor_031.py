@@ -191,28 +191,71 @@ def _original_live_page():
         _close_visual_page()
         raise
 
-# Pre-load the real original Three.js visual world when service starts.
-# This is NOT periodic storage: images are still rendered/saved only for
-# actual selected motor/sensory events.
+# Keep the one original, read-only eye alive after startup as well as before it.
+# Recovery does NOT save images, change the body, write memories, or start another agent.
+_retina_watchdog_stop = threading.Event()
+_retina_watchdog_thread = None
+_retina_page_ready_mono = None
+_RETINA_STALE_SECONDS = 12.0
+_RETINA_STARTUP_GRACE_SECONDS = 25.0
+
+def _retina_stream_fresh(now):
+    with retina_lock:
+        latest = retina_frames[-1] if retina_frames else None
+    if latest is None:
+        return False
+    try:
+        timestamp = datetime.fromisoformat(latest["at"].replace("Z", "+00:00"))
+        age = (now - timestamp).total_seconds()
+        return timestamp.tzinfo is not None and -2.0 <= age <= _RETINA_STALE_SECONDS
+    except (ValueError, TypeError, KeyError):
+        return False
+
+def _ensure_original_eye_stream():
+    # Called ONLY on the existing single camera executor, including recovery.
+    # No second browser is opened until its predecessor is closed.
+    global _retina_page_ready_mono
+    if _page is not None:
+        if _retina_stream_fresh(datetime.now(timezone.utc)):
+            return "fresh"
+        if _retina_page_ready_mono is None:
+            _retina_page_ready_mono = time.monotonic()
+            return "waiting_for_first_frame"
+        if time.monotonic() - _retina_page_ready_mono < _RETINA_STARTUP_GRACE_SECONDS:
+            return "waiting_for_first_frame"
+        print("ORIGINAL_EYE_062 stale_stream_recovering",flush=True)
+        _close_visual_page()
+        _retina_page_ready_mono = None
+    _original_live_page()
+    _retina_page_ready_mono = time.monotonic()
+    print("ORIGINAL_EYE_062 single_camera_ready_waiting_for_authentic_frames",flush=True)
+    return "camera_ready"
+
 @app.on_event("startup")
 def warm_original_visual_world():
+    global _retina_watchdog_thread
+    if _retina_watchdog_thread is not None and _retina_watchdog_thread.is_alive():
+        return
+    _retina_watchdog_stop.clear()
     def _supervise():
-        attempt=0
-        while True:
-            attempt+=1
+        delay = 5.0
+        while not _retina_watchdog_stop.is_set():
             try:
-                _original_live_page()
-                print("ORIGINAL_EYE_052 persistent_original_eye_ready",
-                      "attempt",attempt,flush=True)
-                return
+                # Wait outside the camera executor: no endless startup retry
+                # loop monopolizing the one worker or queuing duplicate recovery.
+                eye_executor.submit(_ensure_original_eye_stream).result()
+                delay = 5.0
             except Exception as error:
-                print("ORIGINAL_EYE_052 warmup_retry",
-                      "attempt",attempt,repr(error)[:350],flush=True)
-                # Restarting a camera is not a motor or image-storage timer.
-                # A missing original world must never be replaced by fake pixels.
-                time.sleep(min(5.0,attempt))
-    eye_executor.submit(_supervise)
+                print("ORIGINAL_EYE_062 recovery_retry",repr(error)[:350],flush=True)
+                delay = min(30.0, max(10.0, delay * 2))
+            _retina_watchdog_stop.wait(delay)
+    _retina_watchdog_thread = threading.Thread(
+        target=_supervise,name="OriginalEyeWatchdog",daemon=True)
+    _retina_watchdog_thread.start()
 
+@app.on_event("shutdown")
+def stop_original_visual_watchdog():
+    _retina_watchdog_stop.set()
 
 
 def _capture(target_id: str | None = None, expected_pose: dict | None = None) -> dict:
